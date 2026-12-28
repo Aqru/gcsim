@@ -83,6 +83,7 @@ func (c *Traveler) Burst(p map[string]int) (action.Info, error) {
 		c.Core.Tasks.Add(func() {
 			if c.qAbsorb != attributes.NoElement {
 				aiAbs.Element = c.qAbsorb
+				aiAbs.ICDTag = c.qICDTag
 				var cbAbs info.AttackCBFunc
 				if c.Base.Cons >= 6 {
 					cbAbs = c6cb(c.qAbsorb)
