@@ -90,6 +90,9 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	}
 
 	refundEnergy := func() {
+		if !char.StatModIsActive(stellarBuffKey) {
+			return
+		}
 		if char.StatusIsActive(energyICDKey) {
 			return
 		}
