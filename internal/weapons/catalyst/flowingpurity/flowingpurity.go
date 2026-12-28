@@ -28,7 +28,6 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	r := p.Refine
 
 	const icdKey = "flowingpurity-icd"
-	const bondKey = "flowingpurity-bond"
 	eledmg := 0.06 + float64(r)*0.02
 	duration := 15 * 60
 	icd := 10 * 60
@@ -41,7 +40,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	hp := 0.24
 	bondPercentage := 0.015 + float64(r)*0.005
 	bondDMGPCap := 0.09 + float64(r)*0.03
-	debt := 0.0
+	collectedDebt := 0.0
 
 	c.Events.Subscribe(event.OnSkill, func(args ...any) {
 		if c.Player.Active() != char.Index() {
@@ -60,34 +59,31 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 			},
 		})
 
-		if !char.StatusIsActive(bondKey) {
-			debt = 0
-		}
-		char.AddStatus(bondKey, -1, true)
-
 		char.ModifyHPDebtByRatio(hp)
-		debt += char.CurrentHPDebt()
-		bondDMGP := (debt / 1000) * bondPercentage // use hp debt since you only get the buff after clearing bond anyway
-		if bondDMGP > bondDMGPCap {
-			bondDMGP = bondDMGPCap
-		}
-		for i := attributes.PyroP; i <= attributes.DendroP; i++ {
-			bond[i] = bondDMGP
-		}
 	}, fmt.Sprintf("flowingpurity-eledmg%v", char.Base.Key.String()))
 
-	c.Events.Subscribe(event.OnHeal, func(args ...any) {
-		index := args[1].(int)
+	c.Events.Subscribe(event.OnHPDebt, func(args ...any) {
+		index := args[0].(int)
+		debtChange := args[1].(float64)
 		if index != char.Index() {
 			return
+		}
+
+		if debtChange < 0 {
+			collectedDebt -= debtChange
 		}
 		if char.CurrentHPDebt() > 0 {
 			return
 		}
-		if !char.StatusIsActive(bondKey) {
+		if collectedDebt < 0.0001 {
 			return
 		}
-		char.DeleteStatus(bondKey)
+
+		bondDMGP := min(bondDMGPCap, collectedDebt/1000*bondPercentage)
+		for i := attributes.PyroP; i <= attributes.DendroP; i++ {
+			bond[i] = bondDMGP
+		}
+		collectedDebt = 0
 
 		char.AddStatMod(character.StatMod{
 			Base:         modifier.NewBaseWithHitlag("flowingpurity-bond-eledmg-boost", duration),
