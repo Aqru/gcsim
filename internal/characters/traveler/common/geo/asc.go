@@ -21,16 +21,17 @@ func (c *Traveler) a4() {
 		return
 	}
 	ai := info.AttackInfo{
-		ActorIndex: c.Index(),
-		Abil:       "Frenzied Rockslide (A4)",
-		AttackTag:  attacks.AttackTagNormal,
-		ICDTag:     attacks.ICDTagNone,
-		ICDGroup:   attacks.ICDGroupDefault,
-		StrikeType: attacks.StrikeTypeBlunt,
-		PoiseDMG:   13.5,
-		Element:    attributes.Geo,
-		Durability: 25,
-		Mult:       0.6,
+		ActorIndex:     c.Index(),
+		Abil:           "Frenzied Rockslide (A4)",
+		AttackTag:      attacks.AttackTagNormal,
+		ICDTag:         attacks.ICDTagNone,
+		ICDGroup:       attacks.ICDGroupDefault,
+		StrikeType:     attacks.StrikeTypeBlunt,
+		PoiseDMG:       13.5,
+		Element:        attributes.Geo,
+		Durability:     25,
+		Mult:           0.6,
+		IgnoreInfusion: true,
 	}
 	c.QueueCharTask(func() {
 		c.Core.QueueAttack(
