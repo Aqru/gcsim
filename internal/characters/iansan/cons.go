@@ -53,6 +53,9 @@ func (c *char) c2Init() {
 				if !c.StatModIsActive(a1Key) {
 					return nil
 				}
+				if c.Core.Player.Active() != char.Index() {
+					return nil
+				}
 				return m
 			},
 		})

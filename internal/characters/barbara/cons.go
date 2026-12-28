@@ -17,13 +17,16 @@ func (c *char) c1(delay int) {
 
 func (c *char) c2() {
 	for i, char := range c.Core.Player.Chars() {
-		if i == c.Index() {
-			continue
-		}
 		char.AddStatMod(character.StatMod{
-			Base:         modifier.NewBase("barbara-c2", skillDuration),
+			Base:         modifier.NewBase("barbara-c2", -1),
 			AffectedStat: attributes.NoStat,
 			Amount: func() []float64 {
+				if c.Core.Status.Duration(barbSkillKey) == 0 {
+					return nil
+				}
+				if c.Core.Player.Active() != i {
+					return nil
+				}
 				return c.c2buff
 			},
 		})
