@@ -53,25 +53,6 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	c.Events.Subscribe(event.OnBurst, atkBuffHook, fmt.Sprintf("fracturedhalo-burst-%v", char.Base.Key.String()))
 	c.Events.Subscribe(event.OnSkill, atkBuffHook, fmt.Sprintf("fracturedhalo-skill-%v", char.Base.Key.String()))
 
-	// TODO: How does buff from a different refine fractured halo work?
-	for _, ch := range c.Player.Chars() {
-		ch.AddReactBonusMod(character.ReactBonusMod{
-			Base: modifier.NewBase("fracturedhalo-lc-dmg", -1),
-			Amount: func(ai info.AttackInfo) float64 {
-				switch ai.AttackTag {
-				case attacks.AttackTagDirectLunarCharged:
-				case attacks.AttackTagReactionLunarCharge:
-				default:
-					return 0
-				}
-				if !char.StatusIsActive(LcBuff) {
-					return 0
-				}
-				return lcBonus
-			},
-		})
-	}
-
 	c.Events.Subscribe(event.OnShielded, func(args ...any) {
 		shd := args[0].(shield.Shield)
 		if shd.ShieldOwner() != char.Index() {
@@ -80,7 +61,20 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		if !char.StatModIsActive(AtkpBuff) {
 			return
 		}
-		char.AddStatus(LcBuff, 20*60, true)
+		for _, ch := range c.Player.Chars() {
+			ch.AddReactBonusMod(character.ReactBonusMod{
+				Base: modifier.NewBaseWithHitlag(LcBuff, 20*60),
+				Amount: func(ai info.AttackInfo) float64 {
+					switch ai.AttackTag {
+					case attacks.AttackTagDirectLunarCharged:
+					case attacks.AttackTagReactionLunarCharge:
+					default:
+						return 0
+					}
+					return lcBonus
+				},
+			})
+		}
 	}, fmt.Sprintf("fracturedhalo-shield-%v", char.Base.Key.String()))
 
 	return w, nil
