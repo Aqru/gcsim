@@ -39,17 +39,12 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		if atk.Info.AttackTag != attacks.AttackTagElementalArt && atk.Info.AttackTag != attacks.AttackTagElementalArtHold {
 			return
 		}
-		// don't do anything if we're in icd period
-		if char.StatusIsActive(icdKey) {
-			return
-		}
-		// otherwise if this is first time proc'ing, set the duration and queue
-		// task to set icd
+		// icd and duration both start on the first hit, later hits within the duration still get the bonus
 		if !char.StatusIsActive(durationKey) {
-			// TODO: we're assuming icd starts after the effect
-			char.QueueCharTask(func() {
-				char.AddStatus(icdKey, 90, false) // icd lasts for 1.5s
-			}, 6) // icd starts 6 frames after
+			if char.StatusIsActive(icdKey) {
+				return
+			}
+			char.AddStatus(icdKey, 90, false) // icd lasts for 1.5s
 			char.AddStatus(durationKey, 6, false)
 		}
 		damageAdd := char.TotalDef(false) * defPer
