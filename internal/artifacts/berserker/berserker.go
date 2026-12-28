@@ -36,9 +36,10 @@ func NewSet(c *core.Core, char *character.CharWrapper, count int, param map[stri
 	if count >= 4 {
 		m := make([]float64, attributes.EndStatType)
 		m[attributes.CR] = 0.24
-		char.AddAttackMod(character.AttackMod{
-			Base: modifier.NewBase("berserker-4pc", -1),
-			Amount: func(atk *info.AttackEvent, t info.Target) []float64 {
+		char.AddStatMod(character.StatMod{
+			Base:         modifier.NewBase("berserker-4pc", -1),
+			AffectedStat: attributes.CR,
+			Amount: func() []float64 {
 				if char.CurrentHPRatio() > 0.7 {
 					return nil
 				}
