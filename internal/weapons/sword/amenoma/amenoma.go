@@ -21,8 +21,9 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	w := &Weapon{}
 	r := p.Refine
 
-	seeds := []string{"amenoma-seed-0", "amenoma-seed-1", "amenoma-seed-2"}
+	seeds := 0
 	refund := 4.5 + 1.5*float64(r)
+	const seedKey = "amenoma-seed"
 	const icdKey = "amenoma-icd"
 
 	// TODO: this used to be on postskill. make sure nothing broke here
@@ -34,17 +35,14 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		if char.StatusIsActive(icdKey) {
 			return
 		}
-		// find oldest seed to overwrite
-		index := 0
-		for i, s := range seeds {
-			if char.StatusExpiry(s) < char.StatusExpiry(seeds[index]) {
-				index = i
-			}
+		if !char.StatusIsActive(seedKey) {
+			seeds = 0
 		}
-		char.AddStatus(seeds[index], 30*60, true)
+		seeds = min(seeds+1, 3)
+		char.AddStatus(seedKey, 30*60, true)
 
 		c.Log.NewEvent("amenoma proc'd", glog.LogWeaponEvent, char.Index()).
-			Write("index", index)
+			Write("seeds", seeds)
 
 		char.AddStatus(icdKey, 300, true) // 5 sec icd
 	}, fmt.Sprintf("amenoma-skill-%v", char.Base.Key.String()))
@@ -54,20 +52,15 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		if c.Player.Active() != char.Index() {
 			return
 		}
-		count := 0
-		for _, s := range seeds {
-			if char.StatusIsActive(s) {
-				count++
-			}
-			char.DeleteStatus(s)
-		}
-		if count == 0 {
+		if !char.StatusIsActive(seedKey) {
 			return
 		}
+		count := seeds
+		char.DeleteStatus(seedKey)
 		// regen energy after 2 seconds
 		char.QueueCharTask(func() {
 			char.AddEnergy("amenoma", refund*float64(count))
-		}, 120+60) // added 1 extra sec for burst animation but who knows if this is true
+		}, 120)
 	}, fmt.Sprintf("amenoma-burst-%v", char.Base.Key.String()))
 	return w, nil
 }
