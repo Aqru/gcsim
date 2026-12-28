@@ -53,10 +53,9 @@ func (c *char) checkc6() {
 	}
 	// grab the active char
 	char := c.Core.Player.ActiveChar()
-	// if dead, revive back to 1 hp
+	// if dead, revive back to full hp
 	if char.CurrentHPRatio() <= 0 {
-		char.SetHPByAmount(1)
+		char.SetHPByRatio(1)
+		c.c6icd = c.Core.F + 60*60*15
 	}
-
-	c.c6icd = c.Core.F + 60*60*15
 }
