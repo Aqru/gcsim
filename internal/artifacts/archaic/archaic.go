@@ -83,7 +83,11 @@ func NewSet(core *core.Core, char *character.CharWrapper, count int, param map[s
 		}, fmt.Sprintf("archaic-4pc-%v", char.Base.Key.String()))
 
 		core.Events.Subscribe(event.OnLunarCrystallize, func(args ...any) {
-			// Character that triggers it up must be the petra set holder
+			// Character that triggers it must be the petra set holder
+			atk := args[1].(*info.AttackEvent)
+			if atk.Info.ActorIndex != char.Index() {
+				return
+			}
 			if core.Player.Active() != char.Index() {
 				return
 			}
