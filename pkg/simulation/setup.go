@@ -211,7 +211,7 @@ func SetupResonance(s *core.Core) {
 			// special characteristics:
 			//
 			// DMG dealt increased by 15%, dealing DMG to enemies will decrease their Geo RES by 20% for 15s.
-			f := func() (float64, bool) { return 0.15, true }
+			f := func() (float64, bool) { return 0.15, false }
 			s.Player.Shields.AddShieldBonusMod(geoResKey, -1, f)
 
 			geoResTickerSrc := 0
