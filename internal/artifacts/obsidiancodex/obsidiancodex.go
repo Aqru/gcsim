@@ -28,9 +28,9 @@ func NewSet(c *core.Core, char *character.CharWrapper, count int, param map[stri
 	if count >= 2 {
 		m := make([]float64, attributes.EndStatType)
 		m[attributes.DmgP] = 0.15
-		char.AddStatMod(character.StatMod{
+		char.AddAttackMod(character.AttackMod{
 			Base: modifier.NewBase("obsidiancodex-2pc", -1),
-			Amount: func() []float64 {
+			Amount: func(_ *info.AttackEvent, _ info.Target) []float64 {
 				if !char.StatusIsActive(nightsoul.NightsoulBlessingStatus) {
 					return nil
 				}
