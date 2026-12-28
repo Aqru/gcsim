@@ -25,7 +25,7 @@ func (w *Weapon) Init() error      { return nil }
 const bounceKey = "eye-of-perception-bounce"
 
 func (w *Weapon) chain(count int, c *core.Core, char *character.CharWrapper) func(a info.AttackCB) {
-	if count == 4 {
+	if count == 3 {
 		return nil
 	}
 	done := false
@@ -60,7 +60,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 
 	const icdKey = "perception-icd"
 	cd := (13 - r) * 60
-	dmg := 2.1 * float64(r) * 0.3
+	dmg := 2.1 + 0.3*float64(r)
 
 	w.ai = info.AttackInfo{
 		ActorIndex: char.Index(),
@@ -83,6 +83,9 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 			return
 		}
 		if char.StatusIsActive(icdKey) {
+			return
+		}
+		if c.Rand.Float64() >= 0.5 {
 			return
 		}
 		char.AddStatus(icdKey, cd, true)
