@@ -240,10 +240,5 @@ func (c *char) particleCBLv4(a info.AttackCB) {
 		return
 	}
 	c.AddStatus(particleICDKeyLv4, 0.3*60, true)
-
-	particles := 2.0
-	if c.StatusIsActive(burstKey) {
-		particles = 1
-	}
-	c.Core.QueueParticle(c.Base.Key.String(), particles, attributes.Cryo, c.ParticleDelay)
+	c.Core.QueueParticle(c.Base.Key.String(), 1, attributes.Cryo, c.ParticleDelay)
 }
