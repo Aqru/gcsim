@@ -521,7 +521,7 @@ func (s *Simulation) handleEnergy() {
 	}
 	// energy every interval=300,600 amount=1 #randomly every 300 to 600 frames
 	if s.cfg.EnergySettings.Active && s.C.F-s.cfg.EnergySettings.LastEnergyDrop >= s.cfg.EnergySettings.Start {
-		f := s.C.Rand.Intn(s.cfg.EnergySettings.End - s.cfg.EnergySettings.Start)
+		f := s.C.Rand.Intn(max(s.cfg.EnergySettings.End-s.cfg.EnergySettings.Start, 1))
 		s.cfg.EnergySettings.LastEnergyDrop = s.C.F + f
 		s.C.Tasks.Add(func() {
 			s.C.Player.DistributeParticle(character.Particle{
@@ -573,7 +573,7 @@ func (s *Simulation) handleHurt() {
 	}
 	// hurt every interval=480,720 amount=1,300 element=physical #randomly 1 to 300 dmg every 480 to 720 frames
 	if s.cfg.HurtSettings.Active && s.C.F-s.cfg.HurtSettings.LastHurt >= s.cfg.HurtSettings.Start {
-		f := s.C.Rand.Intn(s.cfg.HurtSettings.End - s.cfg.HurtSettings.Start)
+		f := s.C.Rand.Intn(max(s.cfg.HurtSettings.End-s.cfg.HurtSettings.Start, 1))
 		amt := s.cfg.HurtSettings.Min + s.C.Rand.Float64()*(s.cfg.HurtSettings.Max-s.cfg.HurtSettings.Min)
 		s.cfg.HurtSettings.LastHurt = s.C.F + f
 
