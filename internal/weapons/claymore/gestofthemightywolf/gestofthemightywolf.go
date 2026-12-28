@@ -27,6 +27,7 @@ type Weapon struct {
 const (
 	gestAttackSpeedKey = "gest-of-the-mighty-wolf-atkspd"
 	gestStacksKey      = "gest-of-the-mighty-wolf-stacks"
+	gestNormalICDKey   = "gest-of-the-mighty-wolf-normal-icd"
 )
 
 func (w *Weapon) SetIndex(idx int) { w.Index = idx }
@@ -68,6 +69,10 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		if atk.Info.AttackTag != attacks.AttackTagNormal {
 			return
 		}
+		if char.StatusIsActive(gestNormalICDKey) {
+			return
+		}
+		char.AddStatus(gestNormalICDKey, 0, false) // 0.01s is less than a frame
 		w.addStacks("normal", 1)
 	}, fmt.Sprintf("gest-of-the-mighty-wolf-on-normal-attack-%v", char.Base.Key.String()))
 
