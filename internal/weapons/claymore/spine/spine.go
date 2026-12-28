@@ -17,14 +17,18 @@ type Weapon struct {
 	char   *character.CharWrapper
 	c      *core.Core
 	stacks int
+	src    int
 	dmg    float64
 	buff   []float64
 }
 
 func (w *Weapon) SetIndex(idx int) { w.Index = idx }
 func (w *Weapon) Init() error      { return nil }
-func (w *Weapon) stackCheck() func() {
+func (w *Weapon) stackCheck(src int) func() {
 	return func() {
+		if src != w.src {
+			return
+		}
 		// if on field and stack < 5, add a stack
 		if w.char.Index() == w.c.Player.Active() {
 			if w.stacks < 5 {
@@ -32,7 +36,7 @@ func (w *Weapon) stackCheck() func() {
 				w.updateBuff()
 			}
 		}
-		w.char.QueueCharTask(w.stackCheck(), 240) // check again in 4s
+		w.char.QueueCharTask(w.stackCheck(src), 240) // check again in 4s
 	}
 }
 
@@ -71,7 +75,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	w.updateBuff()
 
 	// start ticker to check for stack increase
-	char.QueueCharTask(w.stackCheck(), 240)
+	char.QueueCharTask(w.stackCheck(w.src), 240)
 
 	// add event hook to check for dmg, subject to 1s icd
 	// TODO: taking 3% more damage not implemented
@@ -92,10 +96,16 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 			return
 		}
 		char.AddStatus(icdKey, icd, true)
+		// losing a stack restarts the 4s timer, a hit at 0 stacks delays it by another 0.3s
+		delay := 240
 		if w.stacks > 0 {
 			w.stacks--
 			w.updateBuff()
+		} else {
+			delay += 18
 		}
+		w.src++
+		char.QueueCharTask(w.stackCheck(w.src), delay)
 	}, fmt.Sprintf("spine-%v", char.Base.Key.String()))
 
 	char.AddStatMod(character.StatMod{
