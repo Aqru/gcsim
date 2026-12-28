@@ -18,7 +18,7 @@ const (
 	c2Per          = 2.4
 	c2Dur          = 15 * 60
 	c4Extra        = 6
-	c4ExtraScaling = 1
+	c4ExtraScaling = a1Scaling
 	c4Limit        = 7
 	c4Key          = "escoffier-c4"
 	c4Regen        = 2.0
