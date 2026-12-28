@@ -137,7 +137,6 @@ func run(ctx context.Context, file *ast.File, cfg string, simcfg *info.ActionLis
 	respCh := make(chan stats.Result)
 	errCh := make(chan error)
 	pool := worker.New(simcfg.Settings.NumberOfWorkers, respCh, errCh)
-	pool.StopCh = make(chan bool)
 
 	// spin off a go func that will queue jobs for as long as the total queued < iter
 	// this should block as queue gets full
@@ -145,11 +144,16 @@ func run(ctx context.Context, file *ast.File, cfg string, simcfg *info.ActionLis
 		// make all the seeds
 		wip := 0
 		for wip < simcfg.Settings.Iterations {
-			pool.QueueCh <- worker.Job{
+			job := worker.Job{
 				File:    file,
 				Cfg:     simcfg.Copy(),
 				Actions: gcsl.Copy(),
 				Seed:    seedFunc(),
+			}
+			select {
+			case pool.QueueCh <- job:
+			case <-pool.StopCh:
+				return
 			}
 			wip++
 		}

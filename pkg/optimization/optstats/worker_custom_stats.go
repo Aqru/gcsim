@@ -49,31 +49,37 @@ func (p *PoolCustomStats[T]) worker() {
 			// fmt.Printf("got job: %s\n", job.Cfg.PrettyPrint())
 			c, err := simulation.NewCore(job.Seed, false, job.Cfg)
 			if err != nil {
-				p.errCh <- err
+				p.sendErr(err)
 				break
 			}
 			eval, err := eval.NewEvaluator(job.File, job.Actions, c)
 			if err != nil {
-				p.errCh <- err
+				p.sendErr(err)
 				break
 			}
 			s, err := simulation.New(job.Cfg, eval, c)
 			if err != nil {
-				p.errCh <- err
+				p.sendErr(err)
 				break
 			}
 			t, err := job.Cstat(c)
 			if err != nil {
-				p.errCh <- err
+				p.sendErr(err)
 				break
 			}
 			res, err := s.Run()
 			if err != nil {
-				p.errCh <- err
+				p.sendErr(err)
 				break
 			}
-			p.customCh <- t.Flush(c)
-			p.respCh <- res
+			select {
+			case p.customCh <- t.Flush(c):
+			case <-p.StopCh:
+			}
+			select {
+			case p.respCh <- res:
+			case <-p.StopCh:
+			}
 
 		case _, ok := <-p.StopCh:
 			if !ok {
@@ -81,5 +87,12 @@ func (p *PoolCustomStats[T]) worker() {
 				return
 			}
 		}
+	}
+}
+
+func (p *PoolCustomStats[T]) sendErr(err error) {
+	select {
+	case p.errCh <- err:
+	case <-p.StopCh:
 	}
 }
