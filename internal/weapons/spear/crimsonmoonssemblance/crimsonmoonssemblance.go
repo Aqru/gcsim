@@ -31,6 +31,10 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	c.Events.Subscribe(event.OnEnemyHit, func(args ...any) {
 		ae := args[1].(*info.AttackEvent)
 
+		if ae.Info.ActorIndex != char.Index() {
+			return
+		}
+
 		if ae.Info.AttackTag != attacks.AttackTagExtra {
 			return
 		}
