@@ -35,7 +35,6 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 			return
 		}
 
-		buffAmt := min(maxBuff, char.MaxHP()*0.001*buffBy)
 		m := make([]float64, attributes.EndStatType)
 		char.AddAttackMod(character.AttackMod{
 			Base: modifier.NewBase("ring-of-yaxche", 10*60),
@@ -43,7 +42,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 				if atk.Info.AttackTag != attacks.AttackTagNormal {
 					return nil
 				}
-				m[attributes.DmgP] = buffAmt
+				m[attributes.DmgP] = min(maxBuff, char.MaxHP()*0.001*buffBy)
 				return m
 			},
 		})
