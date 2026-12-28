@@ -37,7 +37,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 			}
 			active := c.Player.ByIndex(atk.Info.ActorIndex)
 			if active.Base.Key == keys.Tartaglia &&
-				atk.Info.StrikeType == attacks.StrikeTypeSlash {
+				atk.Info.StrikeType != attacks.StrikeTypePierce {
 				return nil
 			}
 
