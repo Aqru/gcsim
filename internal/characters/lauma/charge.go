@@ -97,8 +97,8 @@ func (c *char) enterDeerState() (action.Info, error) {
 	src := c.Core.F
 
 	c.QueueCharTask(func() {
-		c.deerStateStaminaBleed(src)
 		c.AddStatus(deerStatusKey, dur, true)
+		c.deerStateStaminaBleed(src)()
 	}, deerTransformationFrame)
 
 	c.QueueCharTask(func() {
@@ -154,6 +154,7 @@ func (c *char) deerStateStaminaBleed(src int) func() {
 		staminaCost := 25.0 / 60.0 * c.c1DeerStamMod()
 		if c.Core.Player.Stam < staminaCost {
 			c.endDeerState()
+			return
 		}
 		c.Core.Player.UseStam(staminaCost, action.ActionWait)
 		c.Core.Tasks.Add(c.deerStateStaminaBleed(src), 1)
@@ -162,6 +163,7 @@ func (c *char) deerStateStaminaBleed(src int) func() {
 
 func (c *char) endDeerState() {
 	c.DeleteStatus(deerStatusKey)
+	c.deerSrc = -1
 	cd := int(4 * 60 * c.a4SpiritEnvoyCooldownReduction())
 	if c.Core.Flags.LogDebug {
 		c.Core.Log.NewEventBuildMsg(glog.LogCooldownEvent, c.Index(), "spirit envoy cooldown triggered").
