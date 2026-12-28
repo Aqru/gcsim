@@ -23,8 +23,17 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	w := &Weapon{}
 	r := p.Refine
 
+	mATK := make([]float64, attributes.EndStatType)
+	mATK[attributes.ATKP] = 0.15 + float64(r)*0.05
+	char.AddStatMod(character.StatMod{
+		Base:         modifier.NewBase("thundering-pulse-atk", -1),
+		AffectedStat: attributes.ATKP,
+		Amount: func() []float64 {
+			return mATK
+		},
+	})
+
 	m := make([]float64, attributes.EndStatType)
-	m[attributes.ATKP] = 0.15 + float64(r)*0.05
 	stack := 0.09 + float64(r)*0.03
 	maxBonus := 0.3 + float64(r)*0.1
 
@@ -60,9 +69,8 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	char.AddAttackMod(character.AttackMod{
 		Base: modifier.NewBase("thundering-pulse", -1),
 		Amount: func(atk *info.AttackEvent, t info.Target) []float64 {
-			m[attributes.DmgP] = 0
 			if atk.Info.AttackTag != attacks.AttackTagNormal {
-				return m
+				return nil
 			}
 			count := 0
 			if char.Energy < char.EnergyMax {
