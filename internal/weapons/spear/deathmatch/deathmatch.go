@@ -68,9 +68,6 @@ func (w *Weapon) enemyCheck(char *character.CharWrapper, c *core.Core, src int) 
 			change := len(enemies) >= 2
 			// apply changes in 0.8s
 			char.QueueCharTask(func() {
-				if c.Player.Active() != char.Index() {
-					return
-				}
 				w.useMultiple = change
 			}, 48)
 			// only check for enemies while the char is active
