@@ -18,7 +18,8 @@ type Set struct {
 	core       *core.Core
 	char       *character.CharWrapper
 	tickerSrcF int
-	lastF      int
+	shieldF    int
+	moondriftF int
 	Count      int
 }
 
@@ -30,7 +31,6 @@ func NewSet(c *core.Core, char *character.CharWrapper, count int, param map[stri
 	s := Set{
 		core:  c,
 		char:  char,
-		lastF: 0,
 		Count: count,
 	}
 
@@ -63,7 +63,7 @@ func (s *Set) OnShielded() func(args ...any) {
 			return
 		}
 		if shd.Type() == shield.Crystallize {
-			s.lastF = shd.Expiry()
+			s.shieldF = shd.Expiry()
 		}
 	}
 }
@@ -77,7 +77,7 @@ func (s *Set) OnShieldBreak() func(args ...any) {
 		if s.core.Player.Active() != s.char.Index() {
 			return
 		}
-		s.lastF = s.core.F + 60
+		s.shieldF = s.core.F + 60
 	}
 }
 
@@ -86,17 +86,18 @@ func (s *Set) OnCharacterSwap() func(args ...any) {
 		prev := args[0].(int)
 		active := args[1].(int)
 		shd := s.core.Player.Shields.Get(shield.Crystallize)
-		moondriftExpiry := s.core.F + s.core.Status.Duration("nighttimewhispers-4pc-moondrift")
-		if shd == nil {
-			return
-		}
 		switch s.char.Index() {
 		case active:
 			s.tickerSrcF = s.core.F
 			s.moondriftTicker(s.tickerSrcF)
-			s.lastF = max(shd.Expiry(), moondriftExpiry)
+			if shd != nil {
+				s.shieldF = shd.Expiry()
+			}
 		case prev:
-			s.lastF = s.core.F + 60
+			if shd != nil {
+				s.shieldF = s.core.F + 60
+			}
+			s.moondriftF = min(s.moondriftF, s.core.F+60)
 		}
 	}
 }
@@ -107,13 +108,11 @@ func (s *Set) OnSkill() func(args ...any) {
 		if s.core.Player.Active() != s.char.Index() {
 			return
 		}
-		s.tickerSrcF = s.core.F
-		s.moondriftTicker(s.tickerSrcF)
 		s.char.AddStatMod(character.StatMod{
 			Base:         modifier.NewBaseWithHitlag("nighttimewhispers-4pc", 10*60),
 			AffectedStat: attributes.GeoP,
 			Amount: func() []float64 {
-				if s.core.F <= s.lastF {
+				if s.core.F <= max(s.shieldF, s.moondriftF) {
 					m[attributes.GeoP] = 0.2 * 2.5
 				} else {
 					m[attributes.GeoP] = 0.20
@@ -121,6 +120,8 @@ func (s *Set) OnSkill() func(args ...any) {
 				return m
 			},
 		})
+		s.tickerSrcF = s.core.F
+		s.moondriftTicker(s.tickerSrcF)
 	}
 }
 
@@ -134,21 +135,16 @@ func (s *Set) moondriftTicker(src int) {
 	if !s.char.StatModIsActive("nighttimewhispers-4pc") {
 		return
 	}
-	moondriftNearby := false
+	// 1s after a check that finds none
+	s.moondriftF = min(s.moondriftF, s.core.F+60)
 	moondrifts, _ := s.core.Constructs.ConstructsByType(construct.GeoConstructLunarCrystallize)
 	playerPos := s.core.Combat.Player().Pos()
 	for _, moondrift := range moondrifts {
-		if playerPos.Distance(moondrift.Pos()) < 20 {
-			moondriftNearby = true
+		if playerPos.Distance(moondrift.Pos()) < 16 {
+			// until the next check and 1s after it
+			s.moondriftF = s.core.F + 60*2 + 60
 			break
 		}
-	}
-	if moondriftNearby {
-		s.core.Status.Add("nighttimewhispers-4pc-moondrift", 60*2)
-		s.lastF = s.core.F + 60*2
-	} else if s.core.Status.Duration("nighttimewhispers-4pc-moondrift") > 0 {
-		s.core.Status.Add("nighttimewhispers-4pc-moondrift", 60)
-		s.lastF = s.core.F + 60
 	}
 	s.core.Tasks.Add(func() { s.moondriftTicker(src) }, 60*2)
 }
