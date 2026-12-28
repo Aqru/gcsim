@@ -33,6 +33,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	char.AddStatMod(character.StatMod{
 		Base:         modifier.NewBase("engulfing-lightning", -1),
 		AffectedStat: attributes.ATKP,
+		Extra:        true,
 		Amount: func() []float64 {
 			er := max(char.NonExtraStat(attributes.ER)-1, 0)
 			c.Log.NewEvent("engulfing lightning snapshot", glog.LogWeaponEvent, char.Index()).
