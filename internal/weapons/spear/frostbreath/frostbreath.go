@@ -59,6 +59,9 @@ func (w *Weapon) Init() error {
 		})
 
 		for _, char := range w.core.Player.Chars() {
+			if char.Index() == w.char.Index() {
+				continue
+			}
 			refundEnergy(char)
 		}
 	}
