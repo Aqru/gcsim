@@ -5,7 +5,10 @@ import (
 	"github.com/genshinsim/gcsim/pkg/core/info"
 )
 
-const a1Delay = 20
+const (
+	a1Delay = 20
+	a4Key   = "mualani-a4"
+)
 
 func (c *char) a1cb() info.AttackCBFunc {
 	if c.Base.Ascension < 1 {
@@ -39,6 +42,10 @@ func (c *char) a4() {
 		return
 	}
 	c.Core.Events.Subscribe(event.OnNightsoulBurst, func(args ...any) {
+		if !c.StatusIsActive(a4Key) {
+			c.a4Stacks = 0
+		}
 		c.a4Stacks = min(c.a4Stacks+1, 3)
+		c.AddStatus(a4Key, 20*60, true)
 	}, "maulani-a4-nightsoul")
 }

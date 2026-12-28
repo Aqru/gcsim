@@ -62,6 +62,9 @@ func (c *char) a4() {
 		return
 	}
 	c.Core.Events.Subscribe(event.OnNightsoulBurst, func(args ...any) {
+		if !c.StatusIsActive(a4StackKey) {
+			c.SetTag(a4StackKey, 0)
+		}
 		stacks := min(c.Tag(a4StackKey)+1, 2)
 		c.AddStatus(a4StackKey, 15*60, true)
 		c.SetTag(a4StackKey, stacks)
@@ -69,7 +72,7 @@ func (c *char) a4() {
 }
 
 func (c *char) a4Amount() float64 {
-	if c.Base.Ascension < 4 {
+	if c.Base.Ascension < 4 || !c.StatusIsActive(a4StackKey) {
 		return 0.0
 	}
 	stacks := c.Tag(a4StackKey)
