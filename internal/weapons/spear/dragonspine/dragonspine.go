@@ -28,6 +28,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	atkc := 1.6 + float64(r)*0.4
 	prob := 0.5 + float64(r)*0.1
 
+	const icicleAbil = "Dragonspine Proc"
 	const icdKey = "dragonspine-spear-icd"
 	icd := 600 // 10s *60
 
@@ -53,7 +54,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 			char.AddStatus(icdKey, icd, true)
 			ai := info.AttackInfo{
 				ActorIndex: char.Index(),
-				Abil:       "Dragonspine Proc",
+				Abil:       icicleAbil,
 				AttackTag:  attacks.AttackTagWeaponSkill,
 				ICDTag:     attacks.ICDTagNone,
 				ICDGroup:   attacks.ICDGroupDefault,
@@ -62,11 +63,24 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 				Durability: 100,
 				Mult:       atk,
 			}
-			if t.AuraContains(attributes.Cryo, attributes.Frozen) {
-				ai.Mult = atkc
-			}
-			c.QueueAttack(ai, combat.NewCircleHitOnTarget(t, nil, 3), 0, 1)
+			// lands 0.4s after it forms
+			c.QueueAttack(ai, combat.NewCircleHitOnTarget(t, nil, 3), 0, 24)
 		}
 	}, fmt.Sprintf("dragonspine-%v", char.Base.Key.String()))
+
+	c.Events.Subscribe(event.OnEnemyHit, func(args ...any) {
+		t, ok := args[0].(*enemy.Enemy)
+		if !ok {
+			return
+		}
+		ae := args[1].(*info.AttackEvent)
+		if ae.Info.ActorIndex != char.Index() || ae.Info.Abil != icicleAbil {
+			return
+		}
+		if t.AuraContains(attributes.Cryo, attributes.Frozen) {
+			ae.Info.Mult = atkc
+		}
+	}, fmt.Sprintf("dragonspine-icicle-%v", char.Base.Key.String()))
+
 	return w, nil
 }
