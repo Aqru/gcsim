@@ -24,6 +24,7 @@ const burstHitmark = 34
 
 func (c *char) Burst(p map[string]int) (action.Info, error) {
 	c.burstTaggedCount = 0
+	c.burstIrisCount = 0
 	burstCB := func(a info.AttackCB) {
 		// check if enemy
 		if a.Target.Type() != info.TargettableEnemy {
@@ -35,9 +36,6 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 		}
 		// check for element and queue attack
 		c.burstTaggedCount++
-		if c.Base.Cons >= 4 {
-			c.c4(c.burstTaggedCount)
-		}
 		c.irisDmg(a.Target)
 	}
 	auraCheck := info.AttackInfo{
@@ -126,5 +124,9 @@ func (c *char) irisDmg(t info.Target) {
 		return
 	}
 
+	c.burstIrisCount++
+	if c.Base.Cons >= 4 {
+		c.c4(c.burstIrisCount)
+	}
 	c.Core.QueueAttack(aiAbs, combat.NewCircleHitOnTarget(t, nil, 2.5), 0, 40) // if any of this is wrong blame Koli
 }

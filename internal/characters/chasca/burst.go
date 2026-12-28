@@ -85,6 +85,7 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 			ai.Abil = "Soulseeker Shell"
 			ai.Mult = burstSoulseeker[c.TalentLvlBurst()]
 			ai.Element = attributes.Anemo
+			c4cb = nil
 		}
 		target := enemies[i%len(enemies)]
 		c.Core.QueueAttack(ai,
