@@ -104,7 +104,7 @@ func (c *char) c2RevelationOnPactsworn() {
 	if !c.revelation {
 		return
 	}
-	c.c2Stacks = 0
+	c.c2RevStacks = 0
 }
 
 // When Cyno's Normal Attacks hit opponents, his Electro DMG Bonus will
