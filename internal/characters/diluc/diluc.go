@@ -19,6 +19,7 @@ type char struct {
 	c4buff             []float64
 	savedNormalCounter int
 	c6Count            int
+	c6Src              int
 }
 
 const eWindowKey = "diluc-e-window"
