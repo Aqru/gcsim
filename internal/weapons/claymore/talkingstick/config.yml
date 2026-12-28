@@ -4,4 +4,4 @@ name: talkingstick
 
 docs:
   issues:
-    - The passive is not implemented.
+    - The passive only triggers from elements applied to the active character by the party (e.g. Bennett Q). Enemy attacks do not apply elements.
