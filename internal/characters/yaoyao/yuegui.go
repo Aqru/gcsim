@@ -20,7 +20,6 @@ type yuegui struct {
 	*gadget.Gadget
 	// *reactable.Reactable
 	c            *char
-	ai           info.AttackInfo
 	snap         info.Snapshot
 	aoe          info.AttackPattern
 	throwCounter int
@@ -28,7 +27,6 @@ type yuegui struct {
 
 func (c *char) newYueguiThrow() *yuegui {
 	yg := &yuegui{
-		ai:   c.skillRadishAI,
 		snap: c.Snapshot(&c.skillRadishAI),
 		c:    c,
 	}
@@ -58,7 +56,6 @@ func (c *char) newYueguiJump() {
 		return
 	}
 	yg := &yuegui{
-		ai:   c.burstRadishAI,
 		snap: c.Snapshot(&c.burstRadishAI),
 		c:    c,
 	}
@@ -160,7 +157,7 @@ func (yg *yuegui) getInfos() (info.AttackInfo, info.HealInfo) {
 		ai = yg.c.burstRadishAI
 		hi = yg.c.getBurstHealInfo(&yg.snap)
 	} else {
-		ai = yg.ai
+		ai = yg.c.skillRadishAI
 		hi = yg.c.getSkillHealInfo(&yg.snap)
 	}
 	return ai, hi
