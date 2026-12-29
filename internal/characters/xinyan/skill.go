@@ -61,6 +61,9 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
 
 	if c.Core.Player.Shields.Get(shield.XinyanSkill) == nil {
 		c.QueueCharTask(func() {
+			if hitOpponents >= c.shieldLevel2Requirement {
+				return
+			}
 			c.updateShield(1, defFactor)
 		}, skillShieldStart)
 	}
