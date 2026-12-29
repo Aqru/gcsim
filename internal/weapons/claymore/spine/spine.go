@@ -79,6 +79,9 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	icd := 60
 	c.Events.Subscribe(event.OnPlayerHPDrain, func(args ...any) {
 		di := args[0].(*info.DrainInfo)
+		if di.ActorIndex != char.Index() {
+			return
+		}
 		if !di.External {
 			return
 		}
