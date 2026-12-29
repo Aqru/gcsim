@@ -1,0 +1,39 @@
+use: pipeline
+kind: character
+name: lohen
+override:
+  id: 10000129
+
+talents:
+  - attack:
+      - attack(1-Hit DMG)
+      - attack(2-Hit DMG)
+      - attack(3-Hit DMG)
+      - attack(4-Hit DMG)
+      - - attack(5-Hit DMG) # {}+{}
+        - attack(5-Hit DMG|1) # {}+{}
+  - charge: attack(Charged Attack DMG)
+
+  - skillAttack:
+      - skill(1-Hit DMG)
+      - skill(2-Hit DMG)
+      - skill(3-Hit DMG)
+      - skill(4-Hit DMG)
+      - - skill(5-Hit DMG) # {}+{}
+        - skill(5-Hit DMG|1) # {}+{}
+  - skillCharge: skill(Charged Attack DMG)
+  - skillPierce: skill(Etched Into Bone and Soul DMG)
+
+  - burst: burst(Skill DMG)
+
+abilities:
+  - name: attack
+  - name: charge
+  - name: skill
+  - name: burst
+
+docs:
+  fields:
+    .lohen.joy: Joy, 0 to 100. The special skill needs 100. 0 out of Masterstroke mode.
+    .lohen.will-to-win: Will to Win, 0 to 100 (300 at C1). 0 out of Masterstroke mode.
+    .lohen.special-skills: Number of special skills left in this Masterstroke mode.

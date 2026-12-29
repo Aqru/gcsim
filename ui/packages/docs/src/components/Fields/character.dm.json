@@ -177,6 +177,20 @@
       "desc": "The direction of the Blind Spot relatively to Kinich. -1 - in clock-wise direction; 1 - in counter clock-wise direction; 0 - does not exist at the moment."
     }
   ],
+  "lohen": [
+    {
+      "field": ".lohen.joy",
+      "desc": "Joy, 0 to 100. The special skill needs 100. 0 out of Masterstroke mode."
+    },
+    {
+      "field": ".lohen.special-skills",
+      "desc": "Number of special skills left in this Masterstroke mode."
+    },
+    {
+      "field": ".lohen.will-to-win",
+      "desc": "Will to Win, 0 to 100 (300 at C1). 0 out of Masterstroke mode."
+    }
+  ],
   "luminecryo": [
     {
       "field": ".luminecryo.frostglow",
