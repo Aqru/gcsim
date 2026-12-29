@@ -1,4 +1,4 @@
-// Package leak checks that a finished run leaves no goroutines behind (0019-goroutine-leak.patch).
+// Package leak checks that a finished run leaves no goroutines behind.
 package leak
 
 import (

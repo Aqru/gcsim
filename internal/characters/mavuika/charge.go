@@ -23,7 +23,7 @@ var (
 // Minimum CA time before CAF anim is 50f
 var (
 	bikeChargeAttackMinimumDuration = 50
-	bikeChargeAttackStartupHitmark  = 35 // upstream: 34 since a72469a1; KQM scripts are tuned to 35, see vendor-patches/gcsim/README.md
+	bikeChargeAttackStartupHitmark  = 35 // upstream: 34 since a72469a1; KQM scripts are tuned to 35
 )
 
 // Maximum CA time before CAF anim is 375f

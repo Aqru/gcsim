@@ -1,6 +1,6 @@
 package info
 
-// DamageTape observes every damage calculation against an enemy (genshin-lab patch damage-tape):
+// DamageTape observes every damage calculation against an enemy:
 // with it a caller can price other stats on the same hits without another sim. It only reads. The core's
 // tape is nil by default, and then the sim takes exactly the upstream path. It must not draw from the
 // sim's RNG or change what it is given, so a sim with a tape deals the same damage as one without.

@@ -84,8 +84,8 @@ func (t *Handler) Delete(key string) {
 	delete(t.status, key)
 }
 
-// EachActive calls fn with every active status and its frames left (genshin-lab patch 0003,
-// decision trace). Read only.
+// EachActive calls fn with every active status and its frames left. Read only,
+// for the decision trace.
 func (t *Handler) EachActive(fn func(key string, dur int)) {
 	for k, a := range t.status {
 		if a.expiry > *t.f {
