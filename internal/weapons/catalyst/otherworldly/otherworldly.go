@@ -26,10 +26,13 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		if c.Player.Active() != char.Index() {
 			return
 		}
+		particle := args[0].(character.Particle)
 		c.Player.Heal(info.HealInfo{
+			Caller:  char.Index(),
+			Target:  char.Index(),
 			Type:    info.HealTypePercent,
 			Message: "Otherworldly Story (Proc)",
-			Src:     0.0075 + float64(r)*0.0025,
+			Src:     (0.0075 + float64(r)*0.0025) * particle.Num,
 		})
 	}, fmt.Sprintf("otherworldlystory-%v", char.Base.Key.String()))
 
