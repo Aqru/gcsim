@@ -58,7 +58,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		}
 
 		c.Player.AddStamPercentMod(key, 300, func(a action.Action) (float64, bool) {
-			if a == action.ActionDash {
+			if a == action.ActionDash && c.Player.Active() == char.Index() {
 				return -stamReduction, false
 			}
 			return 0, false
