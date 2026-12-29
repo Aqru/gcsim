@@ -13,14 +13,18 @@ import (
 	"github.com/genshinsim/gcsim/pkg/modifier"
 )
 
+const (
+	naICDKey    = "daybreak-chronicles-normal-icd"
+	skillICDKey = "daybreak-chronicles-skill-icd"
+	burstICDKey = "daybreak-chronicles-burst-icd"
+	hexICDKey   = "daybreak-chronicles-hexerei-icd"
+)
+
 type Weapon struct {
 	Index       int
 	naStacks    int
-	naSrc       int
 	skillStacks int
-	skillSrc    int
 	burstStacks int
-	burstSrc    int
 }
 
 func (w *Weapon) SetIndex(idx int) { w.Index = idx }
@@ -63,54 +67,49 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		}
 		switch atk.Info.AttackTag {
 		case attacks.AttackTagNormal:
-			w.daybreakAddBuff(c, char, &w.naStacks, &w.naSrc)
+			w.daybreakAddBuff(c, char, &w.naStacks, naICDKey)
 			c.Log.NewEvent("daybreak-chronicles-normal", glog.LogWeaponEvent, char.Index()).
 				Write("stacks", w.naStacks)
 		case attacks.AttackTagElementalArt, attacks.AttackTagElementalArtHold:
-			w.daybreakAddBuff(c, char, &w.skillStacks, &w.skillSrc)
+			w.daybreakAddBuff(c, char, &w.skillStacks, skillICDKey)
 			c.Log.NewEvent("daybreak-chronicles-skill", glog.LogWeaponEvent, char.Index()).
 				Write("stacks", w.skillStacks)
 		case attacks.AttackTagElementalBurst:
-			w.daybreakAddBuff(c, char, &w.burstStacks, &w.burstSrc)
+			w.daybreakAddBuff(c, char, &w.burstStacks, burstICDKey)
 			c.Log.NewEvent("daybreak-chronicles-burst", glog.LogWeaponEvent, char.Index()).
 				Write("stacks", w.burstStacks)
 		}
 	}, fmt.Sprintf("daybreak-chronicles-buff-refresh-%v", char.Base.Key.String()))
 
-	char.QueueCharTask(w.decreaseStacks(c, char, c.F, &w.naStacks, &w.naSrc), 60)
-	char.QueueCharTask(w.decreaseStacks(c, char, c.F, &w.skillStacks, &w.skillSrc), 60)
-	char.QueueCharTask(w.decreaseStacks(c, char, c.F, &w.burstStacks, &w.burstSrc), 60)
+	char.QueueCharTask(w.decreaseStacks(char), 60)
 
 	return w, nil
 }
 
-func (w *Weapon) decreaseStacks(c *core.Core, char *character.CharWrapper, src int, stacks, stacksSrc *int) func() {
+func (w *Weapon) decreaseStacks(char *character.CharWrapper) func() {
 	return func() {
-		if *stacks == 0 {
-			return
-		}
-
-		if src != *stacksSrc {
-			return
-		}
-
-		*stacks--
-
-		if *stacks != 0 {
-			char.QueueCharTask(w.decreaseStacks(c, char, src, stacks, stacksSrc), 60)
-		}
+		w.naStacks = max(w.naStacks-1, 0)
+		w.skillStacks = max(w.skillStacks-1, 0)
+		w.burstStacks = max(w.burstStacks-1, 0)
+		char.QueueCharTask(w.decreaseStacks(char), 60)
 	}
 }
 
-func (w *Weapon) daybreakAddBuff(c *core.Core, char *character.CharWrapper, stacks, stacksSrc *int) {
-	*stacksSrc = c.F
-	char.QueueCharTask(w.decreaseStacks(c, char, c.F, stacks, stacksSrc), 60)
-
-	addStacks := 1
-
-	if c.Player.GetHexereiCount() >= 2 {
-		addStacks = 2
+func (w *Weapon) daybreakAddBuff(c *core.Core, char *character.CharWrapper, stacks *int, icdKey string) {
+	hexerei := c.Player.GetHexereiCount() >= 2
+	if hexerei {
+		icdKey = hexICDKey // shared by all three types
 	}
+	if char.StatusIsActive(icdKey) {
+		return
+	}
+	char.AddStatus(icdKey, 0.1*60, true)
 
-	*stacks = min(*stacks+addStacks, 6)
+	if hexerei {
+		w.naStacks = min(w.naStacks+2, 6)
+		w.skillStacks = min(w.skillStacks+2, 6)
+		w.burstStacks = min(w.burstStacks+2, 6)
+		return
+	}
+	*stacks = min(*stacks+1, 6)
 }
