@@ -16,8 +16,15 @@ func TestNumberOpMatchesConstant(t *testing.T) {
 		ast.LogicAnd, ast.LogicOr, ast.LogicNot,
 	}
 	vals := []*number{
-		{}, {ival: 1}, {ival: -7}, {ival: math.MaxInt64}, bton(true),
-		{isFloat: true}, {isFloat: true, fval: 0.1}, {isFloat: true, fval: -3}, {isFloat: true, fval: math.NaN()},
+		{},
+		{ival: 1},
+		{ival: -7},
+		{ival: math.MaxInt64},
+		bton(true),
+		{isFloat: true},
+		{isFloat: true, fval: 0.1},
+		{isFloat: true, fval: -3},
+		{isFloat: true, fval: math.NaN()},
 		{isFloat: true, fval: math.Inf(1)},
 	}
 	for _, op := range ops {
