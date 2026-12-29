@@ -15,15 +15,16 @@ func (c *Traveler) a1() {
 		return
 	}
 	ai := info.AttackInfo{
-		ActorIndex: c.Index(),
-		Abil:       "Slitting Wind (A1)",
-		AttackTag:  attacks.AttackTagNormal,
-		ICDTag:     attacks.ICDTagNone,
-		ICDGroup:   attacks.ICDGroupPoleExtraAttack,
-		StrikeType: attacks.StrikeTypeSlash,
-		Element:    attributes.Anemo,
-		Durability: 25,
-		Mult:       0.6,
+		ActorIndex:     c.Index(),
+		Abil:           "Slitting Wind (A1)",
+		AttackTag:      attacks.AttackTagNormal,
+		ICDTag:         attacks.ICDTagNone,
+		ICDGroup:       attacks.ICDGroupPoleExtraAttack,
+		StrikeType:     attacks.StrikeTypeSlash,
+		Element:        attributes.Anemo,
+		Durability:     25,
+		Mult:           0.6,
+		IgnoreInfusion: true,
 	}
 	c.QueueCharTask(func() {
 		c.Core.QueueAttack(
