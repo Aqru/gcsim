@@ -67,13 +67,15 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
 		c.AddAttackMod(character.AttackMod{
 			Base: modifier.NewBaseWithHitlag("diluc-c6-dmg", 360),
 			Amount: func(atk *info.AttackEvent, t info.Target) []float64 {
-				if atk.Info.AttackTag != attacks.AttackTagNormal {
+				// all targets hit by the same attack share one count
+				isNew := atk.SourceFrame != c.c6Src
+				if atk.Info.AttackTag != attacks.AttackTagNormal || (isNew && c.c6Count > 1) {
 					return nil
 				}
-				if c.c6Count > 1 {
-					return nil
+				if isNew {
+					c.c6Count++
+					c.c6Src = atk.SourceFrame
 				}
-				c.c6Count++
 				return m
 			},
 		})
