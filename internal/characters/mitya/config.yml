@@ -1,0 +1,37 @@
+use: pipeline
+kind: character
+name: mitya
+override:
+  id: 10000136
+
+talents:
+  - attack:
+      - attack(1-Hit DMG)
+      - attack(2-Hit DMG)
+      - attack(3-Hit DMG)
+  - charge: attack(Charged Attack DMG)
+  - chargeSpecial: attack(Gradient Detonation DMG)
+  - chargeSSC: attack(Gradient Detonation Stellar-Conduct DMG)
+
+  - skillPress: skill(Tap Skill DMG)
+  - skillHold: skill(Hold Skill DMG)
+  - skillPulse: skill(Steady State Core DMG)
+  - skillPrismSurge: skill(Steady State Core Gradient Beacon Consumption DMG)
+  - skillPrismShardPerPrism: skill(Steady State Core Detonation DMG)
+
+  - burst: burst(Skill DMG) # {} ATK+{} Elemental Mastery
+  - burstEM: burst(Skill DMG|1) # {} ATK+{} Elemental Mastery
+
+abilities:
+  - name: attack
+  - name: charge
+  - name: skill
+    params:
+      hold: 0 for the Steady State core (default), 1 for the Overloaded core.
+      recast: 1 to switch the state of the present core, up to 6s after the skill. Default 0.
+  - name: burst
+
+docs:
+  fields:
+    .mitya.beacons: Number of Gradient Beacons.
+    .mitya.core: "State of the Detection Core. 0: none, 1: Steady State, 2: Overloaded."
