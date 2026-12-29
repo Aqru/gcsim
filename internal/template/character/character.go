@@ -76,8 +76,10 @@ func newChar(c *core.Core) *Character {
 		additionalCDCharge:     make([]int, action.EndActionType),
 	}
 
+	const room = 4
+	queues := make([]int, len(t.cdQueue)*room)
 	for i := 0; i < len(t.cdQueue); i++ {
-		t.cdQueue[i] = make([]int, 0, 4)
+		t.cdQueue[i] = queues[i*room : i*room : (i+1)*room]
 		t.AvailableCDCharge[i] = 1
 	}
 
