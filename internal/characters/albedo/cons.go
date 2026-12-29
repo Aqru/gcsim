@@ -17,6 +17,23 @@ const (
 	c2key = "albedo-c2"
 )
 
+// C1 (Hexerei):
+// The use of Albedo's Elemental Skill Abiogenesis: Solar Isotoma also increases his DEF by 50% for the next 20s.
+func (c *char) c1() {
+	if c.Base.Cons < 1 || !c.IsHexerei {
+		return
+	}
+	m := make([]float64, attributes.EndStatType)
+	m[attributes.DEFP] = 0.5
+	c.AddStatMod(character.StatMod{
+		Base:         modifier.NewBaseWithHitlag("albedo-c1", 20*60),
+		AffectedStat: attributes.DEFP,
+		Amount: func() []float64 {
+			return m
+		},
+	})
+}
+
 // C4:
 // Active party members within the Solar Isotoma field have their Plunging Attack DMG increased by 30%.
 func (c *char) c4(lastConstruct int) func() {
