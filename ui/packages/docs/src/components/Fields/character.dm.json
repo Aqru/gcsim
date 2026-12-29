@@ -199,6 +199,16 @@
       "desc": "Amount of Fighting Spirit."
     }
   ],
+  "mitya": [
+    {
+      "field": ".mitya.beacons",
+      "desc": "Number of Gradient Beacons."
+    },
+    {
+      "field": ".mitya.core",
+      "desc": "State of the Detection Core. 0: none, 1: Steady State, 2: Overloaded."
+    }
+  ],
   "mona": [
     {
       "field": ".mona.astral-glow",

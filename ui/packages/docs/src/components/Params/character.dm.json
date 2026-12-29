@@ -1544,6 +1544,18 @@
       "desc": "0 for Tap (default), 1 for Hold."
     }
   ],
+  "mitya": [
+    {
+      "ability": "skill",
+      "param": "hold",
+      "desc": "0 for the Steady State core (default), 1 for the Overloaded core."
+    },
+    {
+      "ability": "skill",
+      "param": "recast",
+      "desc": "1 to switch the state of the present core, up to 6s after the skill. Default 0."
+    }
+  ],
   "mona": [
     {
       "ability": "skill",
