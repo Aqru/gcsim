@@ -122,8 +122,11 @@ func New() *Handler {
 		events: make([][]ehook, EndEventTypes),
 	}
 
+	// one allocation for all events: most have no hooks or a few, the rest grow on their own
+	const room = 4
+	hooks := make([]ehook, len(h.events)*room)
 	for i := range h.events {
-		h.events[i] = make([]ehook, 0, 10)
+		h.events[i] = hooks[i*room : i*room : (i+1)*room]
 	}
 
 	return h
