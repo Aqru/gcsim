@@ -585,6 +585,13 @@
       "desc": "0 for Tap (default), 1 for Short Hold."
     }
   ],
+  "danica": [
+    {
+      "ability": "attack",
+      "param": "hold",
+      "desc": "1 for C2's held Normal Attack, which uses Will to Purge while Cleansing Edict lasts. Default 0."
+    }
+  ],
   "dehya": [
     {
       "ability": "low_plunge",
