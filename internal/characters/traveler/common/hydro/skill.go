@@ -316,7 +316,7 @@ func (c *Traveler) skillLosingHP(ai *info.AttackInfo) {
 	}
 	ai.FlatDmg = dewdropBonus[c.TalentLvlSkill()] * c.MaxHP()
 
-	drainHP := 0.04 * c.CurrentHP()
+	drainHP := 0.04 * c.MaxHP()
 	c.Core.Player.Drain(info.DrainInfo{
 		ActorIndex: c.Index(),
 		Abil:       "Suffusion",
