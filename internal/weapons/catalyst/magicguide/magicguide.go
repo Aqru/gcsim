@@ -27,7 +27,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 			if !ok {
 				return nil
 			}
-			if x.AuraContains(attributes.Hydro, attributes.Electro, attributes.Cryo) {
+			if x.AuraContains(attributes.Hydro, attributes.Electro) {
 				m[attributes.DmgP] = 0.09 + float64(r)*0.03
 				return m
 			}
