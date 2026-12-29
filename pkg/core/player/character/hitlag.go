@@ -42,7 +42,7 @@ func (c *CharWrapper) ApplyHitlag(factor, dur float64) {
 	var logs []string
 	var evt glog.Event
 	if c.debug {
-		logs = make([]string, 0, len(c.mods))
+		logs = make([]string, 0, len(c.mods.Mods))
 		evt = c.log.NewEvent(
 			fmt.Sprintf("hitlag applied to char: %.3f", dur),
 			glog.LogHitlagEvent, c.Index(),
@@ -53,9 +53,9 @@ func (c *CharWrapper) ApplyHitlag(factor, dur float64) {
 			SetEnded(*c.f + int(math.Ceil(dur)))
 	}
 
-	for i, v := range c.mods {
+	for i, v := range c.mods.Mods {
 		if v.AffectedByHitlag() && v.Expiry() != -1 && v.Expiry() > *c.f {
-			mod := c.mods[i]
+			mod := c.mods.Mods[i]
 			mod.Extend(mod.Key(), c.log, c.Index(), ext)
 			if c.debug {
 				logs = append(logs, fmt.Sprintf("%v: %v", v.Key(), v.Expiry()))

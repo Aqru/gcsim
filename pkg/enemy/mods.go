@@ -57,9 +57,9 @@ func addMod[T any, PT interface {
 	*T
 	modifier.Mod
 }](e *Enemy, prefix, key string, mod *T) {
-	ind := modifier.Find(&e.mods, key)
+	ind := e.mods.Find(key)
 	if ind != -1 {
-		if old, ok := e.mods[ind].(PT); ok {
+		if old, ok := e.mods.Mods[ind].(PT); ok {
 			overwrote, oldEvt := modifier.Replaced(old, e.Core.F)
 			*old = *mod
 			modifier.LogAdd(prefix, -1, old, e.Core.Log, overwrote, oldEvt)
@@ -71,10 +71,10 @@ func addMod[T any, PT interface {
 	overwrote := false
 	var oldEvt glog.Event
 	if ind == -1 {
-		e.mods = append(e.mods, m)
+		e.mods.Append(m)
 	} else {
-		overwrote, oldEvt = modifier.Replaced(e.mods[ind], e.Core.F)
-		e.mods[ind] = m
+		overwrote, oldEvt = modifier.Replaced(e.mods.Mods[ind], e.Core.F)
+		e.mods.Mods[ind] = m
 	}
 	modifier.LogAdd(prefix, -1, m, e.Core.Log, overwrote, oldEvt)
 }
@@ -82,7 +82,7 @@ func addMod[T any, PT interface {
 // Delete.
 
 func (e *Enemy) deleteMod(key string) {
-	m := modifier.Delete(&e.mods, key)
+	m := e.mods.Delete(key)
 	if m != nil && (m.Expiry() > e.Core.F || m.Expiry() == -1) {
 		m.Event().SetEnded(e.Core.F)
 	}
@@ -94,7 +94,7 @@ func (e *Enemy) DeleteDefMod(key string)    { e.deleteMod(key) }
 
 // Active.
 func (e *Enemy) modIsActive(key string) bool {
-	_, ok := modifier.FindCheckExpiry(&e.mods, key, e.Core.F)
+	_, ok := e.mods.FindCheckExpiry(key, e.Core.F)
 	return ok
 }
 func (e *Enemy) StatusIsActive(key string) bool    { return e.modIsActive(key) }
@@ -104,9 +104,9 @@ func (e *Enemy) DefModIsActive(key string) bool    { return e.modIsActive(key) }
 // Expiry
 
 func (e *Enemy) getModExpiry(key string) int {
-	m := modifier.Find(&e.mods, key)
+	m := e.mods.Find(key)
 	if m != -1 {
-		return e.mods[m].Expiry()
+		return e.mods.Mods[m].Expiry()
 	}
 	// must be 0 if doesn't exist. avoid using -1 b/c that's infinite
 	return 0
@@ -121,11 +121,11 @@ func (e *Enemy) resist(ai *info.AttackInfo, evt glog.Event) float64 {
 	var sb strings.Builder
 
 	if e.Core.Flags.LogDebug {
-		logDetails = make([]any, 0, 5*len(e.mods))
+		logDetails = make([]any, 0, 5*len(e.mods.Mods))
 	}
 
 	r := e.resists[ai.Element]
-	for _, v := range e.mods {
+	for _, v := range e.mods.Mods {
 		m, ok := v.(*info.ResistMod)
 		if !ok {
 			continue
@@ -158,11 +158,11 @@ func (e *Enemy) defAdj(evt glog.Event) float64 {
 	var sb strings.Builder
 
 	if e.Core.Flags.LogDebug {
-		logDetails = make([]any, 0, 3*len(e.mods))
+		logDetails = make([]any, 0, 3*len(e.mods.Mods))
 	}
 
 	var r float64
-	for _, v := range e.mods {
+	for _, v := range e.mods.Mods {
 		m, ok := v.(*info.DefMod)
 		if !ok {
 			continue

@@ -117,7 +117,7 @@ type CharWrapper struct {
 	BaseStats [attributes.EndStatType]float64
 
 	// mods
-	mods []modifier.Mod
+	mods modifier.List
 
 	// dash cd: keeps track of remaining cd frames for off-field chars
 	RemainingDashCD int
@@ -151,7 +151,7 @@ func New(
 		events:        events,
 		tasks:         tasker,
 		Tags:          make(map[string]int),
-		mods:          make([]modifier.Mod, 0, 20),
+		mods:          modifier.NewList(20),
 		f:             f,
 		debug:         debug,
 	}
