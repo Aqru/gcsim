@@ -15,6 +15,9 @@ type Traveler struct {
 	burstArea   info.AttackPattern // needed for c1
 	c1TickCount int
 	gender      int
+
+	trueMoonBuff   bool
+	trueMoonStacks int
 }
 
 func NewTraveler(s *core.Core, w *character.CharWrapper, p info.CharacterProfile, gender int) (*Traveler, error) {
@@ -31,11 +34,14 @@ func NewTraveler(s *core.Core, w *character.CharWrapper, p info.CharacterProfile
 	c.skillCD = 8 * 60
 
 	common.TravelerStoryBuffs(w, p)
+	trueMoonBuff, ok := p.Params[common.TrueMoonParam]
+	c.trueMoonBuff = !ok || trueMoonBuff > 0
 	return &c, nil
 }
 
 func (c *Traveler) Init() error {
 	c.a1()
+	c.trueMoonInit()
 	// setup number of C1 ticks
 	c.c1TickCount = 15
 	if c.Base.Cons >= 6 {
