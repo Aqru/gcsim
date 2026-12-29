@@ -26,6 +26,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	r := p.Refine
 
 	const icdKey = "halberd-icd"
+	const windowKey = "halberd-window"
 	dmg := 1.20 + float64(r)*0.40
 
 	c.Events.Subscribe(event.OnEnemyDamage, func(args ...any) {
@@ -39,12 +40,16 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		if atk.Info.AttackTag != attacks.AttackTagNormal {
 			return
 		}
-		// don't proc if on icd
-		if char.StatusIsActive(icdKey) {
-			return
+		// icd only starts 0.06s after the first proc, every hit until then procs too
+		if !char.StatusIsActive(windowKey) {
+			// don't proc if on icd
+			if char.StatusIsActive(icdKey) {
+				return
+			}
+			char.AddStatus(windowKey, 3, true)
+			// set icd
+			char.AddStatus(icdKey, 4+600, true) // 10s
 		}
-		// set icd
-		char.AddStatus(icdKey, 600, true) // 10s
 
 		// queue single target proc
 		ai := info.AttackInfo{
