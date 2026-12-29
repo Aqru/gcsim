@@ -75,7 +75,7 @@ func (c *char) c6() {
 			continue
 		}
 		c.AddStatMod(character.StatMod{
-			Base:         modifier.NewBase("kokomi-c6", 480),
+			Base:         modifier.NewBase("kokomi-c6", 4*60),
 			AffectedStat: attributes.HydroP,
 			Extra:        true,
 			Amount: func() []float64 {
