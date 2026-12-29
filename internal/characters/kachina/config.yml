@@ -1,0 +1,35 @@
+use: pipeline
+kind: character
+name: kachina
+
+abilities:
+  - name: attack
+  - name: charge
+  - name: skill
+    params:
+      hold: 0 to summon Turbo Twirly (default), 1 to summon and ride it.
+      recast: 1 to mount or dismount Turbo Twirly while it is active. Default 0.
+  - name: burst
+
+talents:
+  - attack_1: attack(1-Hit DMG)
+  - attack_2:
+      - attack(2-Hit DMG)
+      - attack(2-Hit DMG|1)
+  - attack_3: attack(3-Hit DMG)
+  - attack_4: attack(4-Hit DMG)
+  - charge: attack(Charged Attack DMG)
+  - skillMounted: skill(Turbo Twirly Mounted DMG)
+  - skillIndependent: skill(Turbo Twirly Independent DMG)
+  - burst: burst(Skill DMG)
+
+docs:
+  frames:
+    - count: https://docs.google.com/spreadsheets/d/1JHBn0s2bgj5gFqjeY8CyZaBSUs59dWWm669Gnz6Hyd8/edit?gid=0#gid=0
+      count_credit: caramielle
+      video: https://youtu.be/OuCjdLQ3Jos
+      video_credit: caramielle
+  fields:
+    .kachina.nightsoul: Current nightsoul state and points.
+    .kachina.mounted: Whether Kachina is riding Turbo Twirly.
+    .kachina.twirly: Whether Turbo Twirly is active, ridden or not.
