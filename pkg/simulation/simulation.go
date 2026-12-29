@@ -18,7 +18,7 @@ type Simulation struct {
 	cfg   *info.ActionList
 	queue []*action.Eval
 	eval  action.Evaluator
-	// set when eval writes the decision trace (genshin-lab patch 0003)
+	// set when eval writes the decision trace
 	tracer        decisionTracer
 	noMoreActions bool
 	collectors    []stats.Collector
@@ -26,8 +26,8 @@ type Simulation struct {
 	// it with awaitingAction set instead of waiting on Continue/NextAction
 	syncEval       bool
 	awaitingAction bool
-	// queueOpenedAt is the frame the queue window opened with late_decision (genshin-lab patch
-	// 0002), -1 once an action is queued
+	// queueOpenedAt is the frame the queue window opened with late_decision,
+	// -1 once an action is queued
 	queueOpenedAt int
 
 	// track previous action, when it was used at, and the earliest

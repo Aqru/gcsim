@@ -1,6 +1,6 @@
 package eval
 
-// Decision trace (genshin-lab patch 0003). Off unless GCSIM_DECISION_TRACE names a file: then the
+// Decision trace. Off unless GCSIM_DECISION_TRACE names a file: then the
 // first evaluator of the process writes one JSON line per action the program hands to the sim,
 // with the state the program saw when it chose it. Only reads state, so DPS stays the same.
 // Meant for one iteration with one worker (`options iteration=1`).

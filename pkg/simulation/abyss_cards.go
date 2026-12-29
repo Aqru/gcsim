@@ -1,6 +1,5 @@
 package simulation
 
-// genshin-lab patch (vendor-patches/gcsim/0003-abyss-effects.patch):
 // Spiral Abyss buff cards that `add stats` cannot express. Values are percent, per character:
 //
 //	flins char lvl=90/90 cons=0 talent=9,9,9 +params=[abyss_dmg_skill=20];

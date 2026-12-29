@@ -1,7 +1,6 @@
 package simulation
 
-// genshin-lab patch (vendor-patches/gcsim/0001-reaction-bonus-params.patch):
-// a reaction DMG bonus set from the config, for Spiral Abyss disorders like
+// A reaction DMG bonus set from the config, for Spiral Abyss disorders like
 // "Lunar-Charged DMG dealt by characters increased by 50%".
 //
 //	flins char lvl=90/90 cons=0 talent=9,9,9 +params=[react_lunarcharged=50];

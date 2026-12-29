@@ -24,7 +24,7 @@ func parseOptions(p *Parser) (parseFn, error) {
 				n, err = p.acceptSeqReturnLast(ast.ItemAssign, ast.ItemBool)
 				p.res.Settings.DefHalt = n.Val == ast.TrueVal
 			case "late_decision":
-				// genshin-lab patch 0002: see SimulatorSettings.LateDecision
+				// see SimulatorSettings.LateDecision
 				n, err = p.acceptSeqReturnLast(ast.ItemAssign, ast.ItemBool)
 				p.res.Settings.LateDecision = n.Val == ast.TrueVal
 			case "hitlag":

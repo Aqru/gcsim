@@ -217,8 +217,8 @@ func (c *CharWrapper) getModDuration(key string) int {
 
 func (c *CharWrapper) StatusDuration(key string) int { return c.getModDuration(key) }
 
-// EachActiveMod calls fn with every active mod or status and its frames left, -1 if it has no end
-// (genshin-lab patch 0003, decision trace). Read only.
+// EachActiveMod calls fn with every active mod or status and its frames left, -1 if it has no end.
+// Read only, for the decision trace.
 func (c *CharWrapper) EachActiveMod(fn func(key string, dur int)) {
 	for _, m := range c.mods.Mods {
 		switch ex := m.Expiry(); {

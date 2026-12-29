@@ -1,7 +1,6 @@
 package simulation
 
-// genshin-lab patch (vendor-patches/gcsim/0012-theater-blessings.patch):
-// the Origins of the Imaginarium Theater's Brilliant Blessings, the first step of each reaction. The player owns them for the
+// The Origins of the Imaginarium Theater's Brilliant Blessings, the first step of each reaction. The player owns them for the
 // whole fight, so the params go on any one character:
 //
 //	furina char lvl=90/90 cons=0 talent=9,9,9 +params=[theater_vaporize=25,theater_vaporize_sec=6];

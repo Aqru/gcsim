@@ -30,7 +30,7 @@ type Eval struct {
 	exec func(*action.Eval) bool
 	// true while a set_on_tick callback runs, which is in the middle of a sim frame
 	inOnTick bool
-	// decision trace (genshin-lab patch 0003), nil unless GCSIM_DECISION_TRACE is set
+	// decision trace, nil unless GCSIM_DECISION_TRACE is set
 	tr            *tracer
 	traceImplicit bool
 }

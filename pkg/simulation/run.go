@@ -397,7 +397,7 @@ func skipUntilCanQueue(s *Simulation) (stateFn, error) {
 	return queuePhase, nil
 }
 
-// skipUntilAnyActionCanStart (genshin-lab patch 0002, options late_decision=true) waits until
+// skipUntilAnyActionCanStart (options late_decision=true) waits until
 // at least one action could start on this frame, so that the program's conditions read the
 // state at the moment its choice can run. Upstream asks the program as soon as the current
 // action opens its queue window (CanQueueAfter), which for channeled actions such as
@@ -496,7 +496,7 @@ func (s *Simulation) Run() (res stats.Result, err error) {
 	return res, err
 }
 
-// decisionTracer is the evaluator side of the decision trace (genshin-lab patch 0003)
+// decisionTracer is the evaluator side of the decision trace
 type decisionTracer interface {
 	Tracing() bool
 	TraceExec(f int, a action.Action)

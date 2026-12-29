@@ -1,7 +1,6 @@
 package simulation
 
-// genshin-lab patch (vendor-patches/gcsim/0003-abyss-effects.patch):
-// the shockwave family of the Spiral Abyss "Blessing of the Abyssal Moon", e.g. 7.3 Glistening Moon:
+// The shockwave family of the Spiral Abyss "Blessing of the Abyssal Moon", e.g. 7.3 Glistening Moon:
 // "When a character deals Stellar-Conduct or Stellar Swirl DMG on an opponent, they gain 1 stack; at 6 stacks
 // a shockwave deals True DMG. Up to 1 stack every 0.1s, one shockwave every 6s."
 //

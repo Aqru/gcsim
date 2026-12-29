@@ -1,4 +1,4 @@
-// Package fixes checks the small character fixes of 0018-character-fixes.patch through whole sims.
+// Package fixes checks small character fixes through whole sims.
 package fixes
 
 import (

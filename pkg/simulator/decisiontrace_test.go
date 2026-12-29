@@ -1,6 +1,6 @@
 package simulator
 
-// genshin-lab patch 0003: the decision trace only reads state, so DPS stays the same with it on.
+// The decision trace only reads state, so DPS stays the same with it on.
 
 import (
 	"bufio"
