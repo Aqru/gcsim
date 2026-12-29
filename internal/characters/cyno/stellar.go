@@ -43,6 +43,8 @@ func (c *char) revelationOnSkill() {
 	// cannot extend the duration of Pactsworn when the state is granted by the
 	// revelation passive
 	c.burstExtension = 2
+	// c4 only triggers in the Pactsworn state activated by the burst
+	c.c4Counter = 5
 	c.a1OnSkillRevelation()
 
 	c.c1RevelationOnPactsworn(dur)

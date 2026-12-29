@@ -17,6 +17,7 @@ type char struct {
 	c1buff           []float64
 	a4Buff           []float64
 	burstTaggedCount int
+	burstIrisCount   int
 }
 
 func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) error {

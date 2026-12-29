@@ -238,6 +238,9 @@ func (c *char) c4Init() {
 			c.AddEnergy("cyno-c4-revelation", 20)
 			return
 		}
+		if !c.StatusIsActive(burstKey) {
+			return
+		}
 		if c.c4Counter > 4 { // counting from 0 to 4, 5 instances max
 			return
 		}
