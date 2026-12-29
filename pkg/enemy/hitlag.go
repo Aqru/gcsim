@@ -19,7 +19,7 @@ func (e *Enemy) ApplyHitlag(factor, dur float64) {
 	var logs []string
 	var evt glog.Event
 	if e.Core.Flags.LogDebug {
-		logs = make([]string, 0, len(e.mods))
+		logs = make([]string, 0, len(e.mods.Mods))
 		evt = e.Core.Log.NewEvent("enemy hitlag - extending mods", glog.LogHitlagEvent, -1).
 			Write("target", e.Key()).
 			Write("duration", dur).
@@ -29,9 +29,9 @@ func (e *Enemy) ApplyHitlag(factor, dur float64) {
 	}
 
 	// check resist mods
-	for i, v := range e.mods {
+	for i, v := range e.mods.Mods {
 		if v.AffectedByHitlag() && v.Expiry() != -1 && v.Expiry() > e.Core.F {
-			mod := e.mods[i]
+			mod := e.mods.Mods[i]
 			mod.Extend(mod.Key(), e.Core.Log, -1, ext)
 			if e.Core.Flags.LogDebug {
 				logs = append(logs, fmt.Sprintf("%v: %v", v.Key(), v.Expiry()))

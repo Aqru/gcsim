@@ -60,7 +60,7 @@ func (c *CharWrapper) AddStatus(key string, dur int, hitlag bool) {
 	} else {
 		mod.ModExpiry = *c.f + mod.Dur
 	}
-	overwrote, oldEvt := modifier.Add(&c.mods, &mod, *c.f)
+	overwrote, oldEvt := c.mods.Add(&mod, *c.f)
 	modifier.LogAdd("status", c.Index(), &mod, c.log, overwrote, oldEvt)
 }
 
@@ -82,7 +82,7 @@ func (c *CharWrapper) AddStatus(key string, dur int, hitlag bool) {
 //	})
 func (c *CharWrapper) AddAttackMod(mod AttackMod) {
 	mod.SetExpiry(*c.f)
-	overwrote, oldEvt := modifier.Add(&c.mods, &mod, *c.f)
+	overwrote, oldEvt := c.mods.Add(&mod, *c.f)
 	modifier.LogAdd("attack", c.Index(), &mod, c.log, overwrote, oldEvt)
 }
 
@@ -101,13 +101,13 @@ func (c *CharWrapper) AddAttackMod(mod AttackMod) {
 //	})
 func (c *CharWrapper) AddCooldownMod(mod CooldownMod) {
 	mod.SetExpiry(*c.f)
-	overwrote, oldEvt := modifier.Add(&c.mods, &mod, *c.f)
+	overwrote, oldEvt := c.mods.Add(&mod, *c.f)
 	modifier.LogAdd("cd", c.Index(), &mod, c.log, overwrote, oldEvt)
 }
 
 func (c *CharWrapper) AddDamageReductionMod(mod DamageReductionMod) {
 	mod.SetExpiry(*c.f)
-	overwrote, oldEvt := modifier.Add(&c.mods, &mod, *c.f)
+	overwrote, oldEvt := c.mods.Add(&mod, *c.f)
 	modifier.LogAdd("dr", c.Index(), &mod, c.log, overwrote, oldEvt)
 }
 
@@ -121,7 +121,7 @@ func (c *CharWrapper) AddDamageReductionMod(mod DamageReductionMod) {
 //	})
 func (c *CharWrapper) AddHealBonusMod(mod HealBonusMod) {
 	mod.SetExpiry(*c.f)
-	overwrote, oldEvt := modifier.Add(&c.mods, &mod, *c.f)
+	overwrote, oldEvt := c.mods.Add(&mod, *c.f)
 	modifier.LogAdd("heal bonus", c.Index(), &mod, c.log, overwrote, oldEvt)
 }
 
@@ -140,7 +140,7 @@ func (c *CharWrapper) AddHealBonusMod(mod HealBonusMod) {
 //	})
 func (c *CharWrapper) AddReactBonusMod(mod ReactBonusMod) {
 	mod.SetExpiry(*c.f)
-	overwrote, oldEvt := modifier.Add(&c.mods, &mod, *c.f)
+	overwrote, oldEvt := c.mods.Add(&mod, *c.f)
 	modifier.LogAdd("react bonus", c.Index(), &mod, c.log, overwrote, oldEvt)
 }
 
@@ -157,14 +157,14 @@ func (c *CharWrapper) AddReactBonusMod(mod ReactBonusMod) {
 //	})
 func (c *CharWrapper) AddStatMod(mod StatMod) {
 	mod.SetExpiry(*c.f)
-	overwrote, oldEvt := modifier.Add(&c.mods, &mod, *c.f)
+	overwrote, oldEvt := c.mods.Add(&mod, *c.f)
 	modifier.LogAdd("stat", c.Index(), &mod, c.log, overwrote, oldEvt)
 }
 
 // Delete.
 
 func (c *CharWrapper) deleteMod(key string) {
-	m := modifier.Delete(&c.mods, key)
+	m := c.mods.Delete(key)
 	if m != nil && (m.Expiry() > *c.f || m.Expiry() == -1) {
 		m.Event().SetEnded(*c.f)
 	}
@@ -180,7 +180,7 @@ func (c *CharWrapper) DeleteStatMod(key string)            { c.deleteMod(key) }
 // Active.
 
 func (c *CharWrapper) modIsActive(key string) bool {
-	_, ok := modifier.FindCheckExpiry(&c.mods, key, *c.f)
+	_, ok := c.mods.FindCheckExpiry(key, *c.f)
 	return ok
 }
 func (c *CharWrapper) StatusIsActive(key string) bool             { return c.modIsActive(key) }
@@ -193,9 +193,9 @@ func (c *CharWrapper) StatModIsActive(key string) bool            { return c.mod
 // Expiry.
 
 func (c *CharWrapper) getModExpiry(key string) int {
-	m := modifier.Find(&c.mods, key)
+	m := c.mods.Find(key)
 	if m != -1 {
-		return c.mods[m].Expiry()
+		return c.mods.Mods[m].Expiry()
 	}
 	// must be 0 if doesn't exist. avoid using -1 b/c that's infinite
 	return 0
@@ -205,12 +205,12 @@ func (c *CharWrapper) StatusExpiry(key string) int { return c.getModExpiry(key) 
 // Duration.
 
 func (c *CharWrapper) getModDuration(key string) int {
-	m := modifier.Find(&c.mods, key)
+	m := c.mods.Find(key)
 	if m == -1 {
 		return 0
 	}
-	if c.mods[m].Expiry() > *c.f {
-		return c.mods[m].Expiry() - *c.f
+	if c.mods.Mods[m].Expiry() > *c.f {
+		return c.mods.Mods[m].Expiry() - *c.f
 	}
 	return 0
 }
@@ -220,7 +220,7 @@ func (c *CharWrapper) StatusDuration(key string) int { return c.getModDuration(k
 // EachActiveMod calls fn with every active mod or status and its frames left, -1 if it has no end
 // (genshin-lab patch 0003, decision trace). Read only.
 func (c *CharWrapper) EachActiveMod(fn func(key string, dur int)) {
-	for _, m := range c.mods {
+	for _, m := range c.mods.Mods {
 		switch ex := m.Expiry(); {
 		case ex == -1:
 			fn(m.Key(), -1)
@@ -234,7 +234,7 @@ func (c *CharWrapper) EachActiveMod(fn func(key string, dur int)) {
 
 // extendMod returns true if mod is active and is extended
 func (c *CharWrapper) extendMod(key string, ext int) bool {
-	m, active := modifier.FindCheckExpiry(&c.mods, key, *c.f)
+	m, active := c.mods.FindCheckExpiry(key, *c.f)
 	if m == -1 {
 		return false
 	}
@@ -242,7 +242,7 @@ func (c *CharWrapper) extendMod(key string, ext int) bool {
 		return false // nothing to extend is not active
 	}
 	// other wise add to expiry
-	mod := c.mods[m]
+	mod := c.mods.Mods[m]
 	mod.Extend(mod.Key(), c.log, c.Index(), ext)
 	return true
 }
@@ -251,20 +251,20 @@ func (c *CharWrapper) extendMod(key string, ext int) bool {
 // If the status exists and has lower duration, extends it to match the new duration.
 // Otherwise does nothing
 func (c *CharWrapper) RefreshOrAddStatus(key string, dur int, hitlag bool) {
-	m := modifier.Find(&c.mods, key)
+	m := c.mods.Find(key)
 	if m == -1 {
 		c.AddStatus(key, dur, hitlag)
 		return
 	}
 
-	if c.mods[m].Expiry() == -1 {
+	if c.mods.Mods[m].Expiry() == -1 {
 		// infinite duration, nothing to refresh
 		return
 	}
 
-	if c.mods[m].Expiry()-*c.f < dur {
-		mod := c.mods[m]
-		ext := dur - (c.mods[m].Expiry() - *c.f)
+	if c.mods.Mods[m].Expiry()-*c.f < dur {
+		mod := c.mods.Mods[m]
+		ext := dur - (c.mods.Mods[m].Expiry() - *c.f)
 		mod.Extend(mod.Key(), c.log, c.Index(), ext)
 	}
 }
@@ -281,11 +281,9 @@ func dropExpired[T modifier.Mod](c *CharWrapper) {
 		_, ok := v.(T)
 		return ok && v.Expiry() <= *c.f && v.Expiry() != -1
 	}
-	if !slices.ContainsFunc(c.mods, expired) {
-		return
+	if slices.ContainsFunc(c.mods.Mods, expired) {
+		c.mods.DropFunc(expired) // an outer loop can still walk the old slice
 	}
-	// a new slice and not in place: an outer loop can still walk the old one
-	c.mods = slices.DeleteFunc(slices.Clone(c.mods), expired)
 }
 
 func (c *CharWrapper) ApplyAttackMods(a *info.AttackEvent, t info.Target) []any {
@@ -299,11 +297,11 @@ func (c *CharWrapper) ApplyAttackMods(a *info.AttackEvent, t info.Target) []any 
 	var logDetails []any
 
 	if c.debug {
-		logDetails = make([]any, 0, len(c.mods))
+		logDetails = make([]any, 0, len(c.mods.Mods))
 	}
 
 	expired := false
-	for _, v := range c.mods {
+	for _, v := range c.mods.Mods {
 		m, ok := v.(*AttackMod)
 		if !ok {
 			continue
@@ -315,9 +313,7 @@ func (c *CharWrapper) ApplyAttackMods(a *info.AttackEvent, t info.Target) []any 
 
 		amt := m.Amount(a, t)
 		reject := amt == nil
-		for k, v := range amt {
-			a.Snapshot.Stats[k] += v
-		}
+		addStats((*[attributes.EndStatType]float64)(&a.Snapshot.Stats), amt)
 
 		if !c.debug {
 			continue
@@ -353,7 +349,7 @@ func (c *CharWrapper) ApplyAttackMods(a *info.AttackEvent, t info.Target) []any 
 func (c *CharWrapper) CDReduction(a action.Action, dur int) int {
 	var cd float64 = 1
 	expired := false
-	for _, v := range c.mods {
+	for _, v := range c.mods.Mods {
 		m, ok := v.(*CooldownMod)
 		if !ok {
 			continue
@@ -379,7 +375,7 @@ func (c *CharWrapper) CDReduction(a action.Action, dur int) int {
 func (c *CharWrapper) DamageReduction(char int) float64 {
 	expired := false
 	amt := 0.0
-	for _, v := range c.mods {
+	for _, v := range c.mods.Mods {
 		m, ok := v.(*DamageReductionMod)
 		if !ok {
 			continue
@@ -399,7 +395,7 @@ func (c *CharWrapper) DamageReduction(char int) float64 {
 func (c *CharWrapper) HealBonus() float64 {
 	expired := false
 	amt := 0.0
-	for _, v := range c.mods {
+	for _, v := range c.mods.Mods {
 		m, ok := v.(*HealBonusMod)
 		if !ok {
 			continue
@@ -425,7 +421,7 @@ func (c *CharWrapper) ReactBonus(atk info.AttackInfo) float64 {
 	}
 	expired := false
 	amt := 0.0
-	for _, v := range c.mods {
+	for _, v := range c.mods.Mods {
 		m, ok := v.(*ReactBonusMod)
 		if !ok {
 			continue

@@ -18,11 +18,11 @@ func (c *CharWrapper) Stats() ([attributes.EndStatType]float64, []any) {
 	copy(stats[:], c.BaseStats[:attributes.EndStatType])
 
 	if c.debug {
-		debugDetails = make([]any, 0, 2*len(c.mods))
+		debugDetails = make([]any, 0, 2*len(c.mods.Mods))
 	}
 
 	expired := false
-	for _, v := range c.mods {
+	for _, v := range c.mods.Mods {
 		m, ok := v.(*StatMod)
 		if !ok {
 			continue
@@ -34,9 +34,7 @@ func (c *CharWrapper) Stats() ([attributes.EndStatType]float64, []any) {
 
 		amt := m.Amount()
 		reject := amt == nil
-		for k, v := range amt {
-			stats[k] += v
-		}
+		addStats(&stats, amt)
 
 		if !c.debug {
 			continue
@@ -72,7 +70,7 @@ func (c *CharWrapper) Stats() ([attributes.EndStatType]float64, []any) {
 
 func (c *CharWrapper) Stat(s attributes.Stat) float64 {
 	val := c.BaseStats[s]
-	for _, v := range c.mods {
+	for _, v := range c.mods.Mods {
 		m, ok := v.(*StatMod)
 		if !ok {
 			continue
@@ -94,7 +92,7 @@ func (c *CharWrapper) Stat(s attributes.Stat) float64 {
 
 func (c *CharWrapper) NonExtraStat(s attributes.Stat) float64 {
 	val := c.BaseStats[s]
-	for _, v := range c.mods {
+	for _, v := range c.mods.Mods {
 		m, ok := v.(*StatMod)
 		if !ok {
 			continue
@@ -124,7 +122,7 @@ func (c *CharWrapper) SelectStat(nonExtra bool, stat ...attributes.Stat) attribu
 		stats[k] += c.BaseStats[k]
 	}
 
-	for _, v := range c.mods {
+	for _, v := range c.mods.Mods {
 		m, ok := v.(*StatMod)
 		if !ok {
 			continue
@@ -150,17 +148,54 @@ func (c *CharWrapper) SelectStat(nonExtra bool, stat ...attributes.Stat) attribu
 	return stats
 }
 
+// addStats adds amt, which is nil or has every stat, to stats.
+func addStats(stats *[attributes.EndStatType]float64, amt []float64) {
+	if len(amt) != len(stats) {
+		for k, v := range amt {
+			stats[k] += v
+		}
+		return
+	}
+	a := (*[attributes.EndStatType]float64)(amt) // no bounds checks
+	for k := range stats {
+		stats[k] += a[k]
+	}
+}
+
+// selectTotal is SelectStat for a base stat, its percentage and its flat bonus, put together as
+// base * (1 + percent) + flat. MaxHP, TotalAtk and TotalDef are asked for many times per hit.
+func (c *CharWrapper) selectTotal(nonExtra bool, base, percent, flat attributes.Stat) float64 {
+	b, p, f := c.BaseStats[base], c.BaseStats[percent], c.BaseStats[flat]
+	for _, v := range c.mods.Mods {
+		m, ok := v.(*StatMod)
+		if !ok {
+			continue
+		}
+		if s := m.AffectedStat; s != attributes.NoStat && s != base && s != percent && s != flat {
+			continue
+		}
+		if nonExtra && m.Extra {
+			continue
+		}
+		if e := m.Expiry(); e > *c.f || e == -1 {
+			if amt := m.Amount(); amt != nil {
+				b += amt[base]
+				p += amt[percent]
+				f += amt[flat]
+			}
+		}
+	}
+	return b*(1+p) + f
+}
+
 func (c *CharWrapper) MaxHP() float64 {
-	stats := c.SelectStat(false, attributes.BaseHP, attributes.HPP, attributes.HP)
-	return stats.MaxHP()
+	return c.selectTotal(false, attributes.BaseHP, attributes.HPP, attributes.HP)
 }
 
 func (c *CharWrapper) TotalAtk() float64 {
-	stats := c.SelectStat(false, attributes.BaseATK, attributes.ATKP, attributes.ATK)
-	return stats.TotalATK()
+	return c.selectTotal(false, attributes.BaseATK, attributes.ATKP, attributes.ATK)
 }
 
 func (c *CharWrapper) TotalDef(nonExtra bool) float64 {
-	stats := c.SelectStat(nonExtra, attributes.BaseDEF, attributes.DEFP, attributes.DEF)
-	return stats.TotalDEF()
+	return c.selectTotal(nonExtra, attributes.BaseDEF, attributes.DEFP, attributes.DEF)
 }

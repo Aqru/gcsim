@@ -27,7 +27,7 @@ type Enemy struct {
 	particleDropIndex int // for custom HP drops
 
 	// mods
-	mods []modifier.Mod
+	mods modifier.List
 
 	// hitlag stuff
 	frozenFrames int
@@ -46,7 +46,7 @@ func New(core *core.Core, p info.EnemyProfile) *Enemy {
 	// TODO: should pass in a info.Reactable instead
 	e.Reactable = hacks.NewReactable(e, core)
 	e.SetFreezeResist(e.prof.FreezeResist)
-	e.mods = make([]modifier.Mod, 0, 10)
+	e.mods = modifier.NewList(10)
 	if core.Combat.DamageMode {
 		e.hp = p.HP
 		e.maxhp = p.HP
