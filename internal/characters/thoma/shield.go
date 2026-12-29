@@ -10,8 +10,11 @@ import (
 )
 
 func (c *char) genShield(src string, shieldamt float64, shouldStack bool) {
-	if !c.StatusIsActive("thoma-a1-icd") && c.a1Stack < 5 {
-		c.a1Stack++
+	if !c.StatusIsActive("thoma-a1-icd") {
+		if !c.StatusIsActive("thoma-a1") {
+			c.a1Stack = 0
+		}
+		c.a1Stack = min(c.a1Stack+1, 5)
 		c.AddStatus("thoma-a1-icd", 18, true) // 0.3s * 60
 		c.AddStatus("thoma-a1", 360, true)    // 6s * 60
 	}

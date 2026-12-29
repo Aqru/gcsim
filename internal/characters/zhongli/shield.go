@@ -15,6 +15,7 @@ func (c *char) addJadeShield() {
 
 	c.Core.Player.Shields.Add(c.newShield(shield, 1200))
 	c.Tags["shielded"] = 1
+	c.Tags["a1"] = 0
 
 	// add resist mod whenever we get a shield
 	res := []attributes.Element{attributes.Pyro, attributes.Hydro, attributes.Cryo, attributes.Electro, attributes.Geo, attributes.Anemo, attributes.Physical, attributes.Dendro}
