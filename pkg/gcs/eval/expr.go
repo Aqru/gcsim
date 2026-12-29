@@ -83,6 +83,10 @@ func (e *Eval) evalCallExpr(c *ast.CallExpr, env *Env) (Obj, error) {
 	}
 
 	fn := v.(*funcval)
+	if e.tr != nil {
+		e.tr.pushCall(c.Pos, c.Fun.String())
+		defer e.tr.popCall()
+	}
 	// check number of param matches
 	if len(c.Args) != len(fn.Args) {
 		return nil, ast.NewErrorf(e.file.Position(c.Pos), "unmatched number of params for fn %v", c.Fun.String())
@@ -165,6 +169,14 @@ func (e *Eval) evalBinaryExpr(b *ast.BinaryExpr, env *Env) (Obj, error) {
 }
 
 func (e *Eval) evalField(n *ast.Field) (Obj, error) {
+	o, err := e.evalFieldValue(n)
+	if e.tr != nil && err == nil {
+		e.tr.read(n, o)
+	}
+	return o, err
+}
+
+func (e *Eval) evalFieldValue(n *ast.Field) (Obj, error) {
 	r, err := conditional.Eval(e.Core, n.Value)
 	if err != nil {
 		return nil, err

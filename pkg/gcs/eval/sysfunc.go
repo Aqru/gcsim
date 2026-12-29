@@ -490,10 +490,12 @@ func (e *Eval) executeAction(c *ast.CallExpr, env *Env) (Obj, error) {
 
 	// if char is not on field then we need to send an implicit swap
 	if charKey != e.Core.Player.ActiveChar().Base.Key {
+		e.traceImplicit = true
 		err = e.sendAction(c.Pos, &action.Eval{
 			Char:   charKey,
 			Action: action.ActionSwap,
 		})
+		e.traceImplicit = false
 		if err != nil {
 			return nil, err
 		}

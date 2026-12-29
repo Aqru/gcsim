@@ -15,9 +15,11 @@ type Simulation struct {
 	preActionDelay int
 	C              *core.Core
 	// action list stuff
-	cfg           *info.ActionList
-	queue         []*action.Eval
-	eval          action.Evaluator
+	cfg   *info.ActionList
+	queue []*action.Eval
+	eval  action.Evaluator
+	// set when eval writes the decision trace (genshin-lab patch 0003)
+	tracer        decisionTracer
 	noMoreActions bool
 	collectors    []stats.Collector
 	// set when eval is a syncEvaluator: it runs on the sim's goroutine, and queuePhase returns to
@@ -95,6 +97,9 @@ func New(cfg *info.ActionList, eval action.Evaluator, c *core.Core) (*Simulation
 	}
 
 	s.eval = eval
+	if t, ok := eval.(decisionTracer); ok && t.Tracing() {
+		s.tracer = t
+	}
 
 	return s, nil
 }
