@@ -305,6 +305,12 @@
       "desc": "Number of Void Rifts on the field."
     }
   ],
+  "valeriy": [
+    {
+      "field": ".valeriy.momentum",
+      "desc": "Amount of Impact Momentum."
+    }
+  ],
   "vesna": [
     {
       "field": ".vesna.disciplinary-action",

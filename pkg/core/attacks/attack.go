@@ -23,6 +23,7 @@ const (
 	AttackTagWrioSSCN5
 	AttackTagWrioSSCCA
 	AttackTagSandroneBeam
+	AttackTagValeriyCannon // his cannon shot and burst shells
 
 	AttackTagNoneStat // ignore attacker stats delim
 
