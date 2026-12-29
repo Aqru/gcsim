@@ -100,8 +100,8 @@ func (c *char) skillRelease(delay int) action.Info {
 			snap,
 			combat.NewBoxHitOnTarget(c.Core.Combat.Player(), info.Point{Y: offset}, width, height),
 			hitDelay,
+			c.particleCB, // reads decStack, skillCB resets it
 			skillCB,
-			c.particleCB,
 		)
 		c.SetCD(action.ActionSkill, 10*60)
 	}, skillCDStart+delay)

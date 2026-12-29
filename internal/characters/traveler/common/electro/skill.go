@@ -93,6 +93,7 @@ func (c *Traveler) Skill(p map[string]int) (action.Info, error) {
 			Write("amulets", c.abundanceAmulets)
 	}
 
+	particleCB := c.makeParticleCB() // only the first blade that hits generates a particle
 	for i := 0; i < hits; i++ {
 		c.Core.QueueAttackWithSnap(
 			ai,
@@ -105,7 +106,7 @@ func (c *Traveler) Skill(p map[string]int) (action.Info, error) {
 				0.6,
 			),
 			skillHitmark,
-			c.makeParticleCB(), // every blade generates 1 particle if it hits
+			particleCB,
 			amuletCB,
 		)
 	}
