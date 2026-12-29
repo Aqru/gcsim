@@ -20,8 +20,7 @@ const (
 )
 
 type Weapon struct {
-	Index   int
-	tickSrc int
+	Index int
 }
 
 func (w *Weapon) SetIndex(idx int) { w.Index = idx }
@@ -61,9 +60,10 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		char.AddStatus("starcallerswatch", buffDur, true)
 
 		src := c.F
-		w.tickSrc = src
+		// buff is shared between holders, only the latest one may remove it
+		c.Flags.Custom[buffKey] = float64(src)
 		char.QueueCharTask(func() {
-			if src != w.tickSrc {
+			if c.Flags.Custom[buffKey] != float64(src) {
 				return
 			}
 			for _, other := range c.Player.Chars() {
