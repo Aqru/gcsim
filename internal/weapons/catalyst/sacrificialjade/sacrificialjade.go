@@ -24,8 +24,10 @@ type Weapon struct {
 func (w *Weapon) SetIndex(idx int) { w.Index = idx }
 
 func (w *Weapon) Init() error {
-	if w.c.Player.Active() != w.char.Index() {
-		w.lastSwap = w.c.F
+	w.lastSwap = w.c.F
+	if w.c.Player.Active() == w.char.Index() {
+		w.c.Tasks.Add(w.clearBuffs(w.lastSwap), 10*60)
+	} else {
 		w.c.Tasks.Add(w.getBuffs(w.lastSwap), 5*60)
 	}
 	return nil
