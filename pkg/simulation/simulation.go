@@ -78,6 +78,7 @@ func New(cfg *info.ActionList, eval action.Evaluator, c *core.Core) (*Simulation
 	setupReactBonusParams(c, cfg.Characters)
 	setupAbyssShockwave(c, cfg.Characters)
 	setupAbyssCards(c, cfg.Characters)
+	setupTheaterBlessings(c, cfg.Characters)
 
 	for _, collector := range stats.Collectors() {
 		enabled := cfg.Settings.CollectStats
