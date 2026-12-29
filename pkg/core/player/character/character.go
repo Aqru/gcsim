@@ -118,6 +118,8 @@ type CharWrapper struct {
 
 	// mods
 	mods modifier.List
+	// room for the next stat mods, see AddStatMod
+	statMods []StatMod
 
 	// dash cd: keeps track of remaining cd frames for off-field chars
 	RemainingDashCD int

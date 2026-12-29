@@ -156,9 +156,16 @@ func (c *CharWrapper) AddReactBonusMod(mod ReactBonusMod) {
 //		 },
 //	})
 func (c *CharWrapper) AddStatMod(mod StatMod) {
-	mod.SetExpiry(*c.f)
-	overwrote, oldEvt := c.mods.Add(&mod, *c.f)
-	modifier.LogAdd("stat", c.Index(), &mod, c.log, overwrote, oldEvt)
+	// team buffs are refreshed hundreds of times per iteration, so the copies come from chunks
+	if len(c.statMods) == 0 {
+		c.statMods = make([]StatMod, 16)
+	}
+	m := &c.statMods[0]
+	c.statMods = c.statMods[1:]
+	*m = mod
+	m.SetExpiry(*c.f)
+	overwrote, oldEvt := c.mods.Add(m, *c.f)
+	modifier.LogAdd("stat", c.Index(), m, c.log, overwrote, oldEvt)
 }
 
 // Delete.
