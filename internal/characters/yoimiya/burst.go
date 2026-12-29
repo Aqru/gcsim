@@ -42,6 +42,9 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 		Mult:       burst[c.TalentLvlBurst()],
 	}
 
+	if !c.StatusIsActive(a1Key) {
+		c.a1Stacks = 0
+	}
 	if c.Base.Ascension >= 4 {
 		c.Core.Tasks.Add(c.a4, burstHitmark)
 	}

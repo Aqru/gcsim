@@ -44,7 +44,10 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 
 	// snapshot at bullet creation
 	var snap info.Snapshot
-	stacks := c.a4Stacks
+	stacks := 0
+	if c.StatusIsActive(a4Key) {
+		stacks = c.a4Stacks
+	}
 	c.a4Stacks = 0
 	c.QueueCharTask(func() {
 		snap = c.Snapshot(&ai)
