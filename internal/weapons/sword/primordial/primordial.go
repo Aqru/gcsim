@@ -35,6 +35,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	char.AddStatMod(character.StatMod{
 		Base:         modifier.NewBase("jadecutter-atk-buff", -1),
 		AffectedStat: attributes.ATK,
+		Extra:        true,
 		Amount: func() []float64 {
 			mATK[attributes.ATK] = atkp * char.MaxHP()
 			return mATK
