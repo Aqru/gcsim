@@ -1,0 +1,41 @@
+use: pipeline
+kind: character
+name: valeriy
+
+override:
+  id: 10000137
+  icd_group:
+    ValeriyBurst:
+      name: Avatar_Valeriy_Burst
+
+combat:
+  icd_groups:
+    - ValeriyBurst
+
+abilities:
+  - name: attack
+  - name: charge
+    note: Need to use attack right before charge. With at least 40 Impact Momentum this is Direct-Fire Mortar, which can also follow the skill and the burst.
+  - name: skill
+  - name: burst
+
+talents:
+  - attack:
+      - attack(1-Hit DMG)
+      - attack(2-Hit DMG)
+      - attack(3-Hit DMG)
+  - charge: attack(Charged Attack DMG)
+  - mortar: "attack(Direct-Fire Mortar: Point-Blank Bombardment DMG)"
+  - mortarElectro: attack(Electro DMG Bonus)
+  - mortarSSC: attack(Stellar-Conduct DMG Bonus)
+
+  - skill: skill(Skill DMG)
+  - skillShieldAtk: skill(Shield DMG Absorption) # {} ATK+{}
+  - skillShieldFlat: skill(Shield DMG Absorption|1) # {} ATK+{}
+
+  - burst: burst(Skill DMG)
+  - burstShell: burst(Thunderburst Shell DMG)
+
+docs:
+  fields:
+    .valeriy.momentum: Amount of Impact Momentum.
