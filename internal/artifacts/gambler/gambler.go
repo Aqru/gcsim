@@ -35,7 +35,7 @@ func NewSet(c *core.Core, char *character.CharWrapper, count int, param map[stri
 		char.AddAttackMod(character.AttackMod{
 			Base: modifier.NewBase("gambler-2pc", -1),
 			Amount: func(atk *info.AttackEvent, t info.Target) []float64 {
-				if atk.Info.AttackTag != attacks.AttackTagElementalArt {
+				if atk.Info.AttackTag != attacks.AttackTagElementalArt && atk.Info.AttackTag != attacks.AttackTagElementalArtHold {
 					return nil
 				}
 				return m
