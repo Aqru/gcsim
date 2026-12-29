@@ -105,12 +105,12 @@ func NewSet(c *core.Core, char *character.CharWrapper, count int, param map[stri
 		char.AddStatus(icdKey, icd, true)
 		s.updateBuff()
 		c.Log.NewEvent("Vermillion stack gained", glog.LogArtifactEvent, char.Index()).Write("stacks", s.stacks)
-	}, "Stack-on-hurt")
+	}, fmt.Sprintf("verm-4pc-stack-%v", char.Base.Key.String()))
 
 	c.Events.Subscribe(event.OnCharacterSwap, func(args ...any) {
 		char.DeleteStatMod(verm4pckey)
 		s.stacks = 0 // resets stacks to 0 when the character swaps
-	}, "char-exit")
+	}, fmt.Sprintf("verm-4pc-exit-%v", char.Base.Key.String()))
 
 	return &s, nil
 }

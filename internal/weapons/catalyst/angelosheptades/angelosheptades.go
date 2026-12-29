@@ -34,11 +34,18 @@ func (w *Weapon) Init() error {
 		c.AddAttackMod(character.AttackMod{
 			Base: modifier.NewBase("pathfinders-light", -1),
 			Amount: func(atk *info.AttackEvent, t info.Target) []float64 {
-				if !w.char.StatusIsActive(angelosHeptadesHolderBuffKey) {
+				// TODO: which holder's buff applies if several are active? assume the highest
+				n[attributes.DmgP] = 0
+				for _, holder := range w.core.Player.Chars() {
+					other, ok := holder.Equip.Weapon.(*Weapon)
+					if ok && holder.StatusIsActive(angelosHeptadesHolderBuffKey) {
+						n[attributes.DmgP] = max(n[attributes.DmgP], other.buffAmt)
+					}
+				}
+				if n[attributes.DmgP] == 0 {
 					return nil
 				}
 
-				n[attributes.DmgP] = w.buffAmt
 				if c.Index() != w.core.Player.Active() {
 					if c.IsHexerei {
 						n[attributes.DmgP] *= 0.5

@@ -22,16 +22,19 @@ type Weapon struct {
 
 func (w *Weapon) SetIndex(idx int) { w.Index = idx }
 func (w *Weapon) Init() error {
-	reactBuff := 0.3 + float64(w.Refine)*0.1
-	// add reaction bonus when both of previous bonuses are active
+	// add reaction bonus when both of previous bonuses are active on any holder
 
-	// TODO: figure out how the buff interacts with multiple holders
+	// TODO: which holder's buff applies if they have different refines? assume the highest
 	for _, otherChar := range w.Core.Player.Chars() {
 		otherChar.AddReactBonusMod(character.ReactBonusMod{
 			Base: modifier.NewBase("nightweavers", -1),
 			Amount: func(ai info.AttackInfo) float64 {
-				if !w.Char.StatusIsActive(prayerKey) || !w.Char.StatusIsActive(newMoonKey) {
-					return 0
+				reactBuff := 0.0
+				for _, holder := range w.Core.Player.Chars() {
+					other, ok := holder.Equip.Weapon.(*Weapon)
+					if ok && holder.StatusIsActive(prayerKey) && holder.StatusIsActive(newMoonKey) {
+						reactBuff = max(reactBuff, 0.3+float64(other.Refine)*0.1)
+					}
 				}
 
 				switch ai.AttackTag {
