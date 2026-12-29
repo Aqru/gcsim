@@ -24,6 +24,9 @@ type Simulation struct {
 	// it with awaitingAction set instead of waiting on Continue/NextAction
 	syncEval       bool
 	awaitingAction bool
+	// queueOpenedAt is the frame the queue window opened with late_decision (genshin-lab patch
+	// 0002), -1 once an action is queued
+	queueOpenedAt int
 
 	// track previous action, when it was used at, and the earliest
 	// useable frame for all other chained actions
@@ -44,6 +47,7 @@ func New(cfg *info.ActionList, eval action.Evaluator, c *core.Core) (*Simulation
 	var err error
 	s := &Simulation{}
 	s.cfg = cfg
+	s.queueOpenedAt = -1
 	// fmt.Printf("cfg: %+v\n", cfg)
 	s.C = c
 

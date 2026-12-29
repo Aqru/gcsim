@@ -258,6 +258,7 @@ func (s *Simulation) queueAction(next *action.Eval) (stateFn, error) {
 	if next.Char != s.C.Player.ActiveChar().Base.Key && next.Action != action.ActionSwap {
 		return nil, fmt.Errorf("internal error: requested next char %v is not active and next action is not swap", next.Char)
 	}
+	s.queueOpenedAt = -1
 	// TODO: consider changing queue to single item. no need for slice without swap in here
 	s.queue = append(s.queue, next)
 	return actionReadyCheckPhase, nil
@@ -311,6 +312,12 @@ func (s *Simulation) handleWait(q *action.Eval) (stateFn, error) {
 	// to maintain existing functionality, wait (alias sleep) is always ready and should cause
 	// advanceFrames to be called equal to the param f
 	skip := q.Param["f"]
+	if s.cfg.Settings.LateDecision && s.queueOpenedAt >= 0 {
+		// with late_decision the program was asked later than upstream asks it; wait(f) still
+		// counts from when the queue window opened, so scripts timed with waits keep their timing
+		skip = max(skip-(s.C.F-s.queueOpenedAt), 0)
+	}
+	s.queueOpenedAt = -1
 	// log wait(0) differently to make it obvious
 	if skip == 0 {
 		s.C.Log.NewEvent("executed noop wait(0)", glog.LogActionEvent, s.C.Player.Active()).
@@ -380,7 +387,38 @@ func skipUntilCanQueue(s *Simulation) (stateFn, error) {
 			return nil, err
 		}
 	}
+	if s.cfg.Settings.LateDecision {
+		s.queueOpenedAt = s.C.F
+		return skipUntilAnyActionCanStart, nil
+	}
 	return queuePhase, nil
+}
+
+// skipUntilAnyActionCanStart (genshin-lab patch 0002, options late_decision=true) waits until
+// at least one action could start on this frame, so that the program's conditions read the
+// state at the moment its choice can run. Upstream asks the program as soon as the current
+// action opens its queue window (CanQueueAfter), which for channeled actions such as
+// Neuvillette's charged attack is near their start: the conditions are then read seconds
+// before the chosen action begins.
+func skipUntilAnyActionCanStart(s *Simulation) (stateFn, error) {
+	for !s.anyActionCanStart() {
+		if done, err := s.nextFrame(); done || err != nil {
+			return nil, err
+		}
+	}
+	return queuePhase, nil
+}
+
+func (s *Simulation) anyActionCanStart() bool {
+	for a := action.ActionSkill; a < action.EndActionType; a++ {
+		if a == action.ActionWait || a == action.ActionDelay {
+			continue
+		}
+		if !s.C.Player.IsAnimationLocked(a) {
+			return true
+		}
+	}
+	return false
 }
 
 // nextFrame moves up the frame by 1, performing
