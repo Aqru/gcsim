@@ -1,6 +1,7 @@
 package reactable
 
 import (
+	"github.com/genshinsim/gcsim/pkg/core"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/event"
 	"github.com/genshinsim/gcsim/pkg/core/info"
@@ -13,6 +14,8 @@ const (
 	StellarConductShredKey = PolestarFieldKey + "-phys-shred"
 	// flag: extra stacks the field gets each time it grants its buff
 	PolestarFieldBonusStacksKey = PolestarFieldKey + "-bonus-stacks"
+	// flag: a character carries the field (CarryPolestarField), so reactions don't create one
+	PolestarFieldCarriedKey = PolestarFieldKey + "-carried"
 )
 
 func (r *Reactable) TryStellarConduct(a *info.AttackEvent) bool {
@@ -75,23 +78,26 @@ func (r *Reactable) TryFrozenStellarConduct(a *info.AttackEvent) bool {
 
 func (r *Reactable) queueStellarConduct(a *info.AttackEvent) {
 	r.core.Events.Emit(event.OnStellarConduct, r.self, a)
-	var nearbyPolestarField *PolestarField
-	for _, g := range r.core.Combat.Gadgets() {
-		polestarField, ok := g.(*PolestarField)
-		if !ok {
-			continue
-		}
-		if !r.core.Combat.Player().IsWithinArea(polestarField.fieldArea) {
-			continue
-		}
-		nearbyPolestarField = polestarField
-		break
-	}
-
-	if nearbyPolestarField == nil {
-		r.newPolestarField()
+	if r.core.Flags.Custom[PolestarFieldCarriedKey] > 0 {
 		return
 	}
+	setPolestarField(r.core, sscFieldDur)
+}
 
-	nearbyPolestarField.resetDuration()
+// CarryPolestarField is for characters whose gadgets hold the field instead of the reaction: it
+// lasts dur frames from now.
+func CarryPolestarField(c *core.Core, dur int) {
+	setPolestarField(c, dur)
+}
+
+// setPolestarField makes the field around the player last dur frames from now, creating it if needed
+func setPolestarField(c *core.Core, dur int) {
+	for _, g := range c.Combat.Gadgets() {
+		p, ok := g.(*PolestarField)
+		if ok && c.Combat.Player().IsWithinArea(p.fieldArea) {
+			p.Duration = dur
+			return
+		}
+	}
+	newPolestarField(c, dur)
 }

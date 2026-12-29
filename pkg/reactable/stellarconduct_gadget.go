@@ -1,6 +1,7 @@
 package reactable
 
 import (
+	"github.com/genshinsim/gcsim/pkg/core"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/combat"
 	"github.com/genshinsim/gcsim/pkg/core/event"
@@ -45,12 +46,12 @@ type PolestarField struct {
 	fieldArea info.AttackPattern
 }
 
-func (r *Reactable) newPolestarField() *PolestarField {
+func newPolestarField(c *core.Core, dur int) *PolestarField {
 	p := &PolestarField{}
 
-	p.Gadget = gadget.New(r.core, r.core.Combat.Player().Pos(), 1, info.GadgetTypPolestarField)
+	p.Gadget = gadget.New(c, c.Combat.Player().Pos(), 1, info.GadgetTypPolestarField)
 	p.ThinkInterval = sscThinkInterval
-	p.Duration = sscFieldDur
+	p.Duration = dur
 	p.mCryo = make([]float64, attributes.EndStatType)
 	p.mElectro = make([]float64, attributes.EndStatType)
 	p.OnThinkInterval = p.refreshBuffs
@@ -92,15 +93,11 @@ func (r *Reactable) newPolestarField() *PolestarField {
 
 	p.refreshBuffs()
 
-	r.core.Combat.AddGadget(p)
+	c.Combat.AddGadget(p)
 	return p
 }
 
 func (p *PolestarField) HandleAttack(atk *info.AttackEvent) float64 { return 0 }
-
-func (p *PolestarField) resetDuration() {
-	p.Duration = sscFieldDur
-}
 
 func (p *PolestarField) subscriptionKey() string {
 	return "stellarconduct-hook-" + p.Pos().String()
