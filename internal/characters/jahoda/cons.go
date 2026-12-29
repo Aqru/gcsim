@@ -49,7 +49,7 @@ func (c *char) makeC1CB(a info.AttackCB) {
 		ICDTag:     attacks.ICDTagJahodaCons,
 		ICDGroup:   attacks.ICDGroupJahodaCons,
 		StrikeType: attacks.StrikeTypeDefault,
-		Element:    c.flaskAbsorb,
+		Element:    a.AttackEvent.Info.Element,
 		Durability: 25,
 		Mult:       meowball[c.TalentLvlSkill()],
 	}
