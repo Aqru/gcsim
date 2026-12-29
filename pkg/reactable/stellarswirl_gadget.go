@@ -47,7 +47,7 @@ func (p *StellarVortex) explode() {
 	ai := info.AttackInfo{
 		ActorIndex:       owner,
 		DamageSrc:        p.Key(),
-		Mult:             sswStackMult[stacks],
+		Mult:             sswStackMult[stacks] * (1 + p.r.core.Flags.Custom[StellarSwirlBonusMultKey]),
 		Abil:             "Stellar Swirl Detonation",
 		AttackTag:        attacks.AttackTagReactionStellarSwirl,
 		ICDTag:           attacks.ICDTagNone,

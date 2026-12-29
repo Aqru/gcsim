@@ -83,6 +83,13 @@ func (h *Handler) ReadyCheck(t action.Action, k keys.Char, param map[string]int)
 			// even though noop this action is still ready
 			return nil
 		}
+		if target := h.chars[h.charPos[k]]; target.Sealed {
+			if target.SealBreaker == nil {
+				h.Events.Emit(event.OnActionFailed, h.active, t, param, action.SwapCD)
+				return ErrActionNotReady
+			}
+			return h.ReadyCheck(action.ActionSkill, char.Base.Key, target.SealBreaker)
+		}
 		if h.SwapCD > 0 {
 			h.Events.Emit(event.OnActionFailed, h.active, t, param, action.SwapCD)
 			return ErrActionNotReady
@@ -135,6 +142,9 @@ func (h *Handler) Exec(t action.Action, k keys.Char, param map[string]int) error
 	case action.ActionSwap:
 		if h.active == h.charPos[k] {
 			return ErrActionNoOp
+		}
+		if target := h.chars[h.charPos[k]]; target.Sealed && target.SealBreaker != nil {
+			return h.Exec(action.ActionSkill, char.Base.Key, target.SealBreaker)
 		}
 		if h.SwapCD > 0 {
 			// since we allow force swap, this is ok but will emit an extra log anyways just in case

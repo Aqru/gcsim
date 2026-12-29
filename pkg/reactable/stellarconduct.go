@@ -11,6 +11,8 @@ var StellarconductMult = []float64{1, 1.45, 1.5, 1.55, 1.6, 1.65, 1.7, 1.75, 1.8
 const (
 	PolestarFieldKey       = "polestar-field"
 	StellarConductShredKey = PolestarFieldKey + "-phys-shred"
+	// flag: extra stacks the field gets each time it grants its buff
+	PolestarFieldBonusStacksKey = PolestarFieldKey + "-bonus-stacks"
 )
 
 func (r *Reactable) TryStellarConduct(a *info.AttackEvent) bool {
