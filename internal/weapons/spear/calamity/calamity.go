@@ -15,6 +15,7 @@ import (
 type Weapon struct {
 	Index        int
 	stacks       int
+	gaining      bool
 	char         *character.CharWrapper
 	c            *core.Core
 	icd          int
@@ -27,9 +28,10 @@ func (w *Weapon) incStacks() func() {
 	return func() {
 		if w.stacks < 6 {
 			w.stacks++
-			if w.stacks != 6 {
-				w.char.QueueCharTask(w.incStacks(), w.icd) // check again in 1s if stacks are not max
-			}
+		}
+		w.gaining = w.stacks < 6
+		if w.gaining {
+			w.char.QueueCharTask(w.incStacks(), w.icd) // check again in 1s if stacks are not max
 		}
 		w.c.Log.NewEvent("calamity gained stack", glog.LogWeaponEvent, w.char.Index()).
 			Write("stacks", w.stacks)
@@ -96,7 +98,10 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		// asummes that stacks are not reset on refreshing calamity buff
 		w.lastBuffGain = c.F
 		char.QueueCharTask(w.checkBuffExpiry(c.F), buffDuration)
-		char.QueueCharTask(w.incStacks(), w.icd)
+		if !w.gaining {
+			w.gaining = true
+			char.QueueCharTask(w.incStacks(), w.icd)
+		}
 
 		char.AddStatMod(character.StatMod{
 			Base:         modifier.NewBaseWithHitlag(buffKey, buffDuration),
