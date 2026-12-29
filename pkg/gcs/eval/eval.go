@@ -31,7 +31,9 @@ type Eval struct {
 	// true while a set_on_tick callback runs, which is in the middle of a sim frame
 	inOnTick bool
 	// decision trace, nil unless GCSIM_DECISION_TRACE is set
-	tr            *tracer
+	tr *tracer
+	// unused numbers of the last chunk, see newNumber
+	numbers       []number
 	traceImplicit bool
 }
 

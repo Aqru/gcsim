@@ -34,11 +34,11 @@ func (e *Eval) evalExpr(ex ast.Expr, env *Env) (Obj, error) {
 }
 
 func (e *Eval) evalNumberLit(n *ast.NumberLit) Obj {
-	return &number{
+	return e.newNumber(number{
 		isFloat: n.IsFloat,
 		ival:    n.IntVal,
 		fval:    n.FloatVal,
-	}
+	})
 }
 
 func (e *Eval) evalStringLit(n *ast.StringLit) Obj {
@@ -153,6 +153,14 @@ func (e *Eval) evalBinaryExpr(b *ast.BinaryExpr, env *Env) (Obj, error) {
 		return nil, err
 	}
 
+	if l, ok := left.(*number); ok {
+		if r, ok := right.(*number); ok {
+			if n, ok := numberOp(b.Op.Typ, l, r); ok {
+				return e.newNumber(n), nil
+			}
+		}
+	}
+
 	lconst := makeConstant(left)
 	if lconst == nil {
 		return nil, ast.NewErrorf(e.file.Position(b.Pos), "binary expression does not evaluate to a comparable variable, got %v ", left.Inspect())
@@ -182,10 +190,10 @@ func (e *Eval) evalFieldValue(n *ast.Field) (Obj, error) {
 		return nil, err
 	}
 
-	num := &number{}
+	var num number
 	switch v := r.(type) {
 	case bool:
-		num = bton(v)
+		num = *bton(v)
 	case int:
 		num.ival = int64(v)
 	case int64:
@@ -196,7 +204,7 @@ func (e *Eval) evalFieldValue(n *ast.Field) (Obj, error) {
 	default:
 		return nil, ast.NewErrorf(e.file.Position(n.Pos), "field condition '.%v' does not evaluate to a number, got %v", strings.Join(n.Value, "."), v)
 	}
-	return num, nil
+	return e.newNumber(num), nil
 }
 
 func (e *Eval) evalMap(m *ast.MapExpr, env *Env) (Obj, error) {

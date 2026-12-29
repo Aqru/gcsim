@@ -78,9 +78,9 @@ func (e *Eval) print(c *ast.CallExpr, env *Env) (Obj, error) {
 }
 
 func (e *Eval) f(c *ast.CallExpr, env *Env) (Obj, error) {
-	return &number{
+	return e.newNumber(number{
 		ival: int64(e.Core.F),
-	}, nil
+	}), nil
 }
 
 func (e *Eval) rand(c *ast.CallExpr, env *Env) (Obj, error) {
@@ -474,7 +474,10 @@ func (e *Eval) executeAction(c *ast.CallExpr, env *Env) (Obj, error) {
 	p := objs[2].(*mapval)
 
 	// convert map
-	params := make(map[string]int)
+	var params map[string]int // stays nil without params: actions only read it
+	if len(p.fields) > 0 {
+		params = make(map[string]int, len(p.fields))
+	}
 	for k, v := range p.fields {
 		if v.Typ() != typNum {
 			return nil, ast.NewErrorf(e.file.Position(c.Pos), "map params should evaluate to a number, got %v", v.Inspect())
