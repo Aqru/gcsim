@@ -248,9 +248,11 @@ func (s *Simulation) queueAction(next *action.Eval) (stateFn, error) {
 		// append here because we can have multiple delay chained
 		delay := next.Param["f"]
 		s.preActionDelay += delay
-		s.C.Log.NewEvent(fmt.Sprintf("delay added %v, total: %v", delay, s.preActionDelay), glog.LogActionEvent, s.C.Player.Active()).
-			Write("added", delay).
-			Write("total", s.preActionDelay)
+		if s.C.Flags.LogDebug {
+			s.C.Log.NewEvent(fmt.Sprintf("delay added %v, total: %v", delay, s.preActionDelay), glog.LogActionEvent, s.C.Player.Active()).
+				Write("added", delay).
+				Write("total", s.preActionDelay)
+		}
 		return queuePhase, nil
 	}
 	// IMPORTANT: evaluator should handle adding in implicit swaps if next char is not active
@@ -353,8 +355,10 @@ func executeActionPhase(s *Simulation) (stateFn, error) {
 	}
 	if s.preActionDelay > 0 {
 		delay := s.preActionDelay
-		s.C.Log.NewEvent(fmt.Sprintf("pre action delay: %v", delay), glog.LogActionEvent, s.C.Player.Active()).
-			Write("delay", delay)
+		if s.C.Flags.LogDebug {
+			s.C.Log.NewEvent(fmt.Sprintf("pre action delay: %v", delay), glog.LogActionEvent, s.C.Player.Active()).
+				Write("delay", delay)
+		}
 		return executeActionDelay, nil
 	}
 	q := s.queue[0]
