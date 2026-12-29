@@ -5,6 +5,7 @@ import (
 
 	"github.com/genshinsim/gcsim/pkg/core"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
+	"github.com/genshinsim/gcsim/pkg/core/event"
 	"github.com/genshinsim/gcsim/pkg/core/info"
 	"github.com/genshinsim/gcsim/pkg/core/player/character"
 	"github.com/genshinsim/gcsim/pkg/modifier"
@@ -20,7 +21,10 @@ type Weapon struct {
 func (w *Weapon) SetIndex(idx int) { w.Index = idx }
 
 func (w *Weapon) Init() error {
-	w.updateStats()
+	// sets add their EM after the weapon Init
+	w.core.Events.Subscribe(event.OnInitialize, func(args ...any) {
+		w.updateStats()
+	}, fmt.Sprintf("aquamarine-%v", w.char.Base.Key.String()))
 	return nil
 }
 
