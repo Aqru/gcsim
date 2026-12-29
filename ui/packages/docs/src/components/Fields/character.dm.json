@@ -291,6 +291,24 @@
       "desc": "Number of Void Rifts on the field."
     }
   ],
+  "vesna": [
+    {
+      "field": ".vesna.disciplinary-action",
+      "desc": "Number of Disciplinary Action stacks (A1, 0 to 6)."
+    },
+    {
+      "field": ".vesna.sword-essence",
+      "desc": "Number of full Sword Essence stacks (0 to 3)."
+    },
+    {
+      "field": ".vesna.sword-essence-parts",
+      "desc": "Sword Essence in wind pinions, 6 per stack (0 to 18)."
+    },
+    {
+      "field": ".vesna.sword-level",
+      "desc": "Level of the next Windborne Sword (1 to 3), 0 out of the Armed for Action mode."
+    }
+  ],
   "vodyanitsa": [
     {
       "field": ".vodyanitsa.chorus",

@@ -1,0 +1,50 @@
+use: pipeline
+kind: character
+name: vesna
+override:
+  id: 10000143
+  icd_group:
+    VesnaSkill:
+      name: Vesna_MagicSword
+
+combat:
+  icd_groups:
+    - VesnaSkill
+
+talents:
+  - attack:
+      - attack(1-Hit DMG)
+      - attack(2-Hit DMG)
+      - attack(3-Hit DMG)
+      - attack(4-Hit DMG)
+      - attack(5-Hit DMG)
+      - attack(6-Hit DMG)
+  - charge: attack(Charged Attack DMG)
+
+  - skill: skill(Skill DMG)
+  - skillSword:
+      - skill(Windborne Sword Lv. 1 DMG)
+      - skill(Windborne Sword Lv. 2 DMG)
+  - skillBlade2: skill(Windborne Sword Lv. 2 Spirit Blade DMG)
+  - skillBlade2SSw: skill(Windborne Sword Lv. 2 Spirit Blade Stellar Swirl DMG)
+  - skillBlade3: skill(Windborne Sword Lv. 3 Spirit Blade DMG)
+  - skillBlade3SSw: skill(Windborne Sword Lv. 3 Spirit Blade Stellar Swirl DMG)
+  - skillBlade3Final: skill(Windborne Sword Lv. 3 Spirit Blade Final Hit DMG)
+  - skillBlade3FinalSSw: skill(Windborne Sword Lv. 3 Spirit Blade Final Hit Stellar Swirl DMG)
+  - skillPinion: skill(Wind Pinion DMG)
+
+  - burst: burst(Spirit Blade DMG)
+  - burstSSw: burst(Spirit Blade Stellar Swirl DMG)
+
+abilities:
+  - name: attack
+  - name: charge
+  - name: skill
+  - name: burst
+
+docs:
+  fields:
+    .vesna.sword-essence: Number of full Sword Essence stacks (0 to 3).
+    .vesna.sword-essence-parts: Sword Essence in wind pinions, 6 per stack (0 to 18).
+    .vesna.sword-level: Level of the next Windborne Sword (1 to 3), 0 out of the Armed for Action mode.
+    .vesna.disciplinary-action: Number of Disciplinary Action stacks (A1, 0 to 6).
