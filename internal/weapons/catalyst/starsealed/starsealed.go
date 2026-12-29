@@ -62,11 +62,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		})
 	}, "starsealed-on-skill-"+char.Base.Key.String())
 
-	onReaction := func(args ...any) {
-		if _, ok := args[0].(*enemy.Enemy); !ok {
-			return
-		}
-
+	onReaction := func(_ ...any) {
 		// no stacks if the buff is not active
 		if !char.StatModIsActive(skillEMKey) {
 			return
@@ -77,13 +73,19 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		}
 	}
 
+	reactionKey := "starsealed-reaction-" + char.Base.Key.String()
 	// activates the stacking function when a reaction happens
 	for e := event.ReactionEventStartDelim + 1; e < event.ReactionEventEndDelim; e++ {
-		c.Events.Subscribe(
-			e,
-			onReaction,
-			"starsealed-reaction-"+char.Base.Key.String(),
-		)
+		switch e {
+		case event.OnHyperbloom, event.OnBurgeon:
+			c.Events.Subscribe(e, onReaction, reactionKey)
+		default:
+			c.Events.Subscribe(e, func(args ...any) {
+				if _, ok := args[0].(*enemy.Enemy); ok {
+					onReaction(args...)
+				}
+			}, reactionKey)
+		}
 	}
 
 	// adds the stacking SSC crit dmg

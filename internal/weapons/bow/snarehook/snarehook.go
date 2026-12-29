@@ -31,10 +31,6 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	m := make([]float64, attributes.EndStatType)
 
 	onReact := func(args ...any) {
-		if _, ok := args[0].(*enemy.Enemy); !ok {
-			return
-		}
-
 		atk := args[1].(*info.AttackEvent)
 		if atk.Info.ActorIndex != char.Index() {
 			return
@@ -53,8 +49,18 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 			},
 		})
 	}
+	subKey := fmt.Sprintf(key, char.Base.Key.String())
 	for i := event.ReactionEventStartDelim + 1; i < event.ReactionEventEndDelim; i++ {
-		c.Events.Subscribe(i, onReact, fmt.Sprintf(key, char.Base.Key.String()))
+		switch i {
+		case event.OnHyperbloom, event.OnBurgeon:
+			c.Events.Subscribe(i, onReact, subKey)
+		default:
+			c.Events.Subscribe(i, func(args ...any) {
+				if _, ok := args[0].(*enemy.Enemy); ok {
+					onReact(args...)
+				}
+			}, subKey)
+		}
 	}
 
 	return w, nil
