@@ -325,6 +325,7 @@ var WeaponNameToKey = map[string]keys.Weapon{
 	"sharpshootersoath":               keys.SharpshootersOath,
 	"sharpshooter":                    keys.SharpshootersOath,
 	"sharpshooters":                   keys.SharpshootersOath,
+	"silverdawn":                      keys.Silverdawn,
 	"silverlight":                     keys.SilverLight,
 	"silvershowerheartstrings":        keys.SilvershowerHeartstrings,
 	"heartstrings":                    keys.SilvershowerHeartstrings,

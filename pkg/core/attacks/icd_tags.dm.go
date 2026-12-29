@@ -7,6 +7,8 @@ type ICDTag int
 const (
 	ICDTagNone ICDTag = iota
 	ICDTagAinoBurstMoonHit
+	ICDTagAnastasyaDoom
+	ICDTagAnastasyaHonorNA
 	ICDTagBloomDamage
 	ICDTagBountifulCoreDamage
 	ICDTagBurgeonDamage
