@@ -43,6 +43,7 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
 		Durability: 25,
 		Mult:       skill[c.TalentLvlSkill()],
 	}
+	c.c1()
 	// TODO: damage frame
 	c.bloomSnapshot = c.Snapshot(&ai)
 

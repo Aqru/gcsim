@@ -98,7 +98,7 @@ func (c *char) addC1RevelationBuff(ch *character.CharWrapper, dur int) {
 }
 
 func (c *char) c2RevelationOnPactsworn() {
-	if c.Base.Cons < 1 {
+	if c.Base.Cons < 2 {
 		return
 	}
 	if !c.revelation {
