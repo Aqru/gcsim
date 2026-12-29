@@ -69,6 +69,7 @@ func New(cfg *info.ActionList, eval action.Evaluator, c *core.Core) (*Simulation
 	// nightsoul and ascendant gleam require char stats to be initialized
 	setupNightsoulBurst(c)
 	setupAscendantGleam(c)
+	setupReactBonusParams(c, cfg.Characters)
 
 	for _, collector := range stats.Collectors() {
 		enabled := cfg.Settings.CollectStats
