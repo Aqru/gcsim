@@ -91,20 +91,26 @@ func (c *char) Attack(p map[string]int) (action.Info, error) {
 			Mult:       totalMV * 0.6,
 		}
 		// TODO: frames?
-		c.Core.QueueAttack(
-			ai,
-			combat.NewBoxHit(
-				c.Core.Combat.Player(),
-				c.Core.Combat.PrimaryTarget(),
-				info.Point{Y: -0.5},
-				0.1,
-				1,
-			),
-			0,
-			attackHitmarks[c.NormalCounter][0]+travel+5,
-			a1CB,
-			c2CB,
-		)
+		c.Core.Tasks.Add(func() {
+			// no extra arrow if the skill ended before the release
+			if !c.StatusIsActive(skillKey) {
+				return
+			}
+			c.Core.QueueAttack(
+				ai,
+				combat.NewBoxHit(
+					c.Core.Combat.Player(),
+					c.Core.Combat.PrimaryTarget(),
+					info.Point{Y: -0.5},
+					0.1,
+					1,
+				),
+				0,
+				travel+5,
+				a1CB,
+				c2CB,
+			)
+		}, attackHitmarks[c.NormalCounter][0])
 	}
 
 	defer c.AdvanceNormalIndex()
