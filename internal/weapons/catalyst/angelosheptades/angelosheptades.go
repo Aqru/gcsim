@@ -30,6 +30,7 @@ type Weapon struct {
 func (w *Weapon) SetIndex(idx int) { w.Index = idx }
 func (w *Weapon) Init() error {
 	n := make([]float64, attributes.EndStatType)
+	isHexereiSecretRite := w.core.Player.GetHexereiCount() >= 2
 	for _, c := range w.core.Player.Chars() {
 		c.AddAttackMod(character.AttackMod{
 			Base: modifier.NewBase("pathfinders-light", -1),
@@ -47,7 +48,7 @@ func (w *Weapon) Init() error {
 				}
 
 				if c.Index() != w.core.Player.Active() {
-					if c.IsHexerei {
+					if isHexereiSecretRite && c.IsHexerei {
 						n[attributes.DmgP] *= 0.5
 						return n
 					}
