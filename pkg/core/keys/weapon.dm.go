@@ -274,6 +274,7 @@ const (
 	ThunderingPulse                               // thunderingpulse
 	TidalShadow                                   // tidalshadow
 	TomeOfTheEternalFlow                          // tomeoftheeternalflow
+	TorrentsOfSpring                              // torrentsofspring
 	ToukabouShigure                               // toukaboushigure
 	TravelersHandySword                           // travelershandysword
 	TulaytullahsRemembrance                       // tulaytullahsremembrance
@@ -533,6 +534,7 @@ var _WeaponNames = [...]string{
 	"thunderingpulse",
 	"tidalshadow",
 	"tomeoftheeternalflow",
+	"torrentsofspring",
 	"toukaboushigure",
 	"travelershandysword",
 	"tulaytullahsremembrance",
@@ -792,6 +794,7 @@ var _WeaponValues = [...]Weapon{
 	ThunderingPulse,
 	TidalShadow,
 	TomeOfTheEternalFlow,
+	TorrentsOfSpring,
 	ToukabouShigure,
 	TravelersHandySword,
 	TulaytullahsRemembrance,

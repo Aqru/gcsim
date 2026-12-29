@@ -103,6 +103,20 @@
       "desc": "Amount of gravity accumulated."
     }
   ],
+  "danica": [
+    {
+      "field": ".danica.form",
+      "desc": "0: none, 1: Maid: Royal Guard, 2: Maid: Cleaner."
+    },
+    {
+      "field": ".danica.purge-ready",
+      "desc": "Whether the Elemental Skill is Will to Purge now."
+    },
+    {
+      "field": ".danica.will",
+      "desc": "Amount of Will to Cleanse."
+    }
+  ],
   "durin": [
     {
       "field": ".durin.a4-stacks",
