@@ -23,7 +23,7 @@ const (
 	lumidouceHitmarkLevel2 = 23 - lumidouceAttackTravel
 
 	lumidouceTickInterval       = 1.5 * 60
-	lumidouceScentCD            = 2 * 60
+	lumidouceScentCD            = 1.8 * 60
 	lumidouceScentResetInterval = 8 * 60
 	lumidouceScentInterval      = 0.5 * 60
 )
