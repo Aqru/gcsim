@@ -68,7 +68,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 			Mult:       mult,
 		}
 
-		for i := 0; i <= 240; i += 30 {
+		for i := 30; i <= 240; i += 30 {
 			c.QueueAttack(ai, combat.NewCircleHitOnTarget(trg, nil, 3), 0, i+1)
 		}
 
