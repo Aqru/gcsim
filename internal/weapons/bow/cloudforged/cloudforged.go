@@ -26,11 +26,11 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	refine := p.Refine
 
 	m := make([]float64, attributes.EndStatType)
-	c.Events.Subscribe(event.OnEnergyChange, func(args ...any) {
+	onDecrease := func(args ...any) {
 		index := args[0].(*character.CharWrapper).Index()
-		amount := args[2].(float64)
+		preEnergy := args[1].(float64)
 
-		if char.Index() != index || amount >= 0 {
+		if char.Index() != index || char.Energy >= preEnergy {
 			return
 		}
 		if !char.StatModIsActive(buffKey) {
@@ -47,7 +47,10 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 				return m
 			},
 		})
-	}, fmt.Sprintf("cloudforged-%v", char.Base.Key))
+	}
+	key := fmt.Sprintf("cloudforged-%v", char.Base.Key)
+	c.Events.Subscribe(event.OnEnergyChange, onDecrease, key)
+	c.Events.Subscribe(event.OnEnergyBurst, onDecrease, key)
 
 	return &w, nil
 }
