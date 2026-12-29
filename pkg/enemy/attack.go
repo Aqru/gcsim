@@ -163,7 +163,11 @@ func (e *Enemy) attack(atk *info.AttackEvent, evt glog.Event, grpMult float64) (
 		}
 	}
 
+	cr := atk.Snapshot.Stats[attributes.CR]
 	damage, isCrit := e.calc(atk, evt, grpMult)
+	if e.Core.Tape != nil {
+		e.Core.Tape.Hit(atk, cr, damage, isCrit)
+	}
 
 	// check for hitlag
 	if e.Core.Combat.EnableHitlag {

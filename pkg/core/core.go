@@ -36,6 +36,8 @@ type Core struct {
 	Combat     *combat.Handler
 	Constructs *construct.Handler
 	Player     *player.Handler
+	// Tape observes damage calculations when set (genshin-lab patch damage-tape)
+	Tape info.DamageTape
 }
 
 type Flags struct {
