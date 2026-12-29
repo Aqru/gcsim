@@ -36,6 +36,7 @@ type Handler struct {
 type Opt struct {
 	Events        *event.Handler
 	Tasks         task.Tasker
+	Attacks       *info.AttackPool // nil: copies are allocated one by one
 	Team          CharHandler
 	Rand          *rand.Rand
 	Debug         bool

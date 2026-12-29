@@ -21,19 +21,19 @@ func (c *Core) QueueAttackWithSnap(
 	if dmgDelay < 0 {
 		panic("dmgDelay cannot be less than 0")
 	}
-	ae := info.AttackEvent{
+	ae := c.Attacks.Copy(&info.AttackEvent{
 		Info:        a,
 		Pattern:     p,
 		Snapshot:    s,
 		SourceFrame: c.F,
-	}
+	})
 	// add callbacks only if not nil
 	for _, f := range callbacks {
 		if f != nil {
 			ae.Callbacks = append(ae.Callbacks, f)
 		}
 	}
-	c.queueDmg(&ae, dmgDelay)
+	c.queueDmg(ae, dmgDelay)
 }
 
 func (c *Core) QueueAttackEvent(ae *info.AttackEvent, dmgDelay int) {
@@ -56,11 +56,11 @@ func (c *Core) QueueAttack(
 		panic("dmgDelay cannot be less than 0")
 	}
 	// create attackevent
-	ae := info.AttackEvent{
+	ae := c.Attacks.Copy(&info.AttackEvent{
 		Info:        a,
 		Pattern:     p,
 		SourceFrame: c.F,
-	}
+	})
 	// add callbacks only if not nil
 	for _, f := range callbacks {
 		if f != nil {
@@ -72,15 +72,15 @@ func (c *Core) QueueAttack(
 	case snapshotDelay < 0:
 		// snapshotDelay < 0 means we don't need a snapshot; optimization for reaction
 		// damage essentially
-		c.queueDmg(&ae, dmgDelay)
+		c.queueDmg(ae, dmgDelay)
 	case snapshotDelay == 0:
-		c.generateSnapshot(&ae)
-		c.queueDmg(&ae, dmgDelay)
+		c.generateSnapshot(ae)
+		c.queueDmg(ae, dmgDelay)
 	default:
 		// use add task ctrl to queue; no need to track here
 		c.Tasks.Add(func() {
-			c.generateSnapshot(&ae)
-			c.queueDmg(&ae, dmgDelay-snapshotDelay)
+			c.generateSnapshot(ae)
+			c.queueDmg(ae, dmgDelay-snapshotDelay)
 		}, snapshotDelay)
 	}
 }

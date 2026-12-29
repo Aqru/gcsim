@@ -26,8 +26,7 @@ func (h *Handler) attack(t info.Target, a *info.AttackEvent) (float64, bool) {
 		return 0, false
 	}
 	// make a copy first
-	cpy := *a
-	dmg := t.HandleAttack(&cpy)
+	dmg := t.HandleAttack(h.Attacks.Copy(a))
 	return dmg, true
 }
 
