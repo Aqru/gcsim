@@ -28,6 +28,10 @@ type Handler struct {
 	// next is the executeBy of the earliest task, or math.MaxInt when there is none, so the
 	// per-frame check in Run is one compare
 	next int
+
+	// ring, when set, holds the tasks due soon and tasks only the rest; see NewCalendar
+	ring     *ring
+	ringNext int // executeBy of the earliest task in ring, or math.MaxInt
 }
 
 type Tasker interface {
@@ -50,6 +54,15 @@ func New(f *int) *Handler {
 	}
 }
 
+// NewCalendar returns a Handler that runs tasks in the same order as New's but is cheaper with
+// many tasks waiting. Extend is slow on it, so it is meant for the core queue.
+func NewCalendar(f *int) *Handler {
+	h := New(f)
+	h.ring = &ring{nodes: make([]ringNode, 0, taskCap)}
+	h.ringNext = math.MaxInt
+	return h
+}
+
 // Run executes every task that is due. It runs for every queue on every frame and usually
 // finds nothing due, so the check is kept small enough to inline into the caller.
 func (s *Handler) Run() {
@@ -59,6 +72,10 @@ func (s *Handler) Run() {
 }
 
 func (s *Handler) run() {
+	if s.ring != nil {
+		s.runRing()
+		return
+	}
 	for len(*s.tasks) > 0 && (*s.tasks)[0].executeBy <= *s.f {
 		t := s.tasks.pop()
 		s.updateNext()
@@ -66,7 +83,32 @@ func (s *Handler) run() {
 	}
 }
 
+func (s *Handler) runRing() {
+	for s.next <= *s.f {
+		var t task
+		if h := *s.tasks; s.ringNext != s.next || len(h) > 0 && h[0].less(s.ring.peek(s.ringNext)) {
+			t = s.tasks.pop()
+		} else {
+			t = s.ring.pop(s.ringNext)
+			if s.ring.n == 0 {
+				s.ringNext = math.MaxInt
+			} else {
+				s.ringNext = s.ring.from(s.ringNext)
+			}
+		}
+		s.updateNext()
+		t.f()
+	}
+}
+
 func (s *Handler) updateNext() {
+	if s.ring != nil {
+		s.next = s.ringNext
+		if h := *s.tasks; len(h) > 0 {
+			s.next = min(s.next, h[0].executeBy)
+		}
+		return
+	}
 	if len(*s.tasks) == 0 {
 		s.next = math.MaxInt
 		return
@@ -75,16 +117,30 @@ func (s *Handler) updateNext() {
 }
 
 func (s *Handler) Add(f func(), delay int) {
-	s.tasks.push(task{
+	t := task{
 		executeBy: *s.f + delay,
 		f:         f,
 		id:        s.counter,
-	})
+	}
 	s.counter += 1
-	s.next = (*s.tasks)[0].executeBy
+	if s.ring != nil && s.ring.add(t, *s.f, s.ringNext) {
+		s.ringNext = min(s.ringNext, t.executeBy)
+		s.next = min(s.next, t.executeBy)
+		return
+	}
+	s.tasks.push(t)
+	s.next = min(s.next, t.executeBy)
 }
 
 func (s *Handler) Extend(delay int) {
+	if s.ring != nil {
+		// the lists are tied to frames, so move everything to the heap
+		for s.ring.n > 0 {
+			s.ringNext = s.ring.from(s.ringNext)
+			s.tasks.push(s.ring.pop(s.ringNext))
+		}
+		s.ringNext = math.MaxInt
+	}
 	for i := range *s.tasks {
 		(*s.tasks)[i].extend(delay)
 	}
