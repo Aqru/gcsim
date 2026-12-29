@@ -40,15 +40,14 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		if atk.Info.AttackTag != attacks.AttackTagNormal {
 			return
 		}
-		// icd only starts 0.06s after the first proc, every hit until then procs too
+		// the icd starts 0.06s after the first proc, until then every hit procs: all enemies of one swing
 		if !char.StatusIsActive(windowKey) {
 			// don't proc if on icd
 			if char.StatusIsActive(icdKey) {
 				return
 			}
 			char.AddStatus(windowKey, 3, true)
-			// set icd
-			char.AddStatus(icdKey, 4+600, true) // 10s
+			char.AddStatus(icdKey, 4+600, true) // 10s after the window
 		}
 
 		// queue single target proc

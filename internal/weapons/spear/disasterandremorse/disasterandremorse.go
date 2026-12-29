@@ -77,8 +77,8 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		},
 	}
 
-	// hits extend the buff by 1s, or give it back for 1s if it already ran out
-	extend := func(mod character.AttackMod) {
+	// a hit during Path of Conflict extends the buff by 1s, or grants it anew for 1s if it has run out
+	prolong := func(mod character.AttackMod) {
 		if char.ExtendStatus(mod.Key(), 60) {
 			return
 		}
@@ -104,6 +104,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		char.QueueCharTask(func() {
 			char.DeleteAttackMod(unforgivable)
 			char.DeleteAttackMod(irreparable)
+			// a status still counts as active on its last frame: a hit there would grant the buff again
 			char.DeleteStatus(pathOfConflict)
 		}, 17*60)
 	}, key)
@@ -130,7 +131,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 			}
 
 			char.AddStatus(naCaICD, 0.1*60, true)
-			extend(irreparableMod)
+			prolong(irreparableMod)
 
 		case attacks.AttackTagElementalArt,
 			attacks.AttackTagElementalArtHold,
@@ -140,7 +141,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 			}
 
 			char.AddStatus(skillBurstICD, 0.1*60, true)
-			extend(unforgivableMod)
+			prolong(unforgivableMod)
 		}
 	}, key+"-extend")
 

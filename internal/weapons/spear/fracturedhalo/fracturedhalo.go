@@ -61,17 +61,17 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		if !char.StatModIsActive(AtkpBuff) {
 			return
 		}
+		// one team buff for all holders: a new shield replaces the buff of the other holder
 		for _, ch := range c.Player.Chars() {
 			ch.AddReactBonusMod(character.ReactBonusMod{
 				Base: modifier.NewBaseWithHitlag(LcBuff, 20*60),
 				Amount: func(ai info.AttackInfo) float64 {
 					switch ai.AttackTag {
-					case attacks.AttackTagDirectLunarCharged:
-					case attacks.AttackTagReactionLunarCharge:
+					case attacks.AttackTagDirectLunarCharged, attacks.AttackTagReactionLunarCharge:
+						return lcBonus
 					default:
 						return 0
 					}
-					return lcBonus
 				},
 			})
 		}

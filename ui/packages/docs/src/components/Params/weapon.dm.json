@@ -17,7 +17,7 @@
     {
       "ability": "-",
       "param": "pickup_delay",
-      "desc": "Number of frames until the Leaf is picked up by the active character after every proc."
+      "desc": "Number of frames until the Leaf is picked up by the active character after every proc. Default 120, 0 to never pick it up."
     }
   ],
   "forgedbythegoldenmelody": [
@@ -38,14 +38,14 @@
     {
       "ability": "-",
       "param": "pickup_delay",
-      "desc": "Number of frames until the Leaf is picked up by the active character after every proc."
+      "desc": "Number of frames until the Leaf is picked up by the active character after every proc. Default 120, 0 to never pick it up."
     }
   ],
   "predator": [
     {
       "ability": "-",
       "param": "passive",
-      "desc": "0 for passive disabled, 1 for enabled (default)."
+      "desc": "0 for passive disabled (default), 1 for enabled."
     }
   ],
   "sacrificialjade": [
@@ -59,7 +59,7 @@
     {
       "ability": "-",
       "param": "pickup_delay",
-      "desc": "Number of frames until the Leaf is picked up by the active character after every proc."
+      "desc": "Number of frames until the Leaf is picked up by the active character after every proc. Default 120, 0 to never pick it up."
     }
   ],
   "serpentspine": [
@@ -80,7 +80,7 @@
     {
       "ability": "-",
       "param": "passive",
-      "desc": "0 for passive disabled, 1 for enabled (default)."
+      "desc": "0 for passive disabled (default), 1 for enabled."
     }
   ],
   "swordofnarzissenkreuz": [

@@ -64,11 +64,10 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 
 	c.Events.Subscribe(event.OnHPDebt, func(args ...any) {
 		index := args[0].(int)
-		debtChange := args[1].(float64)
+		debtChange := args[1].(float64) // negative when the bond grows
 		if index != char.Index() {
 			return
 		}
-
 		if debtChange < 0 {
 			collectedDebt -= debtChange
 		}
@@ -79,6 +78,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 			return
 		}
 
+		// the size is fixed when the bond is cleared, a later skill must not change an active buff
 		bondDMGP := min(bondDMGPCap, collectedDebt/1000*bondPercentage)
 		for i := attributes.PyroP; i <= attributes.DendroP; i++ {
 			bond[i] = bondDMGP

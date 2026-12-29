@@ -23,12 +23,8 @@ func (w *Weapon) Init() error      { return nil }
 func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) (info.Weapon, error) {
 	w := &Weapon{}
 
-	passive, ok := p.Params["passive"]
-	if !ok {
-		passive = 1
-	}
-
-	if passive != 1 {
+	// PlayStation only, so off unless asked for
+	if p.Params["passive"] != 1 {
 		return w, nil
 	}
 

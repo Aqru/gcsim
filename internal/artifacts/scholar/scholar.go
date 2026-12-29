@@ -44,14 +44,15 @@ func NewSet(c *core.Core, char *character.CharWrapper, count int, param map[stri
 			if c.Player.Active() != char.Index() {
 				return
 			}
+
+			// the icd sits on every receiver and is shared by all holders of the set
 			for _, this := range c.Player.Chars() {
+				if this.StatusIsActive(icdKey) {
+					continue
+				}
+				this.AddStatus(icdKey, icd, true)
 				// only for bow and catalyst
 				if this.Weapon.Class == info.WeaponClassBow || this.Weapon.Class == info.WeaponClassCatalyst {
-					// icd is on the receiver, shared between holders
-					if this.StatusIsActive(icdKey) {
-						continue
-					}
-					this.AddStatus(icdKey, icd, true)
 					this.AddEnergy("scholar-4pc", 3)
 				}
 			}

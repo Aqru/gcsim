@@ -52,7 +52,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	subKey := fmt.Sprintf(key, char.Base.Key.String())
 	for i := event.ReactionEventStartDelim + 1; i < event.ReactionEventEndDelim; i++ {
 		switch i {
-		case event.OnHyperbloom, event.OnBurgeon:
+		case event.OnHyperbloom, event.OnBurgeon: // the target is the dendro core, not an enemy
 			c.Events.Subscribe(i, onReact, subKey)
 		default:
 			c.Events.Subscribe(i, func(args ...any) {

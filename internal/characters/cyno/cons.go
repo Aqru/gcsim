@@ -33,7 +33,7 @@ func (c *char) c1() {
 		Base:         modifier.NewBaseWithHitlag(c1Key, 600), // 10s
 		AffectedStat: attributes.AtkSpd,
 		Amount: func() []float64 {
-			if c.Core.Player.CurrentState() != action.NormalAttackState {
+			if c.Core.Player.StartingState() != action.NormalAttackState {
 				return nil
 			}
 			return c.c1AtkSpd

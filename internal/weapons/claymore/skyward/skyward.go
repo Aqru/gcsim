@@ -65,10 +65,11 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		if counter >= 8 {
 			return
 		}
+		// not in the official text: one blade per 0.3s, however many enemies are hit
 		if char.StatusIsActive(icdKey) {
 			return
 		}
-		char.AddStatus(icdKey, 0.3*60, true)
+		char.AddStatus(icdKey, 18, true)
 
 		counter++
 		ai := info.AttackInfo{

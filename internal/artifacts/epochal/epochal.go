@@ -86,10 +86,11 @@ func NewSet(c *core.Core, char *character.CharWrapper, count int, param map[stri
 		if c.Player.Active() != char.Index() {
 			return
 		}
+		// a new spark doesn't restart the timer that is already running
+		if s.starSpark == 0 {
+			s.startConsumeTimer()
+		}
 		s.starSpark = min(s.starSpark+1, 2)
-		src := c.F
-		s.src = src
-		char.QueueCharTask(func() { s.starSparkReduceTicker(src) }, 3*60)
 	}
 	c.Events.Subscribe(event.OnSkill, gainStarSpark, "epochal-4pc-"+char.Base.Key.String())
 	c.Events.Subscribe(event.OnBurst, gainStarSpark, "epochal-4pc-"+char.Base.Key.String())
@@ -105,12 +106,18 @@ func NewSet(c *core.Core, char *character.CharWrapper, count int, param map[stri
 		if s.starSpark == 0 {
 			return
 		}
-		src := c.F
-		s.src = src
-		char.QueueCharTask(func() { s.starSparkReduceTicker(src) }, 3*60)
+		s.startConsumeTimer()
 	}, "epochal-4pc-"+char.Base.Key.String())
 
 	return &s, nil
+}
+
+// startConsumeTimer replaces the previous timer. src is a counter and not the frame: a swap and the first action after it
+// share a frame.
+func (s *Set) startConsumeTimer() {
+	s.src++
+	src := s.src
+	s.char.QueueCharTask(func() { s.starSparkReduceTicker(src) }, 3*60)
 }
 
 func (s *Set) starSparkReduceTicker(src int) {

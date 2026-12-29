@@ -87,6 +87,7 @@ const (
 	OnEnemyAdded  // t
 	OnTick
 	OnSimEndedSuccessfully // nil
+	OnAimRelease           // char index; the shot of Aiming Mode is released while the aim animation goes on
 	EndEventTypes          // elim
 )
 

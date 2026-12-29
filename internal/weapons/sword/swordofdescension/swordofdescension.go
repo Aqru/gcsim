@@ -36,12 +36,8 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	w := &Weapon{}
 	m := make([]float64, attributes.EndStatType)
 
-	passive, ok := p.Params["passive"]
-	if !ok {
-		passive = 1
-	}
-
-	if passive != 1 {
+	// PlayStation only, so off unless asked for
+	if p.Params["passive"] != 1 {
 		return w, nil
 	}
 

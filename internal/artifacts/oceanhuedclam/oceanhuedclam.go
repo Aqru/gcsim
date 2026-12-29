@@ -67,14 +67,17 @@ func NewSet(c *core.Core, char *character.CharWrapper, count int, param map[stri
 			src := args[0].(*info.HealInfo)
 			healAmt := args[4].(float64)
 
-			if src.Caller != char.Index() {
+			if src.Caller != char.Index() || healAmt <= 0 {
 				return
 			}
 
 			// OHC must either be inactive or this equipped character has to have an OHC bubble active
-			// there is no bubble to collect the healing between the pop and the end of the CD
-			active := c.Flags.Custom["OHCActiveChar"]
-			if active != float64(char.Index()) && (active != -1 || bubbleICDExpiry >= c.F) {
+			if c.Flags.Custom["OHCActiveChar"] != -1 && c.Flags.Custom["OHCActiveChar"] != float64(char.Index()) {
+				return
+			}
+
+			// Healing between the pop and the end of the CD is lost, there is no bubble to collect it
+			if c.Flags.Custom["OHCActiveChar"] == -1 && bubbleICDExpiry >= c.F {
 				return
 			}
 

@@ -17,6 +17,8 @@ const (
 	measureKey  = "torrents-attendants-measure"
 	enhancedKey = "torrents-attendants-measure-enhanced"
 	measureDur  = 15 * 60
+	// index of the holder whose team bonus is in effect: with several holders the latest one replaces the others
+	ownerKey = "torrents-owner"
 )
 
 type Weapon struct {
@@ -61,6 +63,9 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	// assumed: the enhancement lasts as long as the effect it belongs to
 	enhance := func() {
 		if char.StatusIsActive(measureKey) {
+			if !char.StatusIsActive(enhancedKey) {
+				c.Flags.Custom[ownerKey] = float64(char.Index())
+			}
 			char.AddStatus(enhancedKey, char.StatusDuration(measureKey), true)
 		}
 	}
@@ -76,6 +81,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		}
 		if atk.Info.Element == attributes.Electro {
 			char.AddStatus(measureKey, measureDur, true)
+			c.Flags.Custom[ownerKey] = float64(char.Index())
 			if char.StatusIsActive(enhancedKey) {
 				enhance()
 			}
@@ -98,7 +104,8 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 			other.AddReactBonusMod(character.ReactBonusMod{
 				Base: modifier.NewBase(key+"-bonus", -1),
 				Amount: func(ai info.AttackInfo) float64 {
-					if ai.AttackTag != attacks.AttackTagDirectStellarConduct || c.Player.Active() != i || !char.StatusIsActive(measureKey) {
+					if ai.AttackTag != attacks.AttackTagDirectStellarConduct || c.Player.Active() != i || !char.StatusIsActive(measureKey) ||
+						c.Flags.Custom[ownerKey] != float64(char.Index()) {
 						return 0
 					}
 					if char.StatusIsActive(enhancedKey) {

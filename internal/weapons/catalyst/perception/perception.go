@@ -25,6 +25,8 @@ func (w *Weapon) Init() error      { return nil }
 const bounceKey = "eye-of-perception-bounce"
 
 func (w *Weapon) chain(count int, c *core.Core, char *character.CharWrapper) func(a info.AttackCB) {
+	// 4 hits in total, the first one included: the game takes 1 off the counter on every hit and
+	// fires the next bolt only while it is at least 1
 	if count == 3 {
 		return nil
 	}
@@ -60,7 +62,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 
 	const icdKey = "perception-icd"
 	cd := (13 - r) * 60
-	dmg := 2.1 + 0.3*float64(r)
+	dmg := 2.1 + float64(r)*0.3
 
 	w.ai = info.AttackInfo{
 		ActorIndex: char.Index(),
@@ -85,6 +87,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		if char.StatusIsActive(icdKey) {
 			return
 		}
+		// the cooldown starts only on a successful roll
 		if c.Rand.Float64() >= 0.5 {
 			return
 		}

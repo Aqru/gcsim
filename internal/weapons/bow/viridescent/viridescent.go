@@ -68,8 +68,9 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 			Mult:       mult,
 		}
 
+		// the field has no hit on spawn, only a tick at the end of every 0.5s interval
 		for i := 30; i <= 240; i += 30 {
-			c.QueueAttack(ai, combat.NewCircleHitOnTarget(trg, nil, 3), 0, i+1)
+			c.QueueAttack(ai, combat.NewCircleHitOnTarget(trg, nil, 3), 0, i)
 		}
 
 		char.AddStatus(icdKey, cd, true)

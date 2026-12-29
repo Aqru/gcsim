@@ -78,6 +78,9 @@ func NewSet(c *core.Core, char *character.CharWrapper, count int, param map[stri
 		if ae.Info.ActorIndex != char.Index() {
 			return
 		}
+		if c.Player.Active() != char.Index() {
+			return
+		}
 		char.AddStatMod(crMod)
 		char.AddReactBonusMod(dmgMod)
 	}, "scarletproof-4pc-"+char.Base.Key.String())

@@ -273,13 +273,19 @@ func (c *char) ChargeAttack(p map[string]int) (action.Info, error) {
 		c.addStrStack("charge", -1)
 	}
 
-	// increase atkspd
-	c.a1Update(c.slashState)
+	// a slash speeds up the next one, not itself; CA0 only clears the stacks
+	var atkspd float64
+	if c.slashState == SaichiSlash {
+		c.a1Update(c.slashState)
+		atkspd = c.Stat(attributes.AtkSpd)
+	} else {
+		atkspd = c.Stat(attributes.AtkSpd)
+		c.a1Update(c.slashState)
+	}
 
 	// required for the frames func
 	curSlash := c.slashState
 	c.c6Proc = c.Base.Cons >= 6 && c.Core.Rand.Float64() < 0.5
-	atkspd := c.Stat(attributes.AtkSpd)
 
 	return action.Info{
 		Frames: func(next action.Action) int {

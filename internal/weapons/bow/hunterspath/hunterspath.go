@@ -60,6 +60,10 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		// The buff is a ping dependent action, we're assuming the first hit won't
 		// have extra damage.
 		if !char.StatusIsActive(icdKey) {
+			// only gained on field, but an active buff also applies to arrows landing after a swap
+			if c.Player.Active() != char.Index() {
+				return
+			}
 			char.AddStatus(buffKey, 600, true)
 			char.AddStatus(icdKey, 720, true)
 			procCount = 12

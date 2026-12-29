@@ -14,10 +14,13 @@ import (
 )
 
 const (
-	naICDKey    = "daybreak-chronicles-normal-icd"
-	skillICDKey = "daybreak-chronicles-skill-icd"
-	burstICDKey = "daybreak-chronicles-burst-icd"
-	hexICDKey   = "daybreak-chronicles-hexerei-icd"
+	maxStacks    = 6
+	normalICDKey = "daybreak-chronicles-normal-icd"
+	skillICDKey  = "daybreak-chronicles-skill-icd"
+	burstICDKey  = "daybreak-chronicles-burst-icd"
+	hexICDKey    = "daybreak-chronicles-hexerei-icd"
+	// 0.1s: a status still blocks on its last frame, so 5 lets a hit exactly 6 frames later count
+	icdDur = 5
 )
 
 type Weapon struct {
@@ -33,9 +36,9 @@ func (w *Weapon) Init() error      { return nil }
 func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) (info.Weapon, error) {
 	w := &Weapon{}
 	r := p.Refine
-	w.naStacks = 6
-	w.skillStacks = 6
-	w.burstStacks = 6
+	w.naStacks = maxStacks
+	w.skillStacks = maxStacks
+	w.burstStacks = maxStacks
 
 	m := make([]float64, attributes.EndStatType)
 	char.AddAttackMod(character.AttackMod{
@@ -67,49 +70,51 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		}
 		switch atk.Info.AttackTag {
 		case attacks.AttackTagNormal:
-			w.daybreakAddBuff(c, char, &w.naStacks, naICDKey)
+			w.addStacks(c, char, &w.naStacks, normalICDKey)
 			c.Log.NewEvent("daybreak-chronicles-normal", glog.LogWeaponEvent, char.Index()).
 				Write("stacks", w.naStacks)
 		case attacks.AttackTagElementalArt, attacks.AttackTagElementalArtHold:
-			w.daybreakAddBuff(c, char, &w.skillStacks, skillICDKey)
+			w.addStacks(c, char, &w.skillStacks, skillICDKey)
 			c.Log.NewEvent("daybreak-chronicles-skill", glog.LogWeaponEvent, char.Index()).
 				Write("stacks", w.skillStacks)
 		case attacks.AttackTagElementalBurst:
-			w.daybreakAddBuff(c, char, &w.burstStacks, burstICDKey)
+			w.addStacks(c, char, &w.burstStacks, burstICDKey)
 			c.Log.NewEvent("daybreak-chronicles-burst", glog.LogWeaponEvent, char.Index()).
 				Write("stacks", w.burstStacks)
 		}
 	}, fmt.Sprintf("daybreak-chronicles-buff-refresh-%v", char.Base.Key.String()))
 
-	char.QueueCharTask(w.decreaseStacks(char), 60)
+	w.queueDecay(char)
 
 	return w, nil
 }
 
-func (w *Weapon) decreaseStacks(char *character.CharWrapper) func() {
-	return func() {
+// queueDecay takes a stack off every damage type each second; hits do not restart this timer.
+func (w *Weapon) queueDecay(char *character.CharWrapper) {
+	char.QueueCharTask(func() {
 		w.naStacks = max(w.naStacks-1, 0)
 		w.skillStacks = max(w.skillStacks-1, 0)
 		w.burstStacks = max(w.burstStacks-1, 0)
-		char.QueueCharTask(w.decreaseStacks(char), 60)
-	}
+		w.queueDecay(char)
+	}, 60)
 }
 
-func (w *Weapon) daybreakAddBuff(c *core.Core, char *character.CharWrapper, stacks *int, icdKey string) {
-	hexerei := c.Player.GetHexereiCount() >= 2
-	if hexerei {
-		icdKey = hexICDKey // shared by all three types
+func (w *Weapon) addStacks(c *core.Core, char *character.CharWrapper, stacks *int, icdKey string) {
+	// with Hexerei: Secret Rite any hit raises all three types, and they share one cooldown
+	if c.Player.GetHexereiCount() >= 2 {
+		if char.StatusIsActive(hexICDKey) {
+			return
+		}
+		char.AddStatus(hexICDKey, icdDur, true)
+		w.naStacks = min(w.naStacks+2, maxStacks)
+		w.skillStacks = min(w.skillStacks+2, maxStacks)
+		w.burstStacks = min(w.burstStacks+2, maxStacks)
+		return
 	}
+
 	if char.StatusIsActive(icdKey) {
 		return
 	}
-	char.AddStatus(icdKey, 0.1*60, true)
-
-	if hexerei {
-		w.naStacks = min(w.naStacks+2, 6)
-		w.skillStacks = min(w.skillStacks+2, 6)
-		w.burstStacks = min(w.burstStacks+2, 6)
-		return
-	}
-	*stacks = min(*stacks+1, 6)
+	char.AddStatus(icdKey, icdDur, true)
+	*stacks = min(*stacks+1, maxStacks)
 }

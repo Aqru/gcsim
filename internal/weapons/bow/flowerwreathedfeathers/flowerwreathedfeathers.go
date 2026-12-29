@@ -15,17 +15,21 @@ import (
 )
 
 const (
-	buffStatus = "flowerwreathedfeathers"
-	icdStatus  = "flowerwreathedfeathers-icd"
+	buffStatus    = "flowerwreathedfeathers"
+	stackInterval = 0.5 * 60
+	maxStacks     = 6
 )
 
 type Weapon struct {
 	Index int
 
-	c        *core.Core
-	char     *character.CharWrapper
-	stacks   int
-	leaveSrc int
+	c      *core.Core
+	char   *character.CharWrapper
+	stacks int
+
+	aiming   bool
+	aimSrc   int // frame the stacking started, -1 after the shot is released
+	leaveSrc int // frame Aiming Mode was last left
 }
 
 func (w *Weapon) SetIndex(idx int) { w.Index = idx }
@@ -36,8 +40,9 @@ func (w *Weapon) Init() error      { return nil }
 // Aiming Mode.
 func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) (info.Weapon, error) {
 	w := &Weapon{
-		c:    c,
-		char: char,
+		c:        c,
+		char:     char,
+		leaveSrc: -1,
 	}
 	r := p.Refine
 
@@ -56,62 +61,54 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		},
 	})
 
-	c.Events.Subscribe(event.OnAimShoot, func(args ...any) {
-		if c.Player.Active() != char.Index() {
-			return
-		}
-		if char.StatusIsActive(icdStatus) {
-			return
-		}
-		char.AddStatus(icdStatus, 0.5*60, true)
-
-		w.leaveSrc = -1
-		if w.stacks < 6 {
-			w.stacks++
-		}
-		c.Log.NewEvent("flower-wreathed feathers proc'd", glog.LogWeaponEvent, char.Index()).
-			Write("stacks", w.stacks)
-	}, fmt.Sprintf("flower-wreathed-aim-%v", char.Base.Key.String()))
-
 	c.Events.Subscribe(event.OnStateChange, func(args ...any) {
-		prev := args[0].(action.AnimationState)
-		next := args[1].(action.AnimationState)
+		aiming := args[1].(action.AnimationState) == action.AimState
+		if c.Player.Active() != char.Index() || aiming == w.aiming {
+			return
+		}
+		w.aiming = aiming
 
-		if c.Player.Active() != char.Index() {
+		if !aiming {
+			w.leaveSrc = c.F
+			char.QueueCharTask(w.clearBuff(w.leaveSrc), 10*60)
 			return
 		}
-		if prev != action.AimState || next == action.AimState {
+		// back to back aimed shots go through Idle for 0 frames, Aiming Mode is not left
+		if w.leaveSrc == c.F && w.aimSrc >= 0 {
 			return
 		}
-		if w.leaveSrc != -1 {
-			return
-		}
-		w.leaveSrc = c.F
-		char.QueueCharTask(w.clearBuff(w.leaveSrc), 10*60)
+		w.aimSrc = c.F
+		char.QueueCharTask(w.addStack(w.aimSrc), stackInterval)
 	}, fmt.Sprintf("flower-wreathed-state-%v", char.Base.Key.String()))
 
-	c.Events.Subscribe(event.OnCharacterSwap, func(args ...any) {
-		prev := args[0].(int)
-
-		if prev != char.Index() {
-			return
+	// Chasca's volley flies for many frames in the same aim animation, no stacks in the middle of it
+	c.Events.Subscribe(event.OnAimRelease, func(args ...any) {
+		if args[0].(int) == char.Index() {
+			w.aimSrc = -1
 		}
-		if w.leaveSrc != -1 {
-			return
-		}
-		w.leaveSrc = c.F
-		char.QueueCharTask(w.clearBuff(w.leaveSrc), 10*60)
-	}, fmt.Sprintf("flower-wreathed-swap-%v", char.Base.Key.String()))
+	}, fmt.Sprintf("flower-wreathed-release-%v", char.Base.Key.String()))
 
 	return w, nil
 }
 
-func (w *Weapon) clearBuff(src int) func() {
+func (w *Weapon) addStack(src int) func() {
 	return func() {
-		if w.leaveSrc != src {
+		// leaving on this very frame still completes the interval
+		if w.aimSrc != src || (!w.aiming && w.leaveSrc != w.c.F) {
 			return
 		}
-		if w.c.Player.Active() == w.char.Index() && w.c.Player.CurrentState() == action.AimState {
+		if w.stacks < maxStacks {
+			w.stacks++
+			w.c.Log.NewEvent("flower-wreathed feathers proc'd", glog.LogWeaponEvent, w.char.Index()).
+				Write("stacks", w.stacks)
+		}
+		w.char.QueueCharTask(w.addStack(src), stackInterval)
+	}
+}
+
+func (w *Weapon) clearBuff(src int) func() {
+	return func() {
+		if w.aiming || w.leaveSrc != src {
 			return
 		}
 

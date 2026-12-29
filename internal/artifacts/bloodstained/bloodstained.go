@@ -76,7 +76,8 @@ func NewSet(c *core.Core, char *character.CharWrapper, count int, param map[stri
 
 		// charged attack stamina part
 		// TODO: should this be affected by hitlag? (stam percent mod)
-		c.Player.AddStamPercentMod(fmt.Sprintf("bloodstained-4pc-stamina-%v", char.Base.Key.String()), 600, func(a action.Action) (float64, bool) {
+		// these mods are kept per team, so the key names the holder
+		c.Player.AddStamPercentMod("bloodstained-4pc-stamina-"+char.Base.Key.String(), 600, func(a action.Action) (float64, bool) {
 			if a == action.ActionCharge && c.Player.Active() == char.Index() {
 				return -1, false
 			}

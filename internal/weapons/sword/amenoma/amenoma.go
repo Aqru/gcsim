@@ -21,6 +21,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	w := &Weapon{}
 	r := p.Refine
 
+	// all seeds share one timer, every new seed restarts it
 	seeds := 0
 	refund := 4.5 + 1.5*float64(r)
 	const seedKey = "amenoma-seed"
@@ -60,7 +61,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		// regen energy after 2 seconds
 		char.QueueCharTask(func() {
 			char.AddEnergy("amenoma", refund*float64(count))
-		}, 120)
+		}, 2*60)
 	}, fmt.Sprintf("amenoma-burst-%v", char.Base.Key.String()))
 	return w, nil
 }

@@ -26,7 +26,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	refine := p.Refine
 
 	m := make([]float64, attributes.EndStatType)
-	onDecrease := func(args ...any) {
+	proc := func(args ...any) {
 		index := args[0].(*character.CharWrapper).Index()
 		preEnergy := args[1].(float64)
 
@@ -49,8 +49,8 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		})
 	}
 	key := fmt.Sprintf("cloudforged-%v", char.Base.Key)
-	c.Events.Subscribe(event.OnEnergyChange, onDecrease, key)
-	c.Events.Subscribe(event.OnEnergyBurst, onDecrease, key)
+	c.Events.Subscribe(event.OnEnergyChange, proc, key)
+	c.Events.Subscribe(event.OnEnergyBurst, proc, key) // paying for a burst does not emit OnEnergyChange
 
 	return &w, nil
 }

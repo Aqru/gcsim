@@ -15,6 +15,8 @@ const (
 	buffKey     = "breezeborne-stellar"
 	statusKey   = "thus-lied-the-viper"
 	stackICDKey = "breezeborne-icd"
+
+	buffDur = 12 * 60
 )
 
 type Weapon struct {
@@ -26,15 +28,15 @@ type Weapon struct {
 }
 
 func (w *Weapon) SetIndex(idx int) { w.Index = idx }
-func (w *Weapon) Init() error {
-	// TODO: how does this work with multiple holders that are different refine levels?
+func (w *Weapon) Init() error      { return nil }
+
+// addTeamBuff puts the buff on the whole party. It is unique: with several holders the last trigger
+// replaces the buff of the previous one, also when refine levels differ.
+func (w *Weapon) addTeamBuff() {
 	for _, ch := range w.core.Player.Chars() {
 		ch.AddReactBonusMod(character.ReactBonusMod{
-			Base: modifier.NewBase(buffKey, -1),
+			Base: modifier.NewBaseWithHitlag(buffKey, buffDur),
 			Amount: func(ai info.AttackInfo) float64 {
-				if !w.char.StatusIsActive(statusKey) {
-					return 0
-				}
 				switch ai.AttackTag {
 				case
 					attacks.AttackTagDirectStellarConduct,
@@ -47,7 +49,6 @@ func (w *Weapon) Init() error {
 			},
 		})
 	}
-	return nil
 }
 
 func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) (info.Weapon, error) {
@@ -100,7 +101,8 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		}
 
 		w.stackCounter = 0
-		char.AddStatus(statusKey, 12*60, true)
+		char.AddStatus(statusKey, buffDur, true)
+		w.addTeamBuff()
 	}
 
 	c.Events.Subscribe(event.OnEnemyHit, onSkillOrBurstHit, "breezeborne-refrain-on-hit-"+char.Base.Key.String())

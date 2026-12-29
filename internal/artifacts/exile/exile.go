@@ -46,11 +46,14 @@ func NewSet(c *core.Core, char *character.CharWrapper, count int, param map[stri
 				return
 			}
 
-			// TODO: does multiple exile holders extend the duration?
-			// for now: chars that still have exile ticking reject the new buff
 			for _, x := range c.Player.Chars() {
 				this := x
-				if char.Index() == this.Index() || this.StatusIsActive(buffKey) {
+				if char.Index() == this.Index() {
+					continue
+				}
+				// TODO: does multiple exile holders extend the duration?
+				// for now: a char that still has exile rejects the new one, the others (the first holder) get it
+				if this.StatusIsActive(buffKey) {
 					continue
 				}
 				// add exile status to all party members except holder

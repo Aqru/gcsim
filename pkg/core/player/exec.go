@@ -200,6 +200,19 @@ var actionToEvent = map[action.Action]event.Event{
 	action.ActionAim:        event.OnAimShoot,
 }
 
+var actionToState = map[action.Action]action.AnimationState{
+	action.ActionAttack:     action.NormalAttackState,
+	action.ActionCharge:     action.ChargeAttackState,
+	action.ActionLowPlunge:  action.PlungeAttackState,
+	action.ActionHighPlunge: action.PlungeAttackState,
+	action.ActionSkill:      action.SkillState,
+	action.ActionBurst:      action.BurstState,
+	action.ActionAim:        action.AimState,
+	action.ActionDash:       action.DashState,
+	action.ActionJump:       action.JumpState,
+	action.ActionWalk:       action.WalkState,
+}
+
 func (h *Handler) useAbility(
 	t action.Action,
 	param map[string]int,
@@ -209,7 +222,9 @@ func (h *Handler) useAbility(
 	if ok {
 		h.Events.Emit(state)
 	}
+	h.SetStartingState(actionToState[t])
 	info, err := f(param)
+	h.ClearStartingState()
 	if err != nil {
 		return err
 	}

@@ -1,6 +1,7 @@
 package character
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -272,6 +273,21 @@ func (c *CharWrapper) ExtendStatus(key string, ext int) bool { return c.extendMo
 
 // Amount.
 
+// dropExpired removes the expired mods of type T. Call it after a loop over c.mods, not inside:
+// Amount of a mod can read the stats of the same character or add a mod to it, so c.mods must
+// stay whole until every Amount is done.
+func dropExpired[T modifier.Mod](c *CharWrapper) {
+	expired := func(v modifier.Mod) bool {
+		_, ok := v.(T)
+		return ok && v.Expiry() <= *c.f && v.Expiry() != -1
+	}
+	if !slices.ContainsFunc(c.mods, expired) {
+		return
+	}
+	// a new slice and not in place: an outer loop can still walk the old one
+	c.mods = slices.DeleteFunc(slices.Clone(c.mods), expired)
+}
+
 func (c *CharWrapper) ApplyAttackMods(a *info.AttackEvent, t info.Target) []any {
 	// skip if this is normal reaction damage
 	// we still apply attack mods for direct lunar reaction damage
@@ -286,15 +302,14 @@ func (c *CharWrapper) ApplyAttackMods(a *info.AttackEvent, t info.Target) []any 
 		logDetails = make([]any, 0, len(c.mods))
 	}
 
-	n := 0
+	expired := false
 	for _, v := range c.mods {
 		m, ok := v.(*AttackMod)
 		if !ok {
-			c.mods[n] = v
-			n++
 			continue
 		}
 		if m.Expiry() <= *c.f && m.Expiry() != -1 {
+			expired = true
 			continue
 		}
 
@@ -303,8 +318,6 @@ func (c *CharWrapper) ApplyAttackMods(a *info.AttackEvent, t info.Target) []any 
 		for k, v := range amt {
 			a.Snapshot.Stats[k] += v
 		}
-		c.mods[n] = v
-		n++
 
 		if !c.debug {
 			continue
@@ -331,74 +344,75 @@ func (c *CharWrapper) ApplyAttackMods(a *info.AttackEvent, t info.Target) []any 
 		logDetails = append(logDetails, sb.String(), modStatus)
 		sb.Reset()
 	}
-	c.mods = c.mods[:n]
+	if expired {
+		dropExpired[*AttackMod](c)
+	}
 	return logDetails
 }
 
 func (c *CharWrapper) CDReduction(a action.Action, dur int) int {
 	var cd float64 = 1
-	n := 0
+	expired := false
 	for _, v := range c.mods {
 		m, ok := v.(*CooldownMod)
 		if !ok {
-			c.mods[n] = v
-			n++
 			continue
 		}
-		// if not expired
-		if m.Expiry() == -1 || m.Expiry() > *c.f {
-			amt := m.Amount(a)
-			c.log.NewEvent("applying cooldown modifier", glog.LogCooldownEvent, c.Index()).
-				Write("key", m.Key()).
-				Write("modifier", amt).
-				Write("expiry", m.Expiry())
-			cd += amt
-			c.mods[n] = v
-			n++
+		if m.Expiry() <= *c.f && m.Expiry() != -1 {
+			expired = true
+			continue
 		}
+		amt := m.Amount(a)
+		c.log.NewEvent("applying cooldown modifier", glog.LogCooldownEvent, c.Index()).
+			Write("key", m.Key()).
+			Write("modifier", amt).
+			Write("expiry", m.Expiry())
+		cd += amt
 	}
-	c.mods = c.mods[:n]
+	if expired {
+		dropExpired[*CooldownMod](c)
+	}
 
 	return int(float64(dur) * cd)
 }
 
 func (c *CharWrapper) DamageReduction(char int) float64 {
-	n := 0
+	expired := false
 	amt := 0.0
 	for _, v := range c.mods {
 		m, ok := v.(*DamageReductionMod)
 		if !ok {
-			c.mods[n] = v
-			n++
 			continue
 		}
-		if m.Expiry() > *c.f || m.Expiry() == -1 {
-			amt += m.Amount()
-			c.mods[n] = v
-			n++
+		if m.Expiry() <= *c.f && m.Expiry() != -1 {
+			expired = true
+			continue
 		}
+		amt += m.Amount()
 	}
-	c.mods = c.mods[:n]
+	if expired {
+		dropExpired[*DamageReductionMod](c)
+	}
 	return amt
 }
 
 func (c *CharWrapper) HealBonus() float64 {
-	n := 0
+	expired := false
 	amt := 0.0
 	for _, v := range c.mods {
 		m, ok := v.(*HealBonusMod)
 		if !ok {
-			c.mods[n] = v
-			n++
 			continue
 		}
-		if m.Expiry() > *c.f || m.Expiry() == -1 {
-			amt += m.Amount()
-			c.mods[n] = v
-			n++
+		if m.Expiry() <= *c.f && m.Expiry() != -1 {
+			expired = true
+			continue
 		}
+		amt += m.Amount()
 	}
-	c.mods = c.mods[:n]
+	if expired {
+		dropExpired[*HealBonusMod](c)
+	}
 	return amt
 }
 
@@ -409,25 +423,25 @@ func (c *CharWrapper) ReactBonus(atk info.AttackInfo) float64 {
 	if c.debug {
 		evt = c.log.NewEvent(atk.Abil+" [React Bonus]", glog.LogPreDamageMod, c.index)
 	}
-	n := 0
+	expired := false
 	amt := 0.0
 	for _, v := range c.mods {
 		m, ok := v.(*ReactBonusMod)
 		if !ok {
-			c.mods[n] = v
-			n++
 			continue
 		}
-		if m.Expiry() > *c.f || m.Expiry() == -1 {
-			val := m.Amount(atk)
-			amt += val
-			c.mods[n] = v
-			n++
-			if c.debug && val != 0 {
-				evt.Write(m.ModKey, val)
-			}
+		if m.Expiry() <= *c.f && m.Expiry() != -1 {
+			expired = true
+			continue
+		}
+		val := m.Amount(atk)
+		amt += val
+		if c.debug && val != 0 {
+			evt.Write(m.ModKey, val)
 		}
 	}
-	c.mods = c.mods[:n]
+	if expired {
+		dropExpired[*ReactBonusMod](c)
+	}
 	return amt
 }

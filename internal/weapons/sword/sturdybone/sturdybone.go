@@ -24,13 +24,16 @@ func (w *Weapon) SetIndex(idx int) { w.Index = idx }
 func (w *Weapon) Init() error      { return nil }
 
 // Sprint or Alternate Sprint Stamina Consumption decreased by 15%.
-// Additionally, after using Sprint or Alternate Sprint, Normal Attack DMG is increased by 32% of ATK.
+// Additionally, after using Sprint or Alternate Sprint, Normal Attack DMG is increased by 16/20/24/28/32% of ATK.
 // This effect expires after triggering 18 times or 7s.
 func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) (info.Weapon, error) {
 	w := &Weapon{}
 	r := p.Refine
 
-	c.Player.AddStamPercentMod(fmt.Sprintf("sturdybone-%v", char.Base.Key.String()), -1, func(a action.Action) (float64, bool) {
+	key := fmt.Sprintf("sturdybone-%v", char.Base.Key.String())
+
+	// the stamina discount exists only while the holder is sprinting
+	c.Player.AddStamPercentMod(key, -1, func(a action.Action) (float64, bool) {
 		if a != action.ActionDash || c.Player.Active() != char.Index() {
 			return 0, false
 		}
@@ -45,7 +48,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 
 		char.SetTag(buffKey, 18)
 		char.AddStatus(buffKey, 7*60, true)
-	}, fmt.Sprintf("sturdybone-%v", char.Base.Key.String()))
+	}, key)
 
 	c.Events.Subscribe(event.OnEnemyHit, func(args ...any) {
 		if c.Player.Active() != char.Index() {
@@ -72,6 +75,6 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		c.Log.NewEvent("sturdy bone buff", glog.LogPreDamageMod, char.Index()).
 			Write("damage_added", dmgAdded).
 			Write("remaining_stacks", char.Tags[buffKey])
-	}, fmt.Sprintf("sturdybone-%v", char.Base.Key.String()))
+	}, key)
 	return w, nil
 }

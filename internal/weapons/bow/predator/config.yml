@@ -5,4 +5,4 @@ name: predator
 abilities:
   - name: default
     params:
-      passive: 0 for passive disabled, 1 for enabled (default).
+      passive: 0 for passive disabled (default), 1 for enabled.

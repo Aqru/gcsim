@@ -13,6 +13,11 @@ import (
 	"github.com/genshinsim/gcsim/pkg/enemy"
 )
 
+const (
+	icicleAbil  = "Frostbearer Proc"
+	icicleDelay = 24 // the icicle appears and falls 0.4s later
+)
+
 type Weapon struct {
 	Index int
 }
@@ -28,7 +33,6 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	atkc := 1.6 + float64(r)*0.4
 	prob := 0.5 + float64(r)*0.1
 
-	const icicleAbil = "Frostbearer Proc"
 	const icdKey = "frostbearer-icd"
 	icd := 600
 
@@ -65,11 +69,11 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 				Mult:       atk,
 			}
 
-			// lands 0.4s after it forms
-			c.QueueAttack(ai, combat.NewCircleHitOnTarget(t, nil, 3), 0, 24)
+			c.QueueAttack(ai, combat.NewCircleHitOnTarget(t, nil, 3), 0, icicleDelay)
 		}
 	}, fmt.Sprintf("frostbearer-%v", char.Base.Key.String()))
 
+	// the icicle checks every opponent for Cryo when it lands, not the one that triggered it
 	c.Events.Subscribe(event.OnEnemyHit, func(args ...any) {
 		t, ok := args[0].(*enemy.Enemy)
 		if !ok {

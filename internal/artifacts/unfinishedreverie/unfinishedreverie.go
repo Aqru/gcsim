@@ -14,7 +14,8 @@ type Set struct {
 	Index  int
 	lastF  int
 	stacks int
-	icdF   int
+	fallF  int
+	riseF  int
 	c      *core.Core
 	char   *character.CharWrapper
 	Count  int
@@ -36,7 +37,8 @@ func NewSet(c *core.Core, char *character.CharWrapper, count int, param map[stri
 	s := Set{
 		lastF:  -1,
 		stacks: 5,
-		icdF:   -1,
+		fallF:  -1,
+		riseF:  -1,
 		c:      c,
 		char:   char,
 		Count:  count,
@@ -83,12 +85,13 @@ func (s *Set) enemyCheck() {
 			break
 		}
 	}
-	if c.F-s.lastF >= 6*60 && c.F >= s.icdF && s.stacks > 0 {
+	// the fall and the rise each have their own 1s: a rise can follow right after a fall
+	if c.F-s.lastF >= 6*60 && c.F >= s.fallF && s.stacks > 0 {
 		s.stacks--
-		s.icdF = c.F + icd
-	} else if c.F == s.lastF && c.F >= s.icdF && s.stacks < 5 {
+		s.fallF = c.F + icd
+	} else if c.F == s.lastF && c.F >= s.riseF && s.stacks < 5 {
 		s.stacks++
-		s.icdF = c.F + icd
+		s.riseF = c.F + icd
 	}
 	char.QueueCharTask(s.enemyCheck, checkInterval)
 }

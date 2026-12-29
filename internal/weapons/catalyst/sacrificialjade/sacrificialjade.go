@@ -26,6 +26,7 @@ func (w *Weapon) SetIndex(idx int) { w.Index = idx }
 func (w *Weapon) Init() error {
 	w.lastSwap = w.c.F
 	if w.c.Player.Active() == w.char.Index() {
+		// a buff from stacks=1 still runs out on the starting character
 		w.c.Tasks.Add(w.clearBuffs(w.lastSwap), 10*60)
 	} else {
 		w.c.Tasks.Add(w.getBuffs(w.lastSwap), 5*60)
