@@ -25,11 +25,31 @@ func (h *Handler) verdantDewGen() {
 		h.Log.NewEvent("verdant dew generation stopped", glog.LogElementEvent, -1)
 	}
 
-	h.partialDewCount++
-	if h.partialDewCount >= maxPartialDew {
-		h.AddVerdantDew()
+	h.GainPartialVerdantDew(1)
+}
+
+// GainPartialVerdantDew adds amt frames worth of regular verdant dew generation, scaled by the gain mods.
+func (h *Handler) GainPartialVerdantDew(amt float64) {
+	if h.verdantDew >= MaxVerdantDew {
+		return
+	}
+	for _, f := range h.verdantDewGainMods {
+		amt += amt * f()
+	}
+	h.partialDewCount += amt
+	if h.partialDewCount < maxPartialDew {
+		return
+	}
+	h.partialDewCount -= maxPartialDew
+	h.AddVerdantDew()
+	if h.verdantDew >= MaxVerdantDew {
 		h.partialDewCount = 0
 	}
+}
+
+// AddVerdantDewGainMod makes the party gain verdant dew faster by the fraction f returns.
+func (h *Handler) AddVerdantDewGainMod(f func() float64) {
+	h.verdantDewGainMods = append(h.verdantDewGainMods, f)
 }
 
 func (h *Handler) OnLunarBloom() {
