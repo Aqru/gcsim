@@ -47,6 +47,9 @@ type SimulatorSettings struct {
 	EnableHitlag       bool    `json:"enable_hitlag"`
 	DefHalt            bool    `json:"def_halt"` // for hitlag
 	IgnoreBurstEnergy  bool    `json:"ignore_burst_energy"`
+	// LateDecision asks the program for the next action only once some action can start
+	// (genshin-lab patch 0002), not as soon as the current action opens its queue window
+	LateDecision bool `json:"late_decision"`
 	// other stuff
 	NumberOfWorkers int    `json:"-"`          // how many workers to run the simulation
 	Iterations      int    `json:"iterations"` // how many iterations to run
