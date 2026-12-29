@@ -56,6 +56,10 @@ func (c *char) thunderFallCB() {
 		return
 	}
 
+	if !c.StatusIsActive(burstBuffKey) {
+		return
+	}
+
 	if c.StatusIsActive(hexereiICDKey) {
 		return
 	}
