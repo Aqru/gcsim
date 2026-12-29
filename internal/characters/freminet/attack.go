@@ -41,7 +41,7 @@ func init() {
 }
 
 func (c *char) Attack(p map[string]int) (action.Info, error) {
-	if c.skillStacks >= 4 {
+	if c.skillStacks >= 4 && c.StatusIsActive(persTimeKey) {
 		c.NormalCounter = 0
 		return c.detonateSkill()
 	}
