@@ -6,6 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/core/event"
 	"github.com/genshinsim/gcsim/pkg/core/info"
 	"github.com/genshinsim/gcsim/pkg/core/player/character"
+	"github.com/genshinsim/gcsim/pkg/core/stacks"
 	"github.com/genshinsim/gcsim/pkg/enemy"
 	"github.com/genshinsim/gcsim/pkg/modifier"
 )
@@ -21,7 +22,7 @@ type Weapon struct {
 	core   *core.Core
 	char   *character.CharWrapper
 	refine int
-	stacks int
+	stacks *stacks.MultipleRefreshNoRemove
 }
 
 func (w *Weapon) SetIndex(idx int) { w.Index = idx }
@@ -46,7 +47,7 @@ func (w *Weapon) Init() error {
 
 				scalingHp := max(w.char.MaxHP()-40000, 0)
 
-				atkp := min(atkPScaling*scalingHp, maxAtkpPerStack) * float64(w.stacks)
+				atkp := min(atkPScaling*scalingHp, maxAtkpPerStack) * float64(w.stacks.Count())
 				if w.char.StatusIsActive(bonusKey) {
 					atkp *= bonus
 				}
@@ -63,6 +64,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		core:   c,
 		char:   char,
 		refine: p.Refine,
+		stacks: stacks.NewMultipleRefreshNoRemove(3, char.QueueCharTask, &c.F),
 	}
 	r := p.Refine
 
@@ -79,8 +81,6 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		},
 	})
 
-	w.stacks = 0
-
 	c.Events.Subscribe(event.OnHeal, func(args ...any) {
 		src := args[0].(*info.HealInfo)
 
@@ -88,22 +88,16 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 			return
 		}
 
-		if !char.StatModIsActive(buffKey) {
-			w.stacks = 0
-		}
-
-		if w.stacks < 3 {
-			w.stacks++
-		}
+		w.stacks.Add(10 * 60)
 
 		char.AddStatMod(character.StatMod{
 			Base:         modifier.NewBaseWithHitlag(buffKey, 10*60),
 			AffectedStat: attributes.HPP,
 			Amount: func() []float64 {
 				if char.StatusIsActive(bonusKey) {
-					mHpp[attributes.HPP] = mHppBuff * bonus * float64(w.stacks)
+					mHpp[attributes.HPP] = mHppBuff * bonus * float64(w.stacks.Count())
 				} else {
-					mHpp[attributes.HPP] = mHppBuff * float64(w.stacks)
+					mHpp[attributes.HPP] = mHppBuff * float64(w.stacks.Count())
 				}
 				return mHpp
 			},
