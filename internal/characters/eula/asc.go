@@ -9,6 +9,8 @@ import (
 	"github.com/genshinsim/gcsim/pkg/core/info"
 )
 
+const a1Abil = "Icetide (Lightfall)"
+
 // If 2 stacks of Grimheart are consumed upon unleashing the Holding Mode of Icetide Vortex,
 // a Shattered Lightfall Sword will be created that will explode immediately,
 // dealing 50% of the basic Physical DMG dealt by a Lightfall Sword created by Glacial Illumination.
@@ -20,7 +22,7 @@ func (c *char) a1() {
 	// this makes it so it doesn't get affected by hitlag after Hold E is over
 	aiA1 := info.AttackInfo{
 		ActorIndex: c.Index(),
-		Abil:       "Icetide (Lightfall)",
+		Abil:       a1Abil,
 		AttackTag:  attacks.AttackTagElementalBurst,
 		ICDTag:     attacks.ICDTagNone,
 		ICDGroup:   attacks.ICDGroupDefault,
@@ -47,11 +49,7 @@ func (c *char) a4() {
 		return
 	}
 
-	if c.grimheartStacks < 2 {
-		c.grimheartStacks++
-	}
-	c.Core.Log.NewEvent("eula: grimheart stack", glog.LogCharacterEvent, c.Index()).
-		Write("current count", c.grimheartStacks)
+	c.addGrimheartStack()
 
 	c.ResetActionCooldown(action.ActionSkill)
 	c.Core.Log.NewEvent("eula a4 reset skill cd", glog.LogCharacterEvent, c.Index())
