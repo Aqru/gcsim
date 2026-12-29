@@ -226,6 +226,7 @@ const (
 	SerenitysCall                                 // serenityscall
 	SerpentSpine                                  // serpentspine
 	SharpshootersOath                             // sharpshootersoath
+	Silverdawn                                    // silverdawn
 	SilverLight                                   // silverlight
 	SilvershowerHeartstrings                      // silvershowerheartstrings
 	SilverSword                                   // silversword
@@ -484,6 +485,7 @@ var _WeaponNames = [...]string{
 	"serenityscall",
 	"serpentspine",
 	"sharpshootersoath",
+	"silverdawn",
 	"silverlight",
 	"silvershowerheartstrings",
 	"silversword",
@@ -742,6 +744,7 @@ var _WeaponValues = [...]Weapon{
 	SerenitysCall,
 	SerpentSpine,
 	SharpshootersOath,
+	Silverdawn,
 	SilverLight,
 	SilvershowerHeartstrings,
 	SilverSword,

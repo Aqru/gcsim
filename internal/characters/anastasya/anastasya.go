@@ -1,0 +1,74 @@
+package anastasya
+
+import (
+	tmpl "github.com/genshinsim/gcsim/internal/template/character"
+	"github.com/genshinsim/gcsim/pkg/core"
+	"github.com/genshinsim/gcsim/pkg/core/action"
+	"github.com/genshinsim/gcsim/pkg/core/info"
+	"github.com/genshinsim/gcsim/pkg/core/player/character"
+)
+
+type char struct {
+	*tmpl.Character
+
+	skillSrc     int
+	seal         sealSession
+	triumphReady bool
+	// whose accolades are shared among the others, by index
+	accoladesShared [info.MaxChars]bool
+
+	// all accolades count for Anastasya while the C6 Doom takes its snapshot
+	c6A1Override bool
+}
+
+func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) error {
+	c := char{}
+	c.Character = tmpl.NewWithWrapper(s, w)
+
+	c.EnergyMax = 50
+	c.BurstCon = 3
+	c.SkillCon = 5
+	c.NormalHitNum = normalHitNum
+
+	w.Character = &c
+
+	return nil
+}
+
+func (c *char) Init() error {
+	c.burstInit()
+	c.sealInit()
+	c.a1Init()
+	c.a4Init()
+	c.stellarInit()
+
+	c.c1Init()
+	c.c2Init()
+	c.c6Init()
+	return nil
+}
+
+func (c *char) ActionReady(a action.Action, p map[string]int) (bool, action.Failure) {
+	if a == action.ActionSkill {
+		if unseal := p["unseal"]; unseal > 0 {
+			char, err := c.checkUnseal(unseal)
+			if err == nil && c.getBlessing() == honor {
+				return char.SealBreaker != nil, action.SkillCD
+			}
+			// let this through for skillDoom to return an error
+			return true, action.NoFailure
+		}
+
+		if c.c6HonorIsReady() {
+			return true, action.NoFailure
+		}
+	}
+	return c.Character.ActionReady(a, p)
+}
+
+func (c *char) AnimationStartDelay(k info.AnimationDelayKey) int {
+	if k == info.AnimationXingqiuN0StartDelay {
+		return 17
+	}
+	return c.Character.AnimationStartDelay(k)
+}
