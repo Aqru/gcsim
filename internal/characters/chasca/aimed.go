@@ -158,7 +158,8 @@ func (c *char) aimSkillHold(p map[string]int) (action.Info, error) {
 			}
 			c.bulletsCharged++
 			element := c.bulletsToFire[i-1]
-			if element != attributes.Anemo {
+			// bullets 4-6 are converted by the skill itself, not by a1
+			if i <= 3 && element != attributes.Anemo {
 				c.c6()
 			}
 			c.Core.Log.NewEvent("bullet loaded", glog.LogCharacterEvent, c.Index()).
