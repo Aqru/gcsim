@@ -72,7 +72,7 @@ func NewSet(c *core.Core, char *character.CharWrapper, count int, param map[stri
 func (s *Set) enemyCheck() {
 	c := s.c
 	char := s.char
-	enemies := c.Combat.EnemiesWithinArea(combat.NewCircleHitOnTarget(c.Combat.Player(), nil, 8), nil)
+	enemies := c.Combat.EnemiesWithinArea(combat.NewCircleHitOnTarget(c.Combat.Player(), nil, 10), nil)
 	for _, v := range enemies {
 		e, ok := v.(*enemy.Enemy)
 		if !ok {
@@ -83,10 +83,10 @@ func (s *Set) enemyCheck() {
 			break
 		}
 	}
-	if c.F-s.lastF > 6*60 && c.F > s.icdF && s.stacks > 0 {
+	if c.F-s.lastF >= 6*60 && c.F >= s.icdF && s.stacks > 0 {
 		s.stacks--
 		s.icdF = c.F + icd
-	} else if c.F == s.lastF && c.F > s.icdF && s.stacks < 5 {
+	} else if c.F == s.lastF && c.F >= s.icdF && s.stacks < 5 {
 		s.stacks++
 		s.icdF = c.F + icd
 	}
