@@ -77,6 +77,15 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		},
 	}
 
+	// hits extend the buff by 1s, or give it back for 1s if it already ran out
+	extend := func(mod character.AttackMod) {
+		if char.ExtendStatus(mod.Key(), 60) {
+			return
+		}
+		mod.Base = modifier.NewBaseWithHitlag(mod.Key(), 60)
+		char.AddAttackMod(mod)
+	}
+
 	c.Events.Subscribe(event.OnSkill, func(args ...any) {
 		if c.Player.Active() != char.Index() {
 			return
@@ -95,6 +104,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		char.QueueCharTask(func() {
 			char.DeleteAttackMod(unforgivable)
 			char.DeleteAttackMod(irreparable)
+			char.DeleteStatus(pathOfConflict)
 		}, 17*60)
 	}, key)
 
@@ -120,7 +130,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 			}
 
 			char.AddStatus(naCaICD, 0.1*60, true)
-			char.ExtendStatus(irreparable, 60)
+			extend(irreparableMod)
 
 		case attacks.AttackTagElementalArt,
 			attacks.AttackTagElementalArtHold,
@@ -130,7 +140,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 			}
 
 			char.AddStatus(skillBurstICD, 0.1*60, true)
-			char.ExtendStatus(unforgivable, 60)
+			extend(unforgivableMod)
 		}
 	}, key+"-extend")
 
