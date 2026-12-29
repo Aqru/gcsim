@@ -1,3 +1,8 @@
+> [!NOTE]
+> This is a modified version of [gcsim](https://github.com/genshinsim/gcsim), not the official one. Modified since 2026-12-29.
+> `main` mirrors the original. `lab` holds the changes, one pull request per change. The changes were written with AI tools.
+> The license is the same, [AGPL-3.0](LICENSE). Please do not report problems of this version to the gcsim authors.
+
 # Overview
 
 gcsim is a Monte Carlo simulation tool used to model Genshin Impact's combat. The user can input a set of characters, targets, options, and actions to perform, and then gcsim executes these actions. It outputs a variety of results, such as mean DPS and the DPS distribution across iterations. The user can also scroll through a sample of 1 iteration, which comprehensively lists every action, damage instance, reactions, buffs, etc. frame by frame.
