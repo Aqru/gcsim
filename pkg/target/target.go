@@ -20,7 +20,9 @@ type Target struct {
 	Alive bool
 
 	// icd related
-	icd map[IcdKey]*icdState
+	// a target sees a couple dozen keys at most, so scanning them beats hashing
+	icdKeys   []IcdKey
+	icdStates []*icdState
 
 	direction info.Point
 }
@@ -34,7 +36,6 @@ func New(core *core.Core, p info.Point, r float64) *Target {
 	t.Tags = make(map[string]int)
 	t.Alive = true
 
-	t.icd = make(map[IcdKey]*icdState)
 	return t
 }
 
