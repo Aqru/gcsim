@@ -87,6 +87,10 @@ func (c *char) newYueguiJump() {
 func (c *char) heal(area info.AttackPattern, hi info.HealInfo) func() {
 	return func() {
 		if !c.Core.Combat.Player().IsWithinArea(area) {
+			// burst radishes heal the whole party, only c1 and a4 depend on the explosion AoE
+			if hi.Target == -1 {
+				c.Core.Player.Heal(hi)
+			}
 			return
 		}
 		if hi.Target != -1 {

@@ -65,6 +65,8 @@ func (c *char) c4cb() func(a info.AttackCB) {
 		return nil
 	}
 
+	// skillCounter is reset before the hit lands
+	ratio := c4Ratio[c.skillCounter]
 	return func(a info.AttackCB) {
 		if a.Target.Type() != info.TargettableEnemy {
 			return
@@ -78,7 +80,7 @@ func (c *char) c4cb() func(a info.AttackCB) {
 			Caller:  c.Index(),
 			Target:  -1,
 			Message: "Mystery Millet Gourmet (C4)",
-			Src:     c4Ratio[c.skillCounter] * c.TotalAtk(),
+			Src:     ratio * c.TotalAtk(),
 			Bonus:   c.Stat(attributes.Heal),
 		})
 
