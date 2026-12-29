@@ -60,6 +60,7 @@ func (p *Pool) worker() {
 				break
 			}
 			res, err := s.Run()
+			c.Release()
 			if err != nil {
 				p.sendErr(err)
 				break

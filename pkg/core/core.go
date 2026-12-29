@@ -38,6 +38,8 @@ type Core struct {
 	Player     *player.Handler
 	// Tape observes damage calculations when set (genshin-lab patch damage-tape)
 	Tape info.DamageTape
+	// Attacks allocates the attack events of this sim
+	Attacks *info.AttackPool
 }
 
 type Flags struct {
@@ -79,6 +81,7 @@ func New(opt Opt) (*Core, error) {
 	c.Seed = opt.Seed
 	c.Rand = rand.New(rand.NewSource(opt.Seed))
 	c.Flags.Custom = make(map[string]float64)
+	c.Attacks = info.NewAttackPool()
 	if opt.Debug {
 		c.Log = glog.New(&c.F, 500)
 		c.Flags.LogDebug = true
@@ -115,9 +118,18 @@ func New(opt Opt) (*Core, error) {
 		DefHalt:      c.Flags.DefHalt,
 		EnableHitlag: c.Flags.EnableHitlag,
 		Tasks:        c.Tasks,
+		Attacks:      c.Attacks,
 	})
 
 	return c, nil
+}
+
+// Release returns memory that the next sim can use. The core and everything reachable from it must
+// not be used afterwards; without the call the garbage collector frees it all as usual.
+func (c *Core) Release() {
+	c.Attacks.Release()
+	c.Attacks = nil
+	c.Combat.Attacks = nil
 }
 
 func (c *Core) Init() error {
