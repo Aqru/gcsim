@@ -142,12 +142,12 @@ func (c *Traveler) skillShortHold(travel int) (action.Info, error) {
 		c.Core.QueueAttack(
 			aiHold,
 			combat.NewBoxHit(c.Core.Combat.Player(), c.Core.Combat.PrimaryTarget(), info.Point{Y: -0.4}, 0.3, 1.3),
-			0,
-			1,
+			travel,
+			travel+1,
 			c.makeA1CB(),
 			c.makeC4CB(),
 		)
-	}, skillShortHoldFirstDewdropRelease+travel)
+	}, skillShortHoldFirstDewdropRelease)
 
 	c.torrentSurge(skillShortHoldTorrentSurgeHitmark, skillShortHoldSpiritbreathThornHitmark)
 	c.SetCDWithDelay(action.ActionSkill, 10*60, skillShortHoldCdStart)
@@ -187,13 +187,13 @@ func (c *Traveler) skillHold(travel, holdTicks int) (action.Info, error) {
 			c.Core.QueueAttack(
 				aiHold,
 				combat.NewBoxHit(c.Core.Combat.Player(), c.Core.Combat.PrimaryTarget(), info.Point{Y: -0.4}, 0.3, 1.3),
-				0,
-				1,
+				travel,
+				travel+1,
 				a1cb,
 				c4cb,
 			)
 			aiHold.FlatDmg = 0
-		}, skillShortHoldFirstDewdropRelease+i+travel)
+		}, skillShortHoldFirstDewdropRelease+i)
 	}
 
 	c.torrentSurge(skillShortHoldTorrentSurgeHitmark+extend, skillShortHoldSpiritbreathThornHitmark+extend)
@@ -210,15 +210,13 @@ func (c *Traveler) skillHold(travel, holdTicks int) (action.Info, error) {
 
 func (c *Traveler) Skill(p map[string]int) (action.Info, error) {
 	hold := p["hold"] == 1
-	holdTicks := p["hold_ticks"]
-	if hold {
+	holdTicks, ok := p["hold_ticks"]
+	if hold && !ok {
 		holdTicks = 22
 	} else if holdTicks > 0 {
 		hold = true
 	}
-	if holdTicks > 22 {
-		holdTicks = 22
-	}
+	holdTicks = min(max(holdTicks, 0), 22)
 
 	// for skill hold
 	travel, ok := p["travel"]
@@ -282,13 +280,13 @@ func (c *Traveler) torrentSurge(hitmark, spiritHitmark int) {
 		Mult:       skillPress[c.TalentLvlSkill()],
 	}
 
-	if c.Base.Ascension >= 4 {
-		ai.FlatDmg += c.a4Bonus
-		c.a4Bonus = 0
-	}
-
 	hitbox := combat.NewBoxHitOnTarget(c.Core.Combat.Player(), nil, 1.2, 15)
-	c.Core.QueueAttack(ai, hitbox, hitmark, hitmark, c.skillParticleCB)
+	surge := ai
+	c.a4Bonus = 0
+	c.Core.Tasks.Add(func() {
+		surge.FlatDmg = c.a4Bonus
+		c.Core.QueueAttack(surge, hitbox, 0, 0, c.skillParticleCB)
+	}, hitmark)
 
 	if !c.StatusIsActive(spiritbreathThornICDKey) {
 		ai = info.AttackInfo{
