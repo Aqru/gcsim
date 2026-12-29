@@ -18,6 +18,12 @@ const (
 	sswOwnerKey              = "stellar-swirl-owner"
 	RadianceSwirlKey         = "radiance-stellar-swirl"
 	RadianceSwirlBonusDurKey = "radiance-stellar-swirl-bonus-dur"
+	// flag: added to the base reaction multiplier, 0.1 = +10%
+	StellarSwirlBonusMultKey = StellarSwirlKey + "-bonus-mult"
+	// flag: a new vortex starts with at least this many stacks, at most once per sswInitStacksCD
+	StellarSwirlInitStacksKey = StellarSwirlKey + "-init-stacks"
+	sswInitStacksCDKey        = StellarSwirlKey + "-init-stacks-cd"
+	sswInitStacksCD           = 60
 )
 
 func (r *Reactable) queueStellarSwirl(charIndex int, mod info.ReactionModKey) {
@@ -31,7 +37,7 @@ func (r *Reactable) queueStellarSwirl(charIndex int, mod info.ReactionModKey) {
 		ActorIndex:       charIndex,
 		DamageSrc:        r.self.Key(),
 		Abil:             "Stellar Swirl",
-		Mult:             0.75, // the swirl attack has 0.75x multiplier
+		Mult:             0.75 * (1 + r.core.Flags.Custom[StellarSwirlBonusMultKey]), // the swirl attack has 0.75x multiplier
 		AttackTag:        attacks.AttackTagReactionStellarSwirl,
 		ICDTag:           attacks.ICDTagNone,
 		ICDGroup:         attacks.ICDGroupDefault,
@@ -65,6 +71,7 @@ func (r *Reactable) queueStellarSwirl(charIndex int, mod info.ReactionModKey) {
 
 	vortex := r.nearbySSwVortex()
 	if vortex == nil {
+		r.applySSwInitStacks()
 		vortex = r.newStellarVortex()
 	}
 
@@ -146,6 +153,16 @@ func (r *Reactable) sswContributors() [info.MaxChars]bool {
 
 func (r *Reactable) addSSwStack() {
 	r.core.Flags.Custom[sswStackKey] = min(r.core.Flags.Custom[sswStackKey]+1, sswMaxStacks)
+}
+
+// applySSwInitStacks raises a vortex that is about to be created to the level the flag asks for.
+func (r *Reactable) applySSwInitStacks() {
+	init := r.core.Flags.Custom[StellarSwirlInitStacksKey]
+	if init <= 0 || r.core.Status.Duration(sswInitStacksCDKey) > 0 {
+		return
+	}
+	r.core.Status.Add(sswInitStacksCDKey, sswInitStacksCD)
+	r.core.Flags.Custom[sswStackKey] = max(r.core.Flags.Custom[sswStackKey], init)
 }
 
 func (r *Reactable) sswStacks() int {

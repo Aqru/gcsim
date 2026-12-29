@@ -123,6 +123,11 @@ type CharWrapper struct {
 	RemainingDashCD int
 	DashLockout     bool
 
+	// Sealed characters can't be swapped to. Once SealBreaker is set, a swap to the sealed character
+	// makes the active one use its skill with these params instead; it has to unseal the character
+	Sealed      bool
+	SealBreaker map[string]int
+
 	// hitlag stuff
 	TimePassed   int // how many frames have passed since start of sim
 	frozenFrames int // how many frames are we still frozen for

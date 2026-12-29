@@ -488,8 +488,9 @@ func (e *Eval) executeAction(c *ast.CallExpr, env *Env) (Obj, error) {
 		return nil, ast.NewErrorf(e.file.Position(c.Pos), "can't execute action: %v is not on this team", charKey)
 	}
 
-	// if char is not on field then we need to send an implicit swap
-	if charKey != e.Core.Player.ActiveChar().Base.Key {
+	// if char is not on field then we need to send an implicit swap; a swap to a sealed char breaks
+	// the seal instead, so it takes a second one to get there
+	for charKey != e.Core.Player.ActiveChar().Base.Key {
 		e.traceImplicit = true
 		err = e.sendAction(c.Pos, &action.Eval{
 			Char:   charKey,
