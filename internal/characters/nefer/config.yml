@@ -1,0 +1,54 @@
+use: pipeline
+kind: character
+name: nefer
+
+combat:
+  icd_tags:
+    - Nefer_ElementalBurst
+
+abilities:
+  - name: attack
+  - name: charge
+    params:
+      hold: 0 for a tap (default), 1-150 to stay in Slither for up to that many frames. Phantasm Performance starts as soon as it is available.
+      early_cancel: 1 to let Phantasm Performance be cancelled right after its first hit, losing Nefer's second hit. Default 0.
+  - name: skill
+  - name: burst
+
+talents:
+  - attack:
+      - attack(1-Hit DMG)
+      - attack(2-Hit DMG)
+      - attack(3-Hit DMG)
+      - attack(4-Hit DMG)
+  - charge: attack(Charged Attack DMG)
+  - skillAtk: skill(Skill DMG)
+  - skillEM: skill(Skill DMG|1)
+  - phantasmAtk:
+      - skill(Phantasm Performance 1-Hit DMG (Nefer))
+      - skill(Phantasm Performance 2-Hit DMG (Nefer))
+  - phantasmEM:
+      - skill(Phantasm Performance 1-Hit DMG (Nefer)|1)
+      - skill(Phantasm Performance 2-Hit DMG (Nefer)|1)
+  - shades:
+      - skill(Phantasm Performance 1-Hit DMG (Shades))
+      - skill(Phantasm Performance 2-Hit DMG (Shades))
+      - skill(Phantasm Performance 3-Hit DMG (Shades))
+  - burstAtk:
+      - burst(1-Hit DMG)
+      - burst(2-Hit DMG)
+  - burstEM:
+      - burst(1-Hit DMG|1)
+      - burst(2-Hit DMG|1)
+  - burstVeil: burst(DMG Bonus)
+
+docs:
+  frames:
+    - count: https://docs.google.com/spreadsheets/d/1JMqNGKIXK8KM_rpP3eu8lYFnjYbIuX45f_QqxSBsTYY/edit#gid=0
+      count_credit: caramielle
+      video: https://youtu.be/QeYtpxgiZeo
+      video_credit: caramielle
+  fields:
+    .nefer.veil: Current number of Veil of Falsehood stacks.
+    .nefer.phantasm: Phantasm Performance charges left in the current Shadow Dance.
+    .nefer.shadow-dance: Whether Nefer is in the Shadow Dance state.

@@ -67,7 +67,8 @@ type Handler struct {
 
 	verdantDewExpiryFrame int
 	verdantDew            int
-	partialDewCount       int
+	partialDewCount       float64
+	verdantDewGainMods    []func() float64
 
 	moonridgeDew int
 }

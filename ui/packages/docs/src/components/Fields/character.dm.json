@@ -259,6 +259,20 @@
       "desc": "Number of Crystal Shrapnel stacks."
     }
   ],
+  "nefer": [
+    {
+      "field": ".nefer.phantasm",
+      "desc": "Phantasm Performance charges left in the current Shadow Dance."
+    },
+    {
+      "field": ".nefer.shadow-dance",
+      "desc": "Whether Nefer is in the Shadow Dance state."
+    },
+    {
+      "field": ".nefer.veil",
+      "desc": "Current number of Veil of Falsehood stacks."
+    }
+  ],
   "neuvillette": [
     {
       "field": ".neuvillette.droplets",
