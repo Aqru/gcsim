@@ -39,6 +39,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	})
 
 	const durKey = "skyward-pride-active"
+	const icdKey = "skyward-pride-icd"
 	counter := 0
 	dmg := 0.6 + float64(r)*0.2
 
@@ -64,6 +65,10 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		if counter >= 8 {
 			return
 		}
+		if char.StatusIsActive(icdKey) {
+			return
+		}
+		char.AddStatus(icdKey, 0.3*60, true)
 
 		counter++
 		ai := info.AttackInfo{
