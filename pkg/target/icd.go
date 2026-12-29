@@ -15,11 +15,14 @@ type icdState struct {
 
 func (t *Target) icdState(char int, tag attacks.ICDTag, grp attacks.ICDGroup) *icdState {
 	k := NewIcdKey(char, tag, grp)
-	s, ok := t.icd[k]
-	if !ok {
-		s = &icdState{}
-		t.icd[k] = s
+	for i, v := range t.icdKeys {
+		if v == k {
+			return t.icdStates[i]
+		}
 	}
+	s := &icdState{}
+	t.icdKeys = append(t.icdKeys, k)
+	t.icdStates = append(t.icdStates, s)
 	return s
 }
 
