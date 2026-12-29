@@ -9,7 +9,9 @@ package core
 
 import (
 	"fmt"
+	"maps"
 	"math/rand"
+	"slices"
 
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/combat"
@@ -220,7 +222,9 @@ func (c *Core) AddChar(p info.CharacterProfile) (int, error) {
 
 	// set bonus
 	total := 0
-	for key, count := range p.Sets {
+	// in a fixed order: the sum of the set bonuses depends on it in the last bit
+	for _, key := range slices.Sorted(maps.Keys(p.Sets)) {
+		count := p.Sets[key]
 		total += count
 		af, ok := setMap[key]
 		if ok {

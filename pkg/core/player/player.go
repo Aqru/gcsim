@@ -8,7 +8,9 @@ package player
 
 import (
 	"fmt"
+	"maps"
 	"math"
+	"slices"
 
 	"github.com/genshinsim/gcsim/pkg/core/action"
 	"github.com/genshinsim/gcsim/pkg/core/combat"
@@ -276,7 +278,7 @@ func (h *Handler) InitializeTeam() error {
 			return err
 		}
 		h.chars[i].Equip.Weapon.Init()
-		for k := range h.chars[i].Equip.Sets {
+		for _, k := range slices.Sorted(maps.Keys(h.chars[i].Equip.Sets)) {
 			h.chars[i].Equip.Sets[k].Init()
 		}
 		// set each char's starting hp ratio
