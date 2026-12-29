@@ -60,7 +60,7 @@ func (c *char) ActionStam(a action.Action, p map[string]int) float64 {
 }
 
 func (c *char) ActionReady(a action.Action, p map[string]int) (bool, action.Failure) {
-	if a == action.ActionSkill && c.freeSkill {
+	if a == action.ActionSkill && c.freeSkill && !c.exitNS {
 		return true, action.NoFailure
 	}
 	if a == action.ActionBurst && c.StatusIsActive(apexState) {
