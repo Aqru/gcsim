@@ -171,6 +171,20 @@
       "desc": "Whether Furina is in the Ousia Arke."
     }
   ],
+  "kachina": [
+    {
+      "field": ".kachina.mounted",
+      "desc": "Whether Kachina is riding Turbo Twirly."
+    },
+    {
+      "field": ".kachina.nightsoul",
+      "desc": "Current nightsoul state and points."
+    },
+    {
+      "field": ".kachina.twirly",
+      "desc": "Whether Turbo Twirly is active, ridden or not."
+    }
+  ],
   "kinich": [
     {
       "field": ".kinich.blind_spot",

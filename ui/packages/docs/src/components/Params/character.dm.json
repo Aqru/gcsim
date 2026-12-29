@@ -952,6 +952,18 @@
       "desc": "Time between enter/leave hits. Default 600 / enter (frames)."
     }
   ],
+  "kachina": [
+    {
+      "ability": "skill",
+      "param": "hold",
+      "desc": "0 to summon Turbo Twirly (default), 1 to summon and ride it."
+    },
+    {
+      "ability": "skill",
+      "param": "recast",
+      "desc": "1 to mount or dismount Turbo Twirly while it is active. Default 0."
+    }
+  ],
   "kaedeharakazuha": [
     {
       "ability": "low_plunge",
