@@ -215,6 +215,9 @@ func (c *Core) applySpecialReactionAttackWithSnap(contribMap [info.MaxChars]bool
 	if len(contributions) == 0 {
 		return
 	}
+	if c.Tape != nil {
+		c.tapeSpecialReaction(contributions, ai.Mult)
+	}
 
 	slices.SortStableFunc(contributions, func(i, j specialReactionContrib) int {
 		diff := j.dmg - i.dmg
@@ -259,4 +262,20 @@ func (c *Core) applySpecialReactionAttackWithSnap(contribMap [info.MaxChars]bool
 		0,
 		callbacks...,
 	)
+}
+
+func (c *Core) tapeSpecialReaction(contributions []specialReactionContrib, mult float64) {
+	tc := make([]info.TapeContrib, len(contributions))
+	for i := range contributions {
+		contr := &contributions[i]
+		char := c.Player.ByIndex(contr.charInd)
+		tc[i] = info.TapeContrib{
+			Event:      &contr.ae,
+			Level:      char.Base.Level,
+			ReactBonus: char.ReactBonus(contr.ae.Info),
+			Mult:       mult,
+			Damage:     contr.dmg,
+		}
+	}
+	c.Tape.SpecialReaction(tc, specialReactContribMult)
 }
