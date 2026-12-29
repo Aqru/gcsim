@@ -32,7 +32,11 @@ func (c *char) a1StackGain(a info.AttackCB) {
 }
 
 func (c *char) a1() {
+	if c.a1Stacks == 0 {
+		return
+	}
 	shieldamt := c.shieldHP() * 0.2 * float64(c.a1Stacks)
+	c.a1Stacks = 0
 	c.genShield("Shield of Safe Transport", shieldamt)
 }
 
