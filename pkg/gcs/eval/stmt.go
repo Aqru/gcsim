@@ -141,7 +141,15 @@ func (e *Eval) evalIfStmt(i *ast.IfStmt, env *Env) (Obj, error) {
 }
 
 func (e *Eval) evalWhileStmt(w *ast.WhileStmt, env *Env) (Obj, error) {
+	var tl *traceLoop
+	if e.tr != nil {
+		tl = e.tr.pushLoop(w.Pos, "while")
+		defer e.tr.popLoop()
+	}
 	for {
+		if tl != nil {
+			tl.Iter++
+		}
 		// if condition is false, break
 		cond, err := e.evalExpr(w.Condition, env)
 		if err != nil {
@@ -175,7 +183,15 @@ func (e *Eval) evalForStmt(f *ast.ForStmt, env *Env) (Obj, error) {
 		}
 	}
 
+	var tl *traceLoop
+	if e.tr != nil {
+		tl = e.tr.pushLoop(f.Pos, "for")
+		defer e.tr.popLoop()
+	}
 	for {
+		if tl != nil {
+			tl.Iter++
+		}
 		if f.Cond != nil {
 			// if condition is false, break
 			cond, err := e.evalExpr(f.Cond, scope)

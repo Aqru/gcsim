@@ -358,6 +358,9 @@ func executeActionPhase(s *Simulation) (stateFn, error) {
 		return executeActionDelay, nil
 	}
 	q := s.queue[0]
+	if s.tracer != nil {
+		s.tracer.TraceExec(s.C.F, q.Action)
+	}
 	err := s.C.Player.Exec(q.Action, q.Char, q.Param)
 	if err != nil {
 		// TODO: this check probably doesn't do anything
@@ -491,4 +494,10 @@ func (s *Simulation) Run() (res stats.Result, err error) {
 	}()
 	res, err = s.run()
 	return res, err
+}
+
+// decisionTracer is the evaluator side of the decision trace (genshin-lab patch 0003)
+type decisionTracer interface {
+	Tracing() bool
+	TraceExec(f int, a action.Action)
 }

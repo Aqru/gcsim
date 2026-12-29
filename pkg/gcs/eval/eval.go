@@ -30,6 +30,9 @@ type Eval struct {
 	exec func(*action.Eval) bool
 	// true while a set_on_tick callback runs, which is in the middle of a sim frame
 	inOnTick bool
+	// decision trace (genshin-lab patch 0003), nil unless GCSIM_DECISION_TRACE is set
+	tr            *tracer
+	traceImplicit bool
 }
 
 type Env struct {
@@ -45,6 +48,7 @@ func NewEvaluator(file *ast.File, ast ast.Node, c *core.Core) (*Eval, error) {
 		next: make(chan bool),
 		work: make(chan *action.Eval),
 	}
+	e.tr = newTracer(e)
 	return e, nil
 }
 
@@ -77,6 +81,7 @@ func (e *Env) v(s string) (*Obj, error) {
 
 // Tell eval to exit now
 func (e *Eval) Exit() error {
+	e.TraceClose()
 	// drain work if any
 	select {
 	case <-e.work:
@@ -194,6 +199,9 @@ func (e *Eval) sendAction(pos ast.Pos, w *action.Eval) error {
 	if e.inOnTick {
 		// the callback runs in the middle of a sim frame, where the sim can't take an action
 		return ast.NewError(e.file.Position(pos), "actions can't be used in set_on_tick")
+	}
+	if e.tr != nil {
+		e.tr.decide(pos, w, w.Action == action.ActionSwap && e.traceImplicit)
 	}
 	// once Exit has run, sendWork panics on the closed channel, with or without RunSync
 	if e.exec == nil || e.isTerminated {
