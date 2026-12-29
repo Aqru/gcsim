@@ -26,6 +26,9 @@ type AnimationHandler struct { //nolint:revive // cannot just name this Handler 
 	state       action.AnimationState
 	stateExpiry int
 
+	starting   action.AnimationState // state of the action being set up right now
+	isStarting bool
+
 	debug bool
 	event glog.Event
 }
@@ -100,6 +103,28 @@ func (h *AnimationHandler) CurrentState() action.AnimationState {
 		return action.Idle
 	}
 	return h.state
+}
+
+// StartingState is the state of the action whose character function is running right now, and
+// CurrentState outside of it. Characters read their attack speed inside that function, while
+// CurrentState still is the state of the previous action; so attack speed buffs limited to normal
+// or charged attacks have to check this one.
+func (h *AnimationHandler) StartingState() action.AnimationState {
+	if h.isStarting {
+		return h.starting
+	}
+	return h.CurrentState()
+}
+
+// SetStartingState is called for every action before its character function. Characters only need
+// it when the action ends up in another state, before they read the attack speed.
+func (h *AnimationHandler) SetStartingState(s action.AnimationState) {
+	h.starting = s
+	h.isStarting = true
+}
+
+func (h *AnimationHandler) ClearStartingState() {
+	h.isStarting = false
 }
 
 func (h *AnimationHandler) CurrentStateStart() int {

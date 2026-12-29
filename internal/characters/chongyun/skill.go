@@ -166,6 +166,9 @@ func (c *char) infuse(active *character.CharWrapper) {
 				Base:         modifier.NewBaseWithHitlag("chongyun-field", dur),
 				AffectedStat: attributes.NoStat,
 				Amount: func() []float64 {
+					if c.Core.Player.StartingState() != action.NormalAttackState {
+						return nil
+					}
 					return m
 				},
 			})

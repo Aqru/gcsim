@@ -21,15 +21,14 @@ func (c *CharWrapper) Stats() ([attributes.EndStatType]float64, []any) {
 		debugDetails = make([]any, 0, 2*len(c.mods))
 	}
 
-	n := 0
+	expired := false
 	for _, v := range c.mods {
 		m, ok := v.(*StatMod)
 		if !ok {
-			c.mods[n] = v
-			n++
 			continue
 		}
 		if m.Expiry() <= *c.f && m.Expiry() != -1 {
+			expired = true
 			continue
 		}
 
@@ -38,8 +37,6 @@ func (c *CharWrapper) Stats() ([attributes.EndStatType]float64, []any) {
 		for k, v := range amt {
 			stats[k] += v
 		}
-		c.mods[n] = m
-		n++
 
 		if !c.debug {
 			continue
@@ -66,7 +63,9 @@ func (c *CharWrapper) Stats() ([attributes.EndStatType]float64, []any) {
 		debugDetails = append(debugDetails, sb.String(), modStatus)
 		sb.Reset()
 	}
-	c.mods = c.mods[:n]
+	if expired {
+		dropExpired[*StatMod](c)
+	}
 
 	return stats, debugDetails
 }

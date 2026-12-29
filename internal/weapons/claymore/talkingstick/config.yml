@@ -4,4 +4,4 @@ name: talkingstick
 
 docs:
   issues:
-    - The passive only triggers from elements applied to the active character by the party (e.g. Bennett Q). Enemy attacks do not apply elements.
+    - The passive only sees elements the team applies to the active character (e.g. Bennett Q, Dori Q, Barbara E). Attacks by enemies do not apply elements to the player.

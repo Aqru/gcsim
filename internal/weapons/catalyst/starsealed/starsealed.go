@@ -62,7 +62,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		})
 	}, "starsealed-on-skill-"+char.Base.Key.String())
 
-	onReaction := func(_ ...any) {
+	onReaction := func(args ...any) {
 		// no stacks if the buff is not active
 		if !char.StatModIsActive(skillEMKey) {
 			return
@@ -77,7 +77,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	// activates the stacking function when a reaction happens
 	for e := event.ReactionEventStartDelim + 1; e < event.ReactionEventEndDelim; e++ {
 		switch e {
-		case event.OnHyperbloom, event.OnBurgeon:
+		case event.OnHyperbloom, event.OnBurgeon: // the target is the dendro core, not an enemy
 			c.Events.Subscribe(e, onReaction, reactionKey)
 		default:
 			c.Events.Subscribe(e, func(args ...any) {

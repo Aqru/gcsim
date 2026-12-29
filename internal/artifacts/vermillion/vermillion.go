@@ -86,10 +86,7 @@ func NewSet(c *core.Core, char *character.CharWrapper, count int, param map[stri
 
 	c.Events.Subscribe(event.OnPlayerHPDrain, func(args ...any) {
 		di := args[0].(*info.DrainInfo)
-		if di.ActorIndex != char.Index() {
-			return
-		}
-		if di.Amount <= 0 {
+		if di.ActorIndex != char.Index() || di.Amount <= 0 {
 			return
 		}
 		if !char.StatModIsActive(verm4pckey) {

@@ -10,7 +10,8 @@ import (
 	"github.com/genshinsim/gcsim/pkg/core/player/character"
 )
 
-const healKey = "prototype-amber-heal"
+// counts heal applications on a character, shared by all holders
+const healTag = "prototype-amber-heal"
 
 type Weapon struct {
 	Index int
@@ -36,14 +37,14 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 				char.AddEnergy("prototype-amber", e)
 			}, i)
 		}
-		// task for party heal, a new burst from any holder replaces the current one
+		// task for party heal; unique in game, so a new burst of any holder replaces the running heal
 		for _, x := range c.Player.Chars() {
 			this := x
-			src := this.Tag(healKey) + 1
-			this.SetTag(healKey, src)
+			src := this.Tag(healTag) + 1
+			this.SetTag(healTag, src)
 			for i := 120; i <= 360; i += 120 {
 				this.QueueCharTask(func() {
-					if this.Tag(healKey) != src {
+					if this.Tag(healTag) != src {
 						return
 					}
 					c.Player.Heal(info.HealInfo{

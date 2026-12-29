@@ -12,6 +12,10 @@ import (
 	"github.com/genshinsim/gcsim/pkg/modifier"
 )
 
+// decDelay is the time on field before the first loss: the game waits 4s, then starts a 1s timer whose every tick
+// (the first one included) takes 2 stacks.
+const decDelay = 300
+
 type Weapon struct {
 	stacks           int
 	active           bool
@@ -23,13 +27,13 @@ type Weapon struct {
 
 func (w *Weapon) SetIndex(idx int) { w.Index = idx }
 
-// Initiate off-field stacking if off-field at start of the sim, otherwise start losing stacks
+// Initiate off-field stacking if off-field at start of the sim, the loss of the starting stacks if on-field
 func (w *Weapon) Init() error {
 	w.active = w.core.Player.Active() == w.char.Index()
 	if !w.active {
-		w.core.Tasks.Add(w.incStack(w.char, w.core.F), 1)
+		w.core.Tasks.Add(w.incStack(w.char, w.core.F), 60)
 	} else {
-		w.char.QueueCharTask(w.decStack(w.char, w.core.F), 240+60)
+		w.char.QueueCharTask(w.decStack(w.char, w.core.F), decDelay)
 	}
 	w.lastActiveChange = w.core.F
 	return nil
@@ -66,7 +70,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		if next == char.Index() {
 			w.active = true
 			w.lastActiveChange = c.F
-			w.char.QueueCharTask(w.decStack(char, c.F), 240) // on field for more than 4s, start decreasing stacks
+			w.char.QueueCharTask(w.decStack(char, c.F), decDelay) // on field for more than 4s, start decreasing stacks
 		} else if prev == char.Index() {
 			w.active = false
 			w.lastActiveChange = c.F

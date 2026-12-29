@@ -51,10 +51,13 @@ func (s *Sacrificial) NewWeapon(c *core.Core, char *character.CharWrapper, p inf
 		if char.StatusIsActive(icdKey) {
 			return
 		}
-		if char.Cooldown(action.ActionSkill) == 0 {
+		if dmg == 0 {
 			return
 		}
-		if dmg == 0 {
+		// the game does not check that the skill is on cooldown: a hit while it is ready wastes the proc.
+		// A hit of the cast that is about to start the cooldown is left out: whether it lands before the
+		// cooldown starts rests on frames nobody measured
+		if char.Cooldown(action.ActionSkill) == 0 && c.Player.Active() == char.Index() && c.Player.CurrentState() == action.SkillState {
 			return
 		}
 		if c.Rand.Float64() < prob {

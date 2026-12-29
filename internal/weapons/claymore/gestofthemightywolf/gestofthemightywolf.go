@@ -51,7 +51,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		Base:         modifier.NewBase(gestAttackSpeedKey, -1),
 		AffectedStat: attributes.AtkSpd,
 		Amount: func() []float64 {
-			if c.Player.CurrentState() != action.NormalAttackState {
+			if c.Player.StartingState() != action.NormalAttackState {
 				return nil
 			}
 			return m
@@ -69,10 +69,13 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		if atk.Info.AttackTag != attacks.AttackTagNormal {
 			return
 		}
+		// 0.01s: one stack per hit, however many enemies it lands on. That is less than a frame, and a
+		// status is still active on its expiry frame, so 0 blocks only this frame: hits of one attack
+		// can be 1 frame apart
 		if char.StatusIsActive(gestNormalICDKey) {
 			return
 		}
-		char.AddStatus(gestNormalICDKey, 0, false) // 0.01s is less than a frame
+		char.AddStatus(gestNormalICDKey, 0, false)
 		w.addStacks("normal", 1)
 	}, fmt.Sprintf("gest-of-the-mighty-wolf-on-normal-attack-%v", char.Base.Key.String()))
 

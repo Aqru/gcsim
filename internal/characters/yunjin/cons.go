@@ -1,6 +1,7 @@
 package yunjin
 
 import (
+	"github.com/genshinsim/gcsim/pkg/core/action"
 	"github.com/genshinsim/gcsim/pkg/core/attacks"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/event"
@@ -88,7 +89,7 @@ func (c *char) c6() {
 			AffectedStat: attributes.AtkSpd,
 			Amount: func() []float64 {
 				// TODO: i assume this buff should go away if stacks are gone?
-				if this.Tags[burstBuffKey] == 0 {
+				if this.Tags[burstBuffKey] == 0 || c.Core.Player.StartingState() != action.NormalAttackState {
 					return nil
 				}
 				return c.c6bonus

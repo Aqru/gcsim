@@ -60,7 +60,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		char.AddStatus("starcallerswatch", buffDur, true)
 
 		src := c.F
-		// buff is shared between holders, only the latest one may remove it
+		// the buff is shared between holders, only the latest one may remove it
 		c.Flags.Custom[buffKey] = float64(src)
 		char.QueueCharTask(func() {
 			if c.Flags.Custom[buffKey] != float64(src) {

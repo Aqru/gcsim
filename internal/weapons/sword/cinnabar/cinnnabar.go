@@ -39,13 +39,13 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		if atk.Info.AttackTag != attacks.AttackTagElementalArt && atk.Info.AttackTag != attacks.AttackTagElementalArtHold {
 			return
 		}
-		// icd and duration both start on the first hit, later hits within the duration still get the bonus
+		// the first hit starts both the icd and the 0.1s window, later hits of the window get the bonus too
 		if !char.StatusIsActive(durationKey) {
 			if char.StatusIsActive(icdKey) {
 				return
 			}
-			char.AddStatus(icdKey, 90, false) // icd lasts for 1.5s
-			char.AddStatus(durationKey, 6, false)
+			char.AddStatus(icdKey, 1.5*60, false)
+			char.AddStatus(durationKey, 0.1*60, false)
 		}
 		damageAdd := char.TotalDef(false) * defPer
 		atk.Info.FlatDmg += damageAdd

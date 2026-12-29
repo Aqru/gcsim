@@ -36,6 +36,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 				return nil
 			}
 			active := c.Player.ByIndex(atk.Info.ActorIndex)
+			// melee stance fires nothing; N6 has a spear hit besides the slashes
 			if active.Base.Key == keys.Tartaglia &&
 				atk.Info.StrikeType != attacks.StrikeTypePierce {
 				return nil

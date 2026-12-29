@@ -52,7 +52,8 @@ func NewSet(c *core.Core, char *character.CharWrapper, count int, param map[stri
 
 	if count >= 4 {
 		c.Events.Subscribe(event.OnHeal, s.OnHeal(), fmt.Sprintf("sodp-4pc-heal-accumulation-%v", char.Base.Key.String()))
-		c.Events.Subscribe(event.OnEnemyHit, s.OnEnemyHit(), wavesOfDaysPastKey) // one instance per team
+		// one key for the team: with several holders a hit still gets one bonus and uses one charge
+		c.Events.Subscribe(event.OnEnemyHit, s.OnEnemyHit(), wavesOfDaysPastKey)
 	}
 
 	return &s, nil

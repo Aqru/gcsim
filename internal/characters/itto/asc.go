@@ -25,7 +25,11 @@ func (c *char) a1() {
 		Base:         modifier.NewBase("itto-a1", -1),
 		AffectedStat: attributes.AtkSpd,
 		Amount: func() []float64 {
-			if c.a1Stacks == 0 || c.Core.Player.CurrentState() != action.ChargeAttackState {
+			// CurrentState: only a slash after another slash is faster; StartingState: the stacks are still
+			// there while the attack that ends the combo reads its speed
+			if c.a1Stacks == 0 ||
+				c.Core.Player.CurrentState() != action.ChargeAttackState ||
+				c.Core.Player.StartingState() != action.ChargeAttackState {
 				return nil
 			}
 			mAtkSpd[attributes.AtkSpd] = 0.10 * float64(c.a1Stacks)

@@ -15,6 +15,8 @@ const (
 	bonus    = 1.75
 	buffKey  = "maelstrom-buff"
 	bonusKey = "maelstrom-bonus"
+
+	stackDur = 10 * 60
 )
 
 type Weapon struct {
@@ -31,10 +33,11 @@ func (w *Weapon) Init() error {
 	atkPScaling := (0.003 + float64(w.refine)*0.001) / 1000
 	maxAtkpPerStack := 0.06 + float64(w.refine)*0.02
 
-	// TODO: how does multiple wielders work>
+	// the ATK buff is not unique: buffs of several holders add up, so the key names the holder
+	key := "maelstrom-atkp-bonus-" + w.char.Base.Key.String()
 	for _, ch := range w.core.Player.Chars() {
 		ch.AddStatMod(character.StatMod{
-			Base:         modifier.NewBase("maelstrom-atkp-bonus", -1),
+			Base:         modifier.NewBase(key, -1),
 			AffectedStat: attributes.ATKP,
 			Amount: func() []float64 {
 				if w.core.Player.Active() != ch.Index() {
@@ -88,10 +91,10 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 			return
 		}
 
-		w.stacks.Add(10 * 60)
+		w.stacks.Add(stackDur) // every stack has its own timer
 
 		char.AddStatMod(character.StatMod{
-			Base:         modifier.NewBaseWithHitlag(buffKey, 10*60),
+			Base:         modifier.NewBaseWithHitlag(buffKey, stackDur),
 			AffectedStat: attributes.HPP,
 			Amount: func() []float64 {
 				if char.StatusIsActive(bonusKey) {

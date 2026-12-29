@@ -42,6 +42,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 				if atk.Info.AttackTag != attacks.AttackTagNormal {
 					return nil
 				}
+				// follows Max HP at the time of the hit
 				m[attributes.DmgP] = min(maxBuff, char.MaxHP()*0.001*buffBy)
 				return m
 			},

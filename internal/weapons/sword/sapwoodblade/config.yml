@@ -8,4 +8,4 @@ shortcuts:
 abilities:
   - name: default
     params:
-      pickup_delay: Number of frames until the Leaf is picked up by the active character after every proc.
+      pickup_delay: Number of frames until the Leaf is picked up by the active character after every proc. Default 120, 0 to never pick it up.

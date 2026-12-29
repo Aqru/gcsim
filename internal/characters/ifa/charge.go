@@ -118,6 +118,7 @@ func (c *char) attackHoldSkillState(p map[string]int) action.Info {
 
 	c6Extension := c.c6OnHoldAttackSkill()
 
+	c.Core.Player.SetStartingState(action.NormalAttackState) // the hold is a normal attack
 	atkspd := c.Stat(attributes.AtkSpd)
 
 	return action.Info{

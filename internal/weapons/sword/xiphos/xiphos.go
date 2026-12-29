@@ -21,7 +21,7 @@ type Weapon struct {
 func (w *Weapon) SetIndex(idx int) { w.Index = idx }
 
 func (w *Weapon) Init() error {
-	// sets add their EM after the weapon Init
+	// The buff is already up when the fight starts, so read EM only after every character and set has added its bonuses.
 	w.core.Events.Subscribe(event.OnInitialize, func(args ...any) {
 		w.updateStats()
 	}, fmt.Sprintf("xiphos-%v", w.char.Base.Key.String()))

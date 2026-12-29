@@ -90,6 +90,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	}
 
 	refundEnergy := func() {
+		// only at 3 stacks
 		if !char.StatModIsActive(stellarBuffKey) {
 			return
 		}
@@ -131,6 +132,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 			return
 		}
 
+		// emitted once per contributor of the reaction
 		atk := args[1].(*info.AttackEvent)
 		if atk.Info.ActorIndex != char.Index() {
 			return

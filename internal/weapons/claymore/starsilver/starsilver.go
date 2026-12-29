@@ -13,6 +13,11 @@ import (
 	"github.com/genshinsim/gcsim/pkg/enemy"
 )
 
+const (
+	icicleAbil  = "Starsilver Proc"
+	icicleDelay = 24 // the icicle appears and falls 0.4s later
+)
+
 type Weapon struct {
 	Index int
 }
@@ -28,7 +33,6 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	mc := 1.6 + float64(r)*0.4
 	prob := 0.5 + float64(r)*0.1
 
-	const icicleAbil = "Starsilver Proc"
 	const icdKey = "starsilver-icd"
 
 	c.Events.Subscribe(event.OnEnemyDamage, func(args ...any) {
@@ -62,22 +66,22 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 				Durability: 100,
 				Mult:       m,
 			}
-			// lands 0.4s after it forms
-			c.QueueAttack(ai, combat.NewCircleHitOnTarget(t, nil, 3), 0, 24)
+			c.QueueAttack(ai, combat.NewCircleHitOnTarget(t, nil, 3), 0, icicleDelay)
 		}
 	}, fmt.Sprintf("starsilver-%v", char.Base.Key.String()))
 
+	// the icicle checks every opponent for Cryo when it lands, not the one that triggered it
 	c.Events.Subscribe(event.OnEnemyHit, func(args ...any) {
 		t, ok := args[0].(*enemy.Enemy)
 		if !ok {
 			return
 		}
-		atk := args[1].(*info.AttackEvent)
-		if atk.Info.ActorIndex != char.Index() || atk.Info.Abil != icicleAbil {
+		ae := args[1].(*info.AttackEvent)
+		if ae.Info.ActorIndex != char.Index() || ae.Info.Abil != icicleAbil {
 			return
 		}
 		if t.AuraContains(attributes.Cryo, attributes.Frozen) {
-			atk.Info.Mult = mc
+			ae.Info.Mult = mc
 		}
 	}, fmt.Sprintf("starsilver-icicle-%v", char.Base.Key.String()))
 

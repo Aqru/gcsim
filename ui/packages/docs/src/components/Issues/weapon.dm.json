@@ -1,5 +1,5 @@
 {
   "talkingstick": [
-    "The passive is not implemented."
+    "The passive only sees elements the team applies to the active character (e.g. Bennett Q, Dori Q, Barbara E). Attacks by enemies do not apply elements to the player."
   ]
 }

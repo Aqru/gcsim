@@ -60,7 +60,7 @@ func NewSet(c *core.Core, char *character.CharWrapper, count int, param map[stri
 		},
 	})
 
-	// workaround for giving lunarcharge the 20%/40% CR
+	// AttackMods don't reach the character's share of lunar and stellar reactions
 	c.Events.Subscribe(event.OnSpecialReactionContrib, func(args ...any) {
 		r, ok := args[0].(*enemy.Enemy)
 		if !ok {
@@ -68,11 +68,7 @@ func NewSet(c *core.Core, char *character.CharWrapper, count int, param map[stri
 		}
 
 		ae, ok := args[1].(*info.AttackEvent)
-		if !ok {
-			return
-		}
-
-		if ae.Info.ActorIndex != char.Index() {
+		if !ok || ae.Info.ActorIndex != char.Index() {
 			return
 		}
 

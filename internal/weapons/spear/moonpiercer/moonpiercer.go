@@ -46,7 +46,11 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 	w := &Weapon{}
 	r := p.Refine
 
-	pickupDelay := p.Params["pickup_delay"]
+	// 0 = the Leaf is never picked up; by default the active character gets it 2s after the proc
+	pickupDelay, ok := p.Params["pickup_delay"]
+	if !ok {
+		pickupDelay = 120
+	}
 
 	m := make([]float64, attributes.EndStatType)
 	m[attributes.ATKP] = 0.12 + float64(r)*0.04

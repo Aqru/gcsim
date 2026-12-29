@@ -99,6 +99,8 @@ func (w *Weapon) Init() error {
 			w.refreshTeamBuff(c.F)()
 		} else {
 			char.AddStatMod(selfStatMod)
+			// every hit buffs the active character at once, on top of the 1s ticks
+			w.applyTeamBuff()
 		}
 	}, fmt.Sprintf("athame-%v", char.Base.Key.String()))
 	return nil
@@ -125,31 +127,34 @@ func (w *Weapon) refreshTeamBuff(src int) func() {
 		}
 
 		w.char.QueueCharTask(w.refreshTeamBuff(src), 60)
+		w.applyTeamBuff()
+	}
+}
 
-		active := w.c.Player.ActiveChar()
-		if active.Index() == w.char.Index() {
-			return
-		}
+func (w *Weapon) applyTeamBuff() {
+	active := w.c.Player.ActiveChar()
+	if active.Index() == w.char.Index() {
+		return
+	}
 
-		duration := buffDur
+	duration := buffDur
 
-		if w.c.Player.GetHexereiCount() >= 2 {
-			duration = 2 * 60
-		}
+	if w.c.Player.GetHexereiCount() >= 2 {
+		duration = 2 * 60
+	}
 
-		if active.StatModIsActive(teamBuffKey) {
-			// if the buff already exists on the active character from a different athame artis
-			// the buff is refreshed using the first weapon's refine instead of the new one
-			dur := active.StatusDuration(teamBuffKey)
-			active.ExtendStatus(teamBuffKey, duration-dur)
-		} else {
-			active.AddStatMod(character.StatMod{
-				Base:         modifier.NewBaseWithHitlag(teamBuffKey, duration),
-				AffectedStat: attributes.ATKP,
-				Amount: func() []float64 {
-					return w.teamBuff
-				},
-			})
-		}
+	if active.StatModIsActive(teamBuffKey) {
+		// if the buff already exists on the active character from a different athame artis
+		// the buff is refreshed using the first weapon's refine instead of the new one
+		dur := active.StatusDuration(teamBuffKey)
+		active.ExtendStatus(teamBuffKey, duration-dur)
+	} else {
+		active.AddStatMod(character.StatMod{
+			Base:         modifier.NewBaseWithHitlag(teamBuffKey, duration),
+			AffectedStat: attributes.ATKP,
+			Amount: func() []float64 {
+				return w.teamBuff
+			},
+		})
 	}
 }

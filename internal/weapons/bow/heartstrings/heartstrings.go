@@ -80,6 +80,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		index := args[0].(int)
 		amount := args[1].(float64)
 
+		// amount is negative when the Bond of Life grows and 0 when a holder without it is healed
 		if char.Index() != index || amount >= 0 {
 			return
 		}

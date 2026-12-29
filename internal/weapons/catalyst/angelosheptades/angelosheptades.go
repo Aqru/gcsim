@@ -24,31 +24,26 @@ type Weapon struct {
 	core    *core.Core
 	char    *character.CharWrapper
 	buffSrc int
+	litAt   int // frame the current uninterrupted Pathfinder's Light started
 	buffAmt float64
 }
 
 func (w *Weapon) SetIndex(idx int) { w.Index = idx }
 func (w *Weapon) Init() error {
 	n := make([]float64, attributes.EndStatType)
-	isHexereiSecretRite := w.core.Player.GetHexereiCount() >= 2
+	secretRite := w.core.Player.GetHexereiCount() >= 2
 	for _, c := range w.core.Player.Chars() {
 		c.AddAttackMod(character.AttackMod{
 			Base: modifier.NewBase("pathfinders-light", -1),
 			Amount: func(atk *info.AttackEvent, t info.Target) []float64 {
-				// TODO: which holder's buff applies if several are active? assume the highest
-				n[attributes.DmgP] = 0
-				for _, holder := range w.core.Player.Chars() {
-					other, ok := holder.Equip.Weapon.(*Weapon)
-					if ok && holder.StatusIsActive(angelosHeptadesHolderBuffKey) {
-						n[attributes.DmgP] = max(n[attributes.DmgP], other.buffAmt)
-					}
-				}
-				if n[attributes.DmgP] == 0 {
+				lit := w.activeLight()
+				if lit == nil {
 					return nil
 				}
 
+				n[attributes.DmgP] = lit.buffAmt
 				if c.Index() != w.core.Player.Active() {
-					if isHexereiSecretRite && c.IsHexerei {
+					if secretRite && c.IsHexerei {
 						n[attributes.DmgP] *= 0.5
 						return n
 					}
@@ -61,6 +56,23 @@ func (w *Weapon) Init() error {
 	}
 
 	return nil
+}
+
+// activeLight returns the weapon whose Pathfinder's Light is in effect, nil if none.
+// The buff is unique: with several holders it does not add up, and the light that is already up
+// stays until it ends. All holders share one mod key, so it does not matter whose mod survives.
+func (w *Weapon) activeLight() *Weapon {
+	var lit *Weapon
+	for _, c := range w.core.Player.Chars() {
+		other, ok := c.Equip.Weapon.(*Weapon)
+		if !ok || !c.StatusIsActive(angelosHeptadesHolderBuffKey) {
+			continue
+		}
+		if lit == nil || other.litAt < lit.litAt {
+			lit = other
+		}
+	}
+	return lit
 }
 
 func NewWeapon(core *core.Core, char *character.CharWrapper, p info.WeaponProfile) (info.Weapon, error) {
@@ -91,6 +103,9 @@ func NewWeapon(core *core.Core, char *character.CharWrapper, p info.WeaponProfil
 		}
 
 		w.buffSrc = core.F
+		if !char.StatusIsActive(angelosHeptadesHolderBuffKey) {
+			w.litAt = core.F
+		}
 		char.AddStatus(angelosHeptadesHolderBuffKey, 20*60, true)
 
 		w.updateBuff(char, core, r, w.buffSrc)

@@ -56,6 +56,9 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 		if atk.Info.ActorIndex != char.Index() {
 			return
 		}
+		if c.Player.Active() != char.Index() {
+			return
+		}
 		if char.StatusIsActive(icdKey) {
 			return
 		}

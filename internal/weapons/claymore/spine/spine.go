@@ -17,7 +17,7 @@ type Weapon struct {
 	char   *character.CharWrapper
 	c      *core.Core
 	stacks int
-	src    int
+	src    int // id of the running stack timer
 	dmg    float64
 	buff   []float64
 }
@@ -99,7 +99,8 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) 
 			return
 		}
 		char.AddStatus(icdKey, icd, true)
-		// losing a stack restarts the 4s timer, a hit at 0 stacks delays it by another 0.3s
+		// every stack count has its own 4s timer in game, so a hit restarts it;
+		// at 0 stacks the hit goes through a 0.3s reset state first
 		delay := 240
 		if w.stacks > 0 {
 			w.stacks--
