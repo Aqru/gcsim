@@ -73,16 +73,16 @@ func (c *char) newStele(dur int) {
 		FlatDmg:    flat,
 	}
 	snap := c.Snapshot(&aiSnap)
-	c.steleSnapshot = info.AttackEvent{
+	ae := info.AttackEvent{
 		Info:        aiSnap,
 		Snapshot:    snap,
 		SourceFrame: c.Core.F,
 	}
 
-	c.Core.Tasks.Add(c.resonance(c.Core.F), 120)
+	c.Core.Tasks.Add(c.resonance(c.Core.F, ae), 120)
 }
 
-func (c *char) resonance(src int) func() {
+func (c *char) resonance(src int, ae info.AttackEvent) func() {
 	return func() {
 		c.Core.Log.NewEvent("Stele checking for tick", glog.LogCharacterEvent, c.Index()).
 			Write("src", src).
@@ -94,9 +94,6 @@ func (c *char) resonance(src int) func() {
 			Write("next expected", c.Core.F+120).
 			Write("src", src).
 			Write("char", c.Index())
-
-		// Use snapshot for damage
-		ae := c.steleSnapshot
 
 		boxOffset := info.Point{Y: -4}
 		boxSize := 8.0
@@ -135,7 +132,7 @@ func (c *char) resonance(src int) func() {
 				c.Core.QueueAttackWithSnap(ai, snap, combat.NewBoxHitOnTarget(resonanceAttackPos, nil, boxSize, boxSize), 0, particleCB)
 			}
 		}
-		c.Core.Tasks.Add(c.resonance(src), 120)
+		c.Core.Tasks.Add(c.resonance(src, ae), 120)
 	}
 }
 

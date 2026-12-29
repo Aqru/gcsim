@@ -9,9 +9,8 @@ import (
 
 type char struct {
 	*tmpl.Character
-	steleSnapshot info.AttackEvent
-	maxStele      int
-	steleCount    int
+	maxStele   int
+	steleCount int
 }
 
 // TODO: need to clean up zhongli code still
