@@ -111,6 +111,7 @@ func (c *char) skillPress(glide int) action.Info {
 	}
 
 	c.SetCDWithDelay(action.ActionSkill, cd, skillPressCDStart)
+	c.c4(3)
 
 	shortestAction := action.ActionHighPlunge
 	if glide == 1 {
@@ -161,6 +162,7 @@ func (c *char) skillHold(glide int) action.Info {
 	}
 
 	c.SetCDWithDelay(action.ActionSkill, cd, skillHoldCDStart)
+	c.c4(4)
 
 	shortestAction := action.ActionHighPlunge
 	if glide == 1 {
