@@ -92,7 +92,7 @@ func New(opt Opt) (*Core, error) {
 	c.Flags.IgnoreBurstEnergy = opt.IgnoreBurstEnergy
 	c.Events = event.New()
 	c.Status = status.New(&c.F, c.Log)
-	c.Tasks = task.New(&c.F)
+	c.Tasks = task.NewCalendar(&c.F)
 	c.Constructs = construct.New(&c.F, c.Log, c.Events)
 	c.Player = player.New(
 		player.Opt{
