@@ -118,6 +118,19 @@ func TestMizukiC6CritIsCapped(t *testing.T) {
 	}
 }
 
+func TestNeuvilletteA4FromTheFirstHit(t *testing.T) {
+	const script = "neuvillette skill; wait(60);"
+	for hp, want := range map[string]float64{"": 0.3, "start_hp%=50": 0.12, "start_hp%=20": 0} {
+		h := play(t, []member{{name: "neuvillette", weapon: "apprenticesnotes", params: hp}}, 1, 0.3, script, nil).named("O Tears, I Shall Repay")
+		if len(h) != 1 {
+			t.Fatalf("%q: %v hits, want 1", hp, len(h))
+		}
+		if got := h[0].Snapshot.Stats[attributes.HydroP]; math.Abs(got-want) > 1e-6 {
+			t.Errorf("%q: Hydro DMG bonus of the first hit %v, want %v", hp, got, want)
+		}
+	}
+}
+
 func TestKleeAndAlbedoAreHexerei(t *testing.T) {
 	r := play(t, []member{{name: "klee", weapon: "apprenticesnotes"}, {name: "albedo", weapon: "dullblade"}}, 1, 0.3, "klee attack;", nil)
 	if got := r.c.Player.GetHexereiCount(); got != 2 {
