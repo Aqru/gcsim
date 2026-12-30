@@ -1,0 +1,275 @@
+package flat
+
+import (
+	"github.com/genshinsim/gcsim/pkg/core/attacks"
+	"github.com/genshinsim/gcsim/pkg/core/attributes"
+	"github.com/genshinsim/gcsim/pkg/core/combat"
+	"github.com/genshinsim/gcsim/pkg/core/info"
+	"github.com/genshinsim/gcsim/pkg/reactable"
+)
+
+const (
+	fieldLife  = 6 * 60
+	fieldThink = 4 * 60
+	maxStellar = 12
+	vortexLife = 181
+	maxVortex  = 6
+)
+
+// buffs of a polestar field, by stacks
+var fieldBuff = [...]float64{0.2, 0.29, 0.3, 0.31, 0.32, 0.33, 0.34, 0.35, 0.36, 0.37, 0.38, 0.39, 0.4}
+
+var vortexMult = [...]float64{0, 2, 2, 3, 3, 3, 3}
+
+type (
+	stellarKeys struct{ field, fieldICD, cryo, electro, shred, radiance Key }
+
+	// stellar is what superconduct and cryo swirl leave behind once a character has made them stellar.
+	stellar struct {
+		fieldBorn, fieldEnd int // frames of the gadget; no field if the end is 0
+		records             bool
+		record, stacks      int
+
+		vortexSrc     int // 0 = none
+		vortexStacks  int
+		owner         int
+		contributions int // bits of characters
+	}
+)
+
+// StellarReactions makes superconduct and cryo swirl of this team stellar.
+func (s *Sim) StellarReactions(conduct, swirl bool) {
+	s.conduct = s.conduct || conduct
+	s.stellarSwirl = s.stellarSwirl || swirl
+}
+
+// PolestarField is the status of everybody inside a field.
+func (s *Sim) PolestarField() Key { return s.stK.field }
+
+// RadianceSwirl is the status of everybody after a stellar swirl.
+func (s *Sim) RadianceSwirl() Key { return s.stK.radiance }
+
+// OnContribution runs once for every character of a stellar swirl.
+func (s *Sim) OnContribution(f func(h *Hit)) { s.on.contrib = append(s.on.contrib, f) }
+
+func (s *Sim) stellarInit() {
+	s.stK = stellarKeys{
+		s.Key(reactable.PolestarFieldKey), s.Key(reactable.PolestarFieldKey + "-icd"), s.Key(reactable.PolestarFieldKey + "-cryo"),
+		s.Key(reactable.PolestarFieldKey + "-electro"), s.Key(reactable.StellarConductShredKey), s.Key(reactable.RadianceSwirlKey),
+	}
+	s.fnField, s.fnVortex, s.fnStellar = s.thinkField, s.vortexOver, s.stellarHit
+}
+
+// lastGadgetTick is the frame of the last time gadgets ticked, or would have.
+func (s *Sim) lastGadgetTick() int {
+	if s.ticked == s.F {
+		return s.F
+	}
+	return s.F - 1
+}
+
+func (s *Sim) stellarConduct() {
+	st := &s.stellar
+	last := s.lastGadgetTick()
+	if st.fieldEnd > last {
+		st.fieldEnd = last + fieldLife
+		return
+	}
+	st.fieldBorn, st.fieldEnd = last, last+fieldLife
+	st.records = true
+	s.fieldBuffs()
+	s.gq.add(last, s.fnField, last, fieldThink)
+}
+
+func (s *Sim) thinkField(born int) {
+	st := &s.stellar
+	if st.fieldBorn != born || st.fieldEnd < s.F {
+		return
+	}
+	s.fieldBuffs()
+	s.gq.add(s.F, s.fnField, born, fieldThink)
+}
+
+func (s *Sim) fieldBuffs() {
+	st, k := &s.stellar, &s.stK
+	st.stacks, st.record = min(st.record, maxStellar), 0
+	const dur = fieldThink + 1
+	s.AddResistMod(k.shred, dur, attributes.Physical, -0.40)
+	for i, c := range s.Chars {
+		c.AddStatMod(StatMod{Key: k.cryo, Dur: dur, Hitlag: true, Stat: attributes.CryoP, Fn: s.fieldFn[i]})
+		c.AddStatMod(StatMod{Key: k.electro, Dur: dur, Hitlag: true, Stat: attributes.ElectroP, Fn: s.fieldFn[i]})
+		c.AddStatus(k.field, dur, true)
+	}
+}
+
+// applied is a hit with an element that is about to react.
+func (s *Sim) applied(h *Hit) {
+	st := &s.stellar
+	if h.Element != attributes.Electro && h.Element != attributes.Cryo || h.Durability <= zero {
+		return
+	}
+	c := s.Chars[h.ActorIndex]
+	if c.StatusIsActive(s.stK.fieldICD) {
+		return
+	}
+	c.AddStatus(s.stK.fieldICD, 6, true)
+	st.record = min(st.record+1, maxStellar)
+}
+
+// ExtendStatusTo makes a status last at least dur frames from now.
+func (c *Char) ExtendStatusTo(k Key, dur int) {
+	if e := c.status.st[k]; e.end() != -1 && int(e.end())-c.S.F < dur {
+		c.AddStatus(k, dur, false)
+	}
+}
+
+func (s *Sim) tryStellarSwirl(h *Hit, m aura) bool {
+	e, st := &s.enemy, &s.stellar
+	if h.Durability < zero || e.max(m) < zero {
+		return false
+	}
+	h.Reacted = true
+	s.emit(StellarSwirl, h)
+
+	for _, c := range s.Chars {
+		c.ExtendStatusTo(s.stK.radiance, 8*60)
+	}
+	who := 1 << h.ActorIndex
+	for i, d := range e.dur[m] {
+		if d > zero {
+			who |= 1 << i
+		}
+	}
+	s.After(s.fnStellar, h.ActorIndex|who<<4, 3)
+	st.contributions |= who
+	st.owner = h.ActorIndex
+	st.vortexStacks = min(st.vortexStacks+1, maxVortex)
+	if st.vortexSrc == 0 {
+		last := s.lastGadgetTick()
+		st.vortexSrc = last + 1
+		s.gq.add(last, s.fnVortex, last+1, vortexLife)
+	}
+	if st.vortexStacks >= maxVortex {
+		s.detonate()
+	}
+	h.Durability -= e.reduce(h.Durability, 0.5, m)
+	return true
+}
+
+func (s *Sim) vortexOver(src int) {
+	if s.stellar.vortexSrc == src {
+		s.detonate()
+	}
+}
+
+func (s *Sim) stellarHit(arg int) {
+	s.contribute(arg>>4, Info{
+		ActorIndex:       arg & 15,
+		Abil:             "Stellar Swirl",
+		Mult:             0.75,
+		AttackTag:        attacks.AttackTagReactionStellarSwirl,
+		StrikeType:       attacks.StrikeTypeDefault,
+		Element:          attributes.Anemo,
+		IgnoreDefPercent: 1,
+	})
+}
+
+func (s *Sim) detonate() {
+	st := &s.stellar
+	who := st.contributions
+	n := st.vortexStacks
+	st.contributions, st.vortexSrc = 0, 0
+	s.contribute(who, Info{
+		ActorIndex:       st.owner,
+		Abil:             "Stellar Swirl Detonation",
+		Mult:             vortexMult[n],
+		AttackTag:        attacks.AttackTagReactionStellarSwirl,
+		StrikeType:       attacks.StrikeTypeDefault,
+		Element:          attributes.Cryo,
+		Durability:       25,
+		IgnoreDefPercent: 1,
+	})
+	st.vortexStacks = 0
+}
+
+// contribute is QueueSpecialReactionAttack without delays.
+func (s *Sim) contribute(who int, ai Info) {
+	type part struct {
+		dmg  float64
+		crit bool
+	}
+	var parts [maxChars]part
+	n := 0
+	h := s.newHit(&ai, nil)
+	var stats [maxChars]attributes.Stats
+	for i, c := range s.Chars {
+		if who>>i&1 != 0 {
+			a := ai
+			a.ActorIndex = i
+			c.Snapshot(&a, &stats[i])
+		}
+	}
+	for i, c := range s.Chars {
+		if who>>i&1 == 0 {
+			continue
+		}
+		h.Info, h.Stats, h.Lvl = ai, stats[i], c.Base.Level
+		h.ActorIndex = i
+		for _, f := range s.on.contrib {
+			f(h)
+		}
+		x := info.AttackInfo{AttackTag: h.AttackTag, BaseDmgBonus: h.BaseDmgBonus, FlatDmg: h.FlatDmg, Elevation: h.Elevation}
+		p := part{dmg: combat.CalcSpecialReactionDmg(c.Base.Level, c.ReactBonus(&h.Info), x, h.Stats[attributes.EM]) * ai.Mult}
+		if s.Rand.Float64() <= h.Stats[attributes.CR] {
+			p.dmg *= 1 + h.Stats[attributes.CD]
+			p.crit = true
+		}
+		k := n
+		for ; k > 0 && parts[k-1].dmg < p.dmg; k-- {
+			parts[k] = parts[k-1]
+		}
+		parts[k] = p
+		n++
+	}
+	s.drop(h)
+	if n == 0 {
+		return
+	}
+	for i, m := range [maxChars]float64{0.6, 0.3, 0.05, 0.05} {
+		if i < n {
+			ai.FlatDmg += parts[i].dmg * m
+		}
+	}
+	h = s.newHit(&ai, nil)
+	h.Stats, h.Lvl = attributes.Stats{}, 0
+	if parts[0].crit {
+		h.Stats[attributes.CR] = 1
+	}
+	s.apply(h)
+}
+
+// calcDirect is the damage of a talent that counts as a stellar reaction.
+func (s *Sim) calcDirect(h *Hit, group float64) (float64, bool) {
+	st := &h.Stats
+	dmg := h.Mult * h.base() * (1 + h.BaseDmgBonus)
+	switch h.AttackTag {
+	case attacks.AttackTagDirectStellarConduct:
+		dmg *= reactable.StellarconductMult[s.stellar.stacks]
+	case attacks.AttackTagDirectStellarSwirl:
+	default:
+		panic("flat: lunar damage")
+	}
+	em := st[attributes.EM]
+	dmg *= 1 + (6*em)/(2000+em) + s.Chars[h.ActorIndex].ReactBonus(&h.Info)
+	dmg += h.FlatDmg
+	dmg *= s.defMult(h)
+	dmg *= s.resMult(h)
+	dmg *= group
+	dmg *= 1 + h.Elevation
+	cr := &st[attributes.CR]
+	*cr = min(max(*cr, 0), 1)
+	if h.HitWeakPoint || s.Rand.Float64() <= *cr {
+		return dmg * (1 + st[attributes.CD]), true
+	}
+	return dmg, false
+}
