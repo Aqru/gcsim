@@ -73,6 +73,15 @@ func (s *Sim) RadianceSwirl() Key { return s.stK.radiance }
 // OnContribution runs once for every character of a stellar swirl.
 func (s *Sim) OnContribution(f func(h *Hit)) { s.on.contrib = append(s.on.contrib, f) }
 
+// OnVortex runs when a stellar vortex appears.
+func (s *Sim) OnVortex(f func()) { s.on.vortex = append(s.on.vortex, f) }
+
+// OnDetonate runs right after a stellar vortex has exploded.
+func (s *Sim) OnDetonate(f func()) { s.on.detonate = append(s.on.detonate, f) }
+
+// HasVortex tells whether there is one on the field.
+func (s *Sim) HasVortex() bool { return s.stellar.vortexSrc != 0 }
+
 func (s *Sim) stellarInit() {
 	s.stK = stellarKeys{
 		s.Key(reactable.PolestarFieldKey), s.Key(reactable.PolestarFieldKey + "-icd"), s.Key(reactable.PolestarFieldKey + "-cryo"),
@@ -181,6 +190,9 @@ func (s *Sim) tryStellarSwirl(h *Hit, m aura) bool {
 			st.vortexStacks = max(st.vortexStacks, n)
 		}
 		s.gq.add(last, s.fnVortex, last+1, vortexLife)
+		for _, f := range s.on.vortex {
+			f()
+		}
 	}
 	if st.vortexStacks >= maxVortex {
 		s.detonate()
@@ -223,6 +235,9 @@ func (s *Sim) detonate() {
 		IgnoreDefPercent: 1,
 	})
 	st.vortexStacks = 0
+	for _, f := range s.on.detonate {
+		f()
+	}
 }
 
 // contribute is QueueSpecialReactionAttack without delays.

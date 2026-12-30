@@ -151,6 +151,8 @@ type handlers struct {
 	consume   []func(char int, points float64)
 	broken    []func(*Shield)
 	contrib   []func(h *Hit)
+	vortex    []func()
+	detonate  []func()
 	exec      []func(char int, a action.Action)
 	use       [action.EndActionType][]func()
 }
