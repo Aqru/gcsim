@@ -11,12 +11,15 @@ import (
 	"github.com/genshinsim/gcsim/pkg/core/info"
 )
 
+// Frames come from the times of hits in a recording of game 7.3, 60 fps: the buttons were pressed again and again,
+// 5 strings in honor (within 1 frame of each other), 9 to 67 gaps of every kind with the bow (within about 2 of the median).
+// Only hits are seen. Where between two hits the next attack starts is an assumption, the time from hit to hit is not.
 var (
 	attackFrames   [][]int
-	attackHitmarks = [][]int{{17}, {25}, {11, 26}, {15, 24, 35}, {17}}
+	attackHitmarks = [][]int{{12}, {15}, {11, 13}, {15, 15, 17}, {17}}
 
 	attackHonorFrames      [][]int
-	attackHonorHitmarks    = [][]int{{8}, {6, 6 + 14}, {14}, {12, 12 + 8, 12 + 8 + 10}, {32, 32, 32}}
+	attackHonorHitmarks    = [][]int{{7}, {6, 6 + 15}, {14}, {12, 12 + 15, 12 + 15 + 8}, {32, 32 + 9, 32 + 9 + 9}}
 	attackHonorHitHaltTime = []float64{0.02, 0.03, 0.03, 0.03, 0.03}
 )
 
@@ -25,19 +28,19 @@ const normalHitNum = 5
 func init() {
 	attackFrames = make([][]int, normalHitNum)
 
-	attackFrames[0] = frames.InitNormalCancelSlice(attackHitmarks[0][0], 35)
-	attackFrames[1] = frames.InitNormalCancelSlice(attackHitmarks[1][0], 26)
-	attackFrames[2] = frames.InitNormalCancelSlice(attackHitmarks[2][1], 39)
-	attackFrames[3] = frames.InitNormalCancelSlice(attackHitmarks[3][2], 44)
-	attackFrames[4] = frames.InitNormalCancelSlice(attackHitmarks[4][0], 52)
+	attackFrames[0] = frames.InitNormalCancelSlice(attackHitmarks[0][0], 17)
+	attackFrames[1] = frames.InitNormalCancelSlice(attackHitmarks[1][0], 37)
+	attackFrames[2] = frames.InitNormalCancelSlice(attackHitmarks[2][1], 24)
+	attackFrames[3] = frames.InitNormalCancelSlice(attackHitmarks[3][2], 58)
+	attackFrames[4] = frames.InitNormalCancelSlice(attackHitmarks[4][0], 41)
 
 	attackHonorFrames = make([][]int, normalHitNum)
 
-	attackHonorFrames[0] = frames.InitNormalCancelSlice(attackHonorHitmarks[0][0], 14)
-	attackHonorFrames[1] = frames.InitNormalCancelSlice(attackHonorHitmarks[1][1], 28)
-	attackHonorFrames[2] = frames.InitNormalCancelSlice(attackHonorHitmarks[2][0], 26)
-	attackHonorFrames[3] = frames.InitNormalCancelSlice(attackHonorHitmarks[3][2], 40)
-	attackHonorFrames[4] = frames.InitNormalCancelSlice(attackHonorHitmarks[4][0], 72)
+	attackHonorFrames[0] = frames.InitNormalCancelSlice(attackHonorHitmarks[0][0], 16)
+	attackHonorFrames[1] = frames.InitNormalCancelSlice(attackHonorHitmarks[1][1], 31)
+	attackHonorFrames[2] = frames.InitNormalCancelSlice(attackHonorHitmarks[2][0], 30)
+	attackHonorFrames[3] = frames.InitNormalCancelSlice(attackHonorHitmarks[3][2], 42)
+	attackHonorFrames[4] = frames.InitNormalCancelSlice(attackHonorHitmarks[4][2], 75)
 }
 
 func (c *char) Attack(p map[string]int) (action.Info, error) {
