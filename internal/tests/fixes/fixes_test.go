@@ -118,6 +118,19 @@ func TestMizukiC6CritIsCapped(t *testing.T) {
 	}
 }
 
+func TestNeuvilletteA4FromTheFirstHit(t *testing.T) {
+	const script = "neuvillette skill; wait(60);"
+	for hp, want := range map[string]float64{"": 0.3, "start_hp%=50": 0.12, "start_hp%=20": 0} {
+		h := play(t, []member{{name: "neuvillette", weapon: "apprenticesnotes", params: hp}}, 1, 0.3, script, nil).named("O Tears, I Shall Repay")
+		if len(h) != 1 {
+			t.Fatalf("%q: %v hits, want 1", hp, len(h))
+		}
+		if got := h[0].Snapshot.Stats[attributes.HydroP]; math.Abs(got-want) > 1e-6 {
+			t.Errorf("%q: Hydro DMG bonus of the first hit %v, want %v", hp, got, want)
+		}
+	}
+}
+
 func TestKleeAndAlbedoAreHexerei(t *testing.T) {
 	r := play(t, []member{{name: "klee", weapon: "apprenticesnotes"}, {name: "albedo", weapon: "dullblade"}}, 1, 0.3, "klee attack;", nil)
 	if got := r.c.Player.GetHexereiCount(); got != 2 {
@@ -499,4 +512,17 @@ func TestYelanBurstTravelStaysInItsBurst(t *testing.T) {
 	all("default", dice(plain), 20)
 	all("travel=45", dice("yelan burst[travel=45]; while 1 { yelan attack; }"), 45)
 	all("default after travel=45", dice(plain), 20)
+}
+
+func TestDurinDarkSkillHitsHaveTheirOwnMultipliers(t *testing.T) {
+	h := play(t, []member{{name: "durin", weapon: "dullblade", talent: "1,1,1"}}, 1, 0.3, "durin skill, attack; wait(60);", nil).named("Denial of Darkness")
+	want := []float64{0.7224, 0.532, 0.646}
+	if len(h) != len(want) {
+		t.Fatalf("%v hits, want %v", len(h), len(want))
+	}
+	for i, w := range want {
+		if got := h[i].Info.Mult; math.Abs(got-w) > 1e-3 {
+			t.Errorf("hit %v: multiplier %v, want %v", i+1, got, w)
+		}
+	}
 }

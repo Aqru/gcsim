@@ -105,7 +105,11 @@ func (c *char) a4() {
 		c.updateA4()
 	}, "neuv-a4-update-on-heal")
 
-	c.updateA4()
+	// The starting HP is set only after Init. One frame later keeps the bonus out of the stats
+	// listed for the character before the fight, and nothing can hit that early.
+	c.Core.Events.Subscribe(event.OnInitialize, func(args ...any) {
+		c.Core.Tasks.Add(c.updateA4, 1)
+	}, "neuv-a4-start")
 }
 
 func (c *char) updateA4() {
