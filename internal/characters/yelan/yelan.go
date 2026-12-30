@@ -25,6 +25,7 @@ type char struct {
 	c2icd        int
 	c6count      int
 	c4count      int // keep track of number of enemies tagged
+	burstTravel  int // travel time of the dice of the burst that is active
 	burstWatcher *minazuki.Watcher
 }
 

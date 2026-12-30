@@ -461,3 +461,42 @@ func TestGeoTravelerRockfell(t *testing.T) {
 		}
 	}
 }
+
+// The travel time of Yelan's dice belongs to one burst: it must not reach later bursts or later sims of the process.
+func TestYelanBurstTravelStaysInItsBurst(t *testing.T) {
+	yelan := []member{{name: "yelan", weapon: "favoniuswarbow"}}
+	// frames between the start of a throw and its first hit
+	dice := func(script string) []int {
+		var r []int
+		last := 0
+		seen := map[int]bool{}
+		play(t, yelan, 1, 0, script, func(c *core.Core) {
+			if last == 0 {
+				last = 1
+				c.Events.Subscribe(event.OnEnemyDamage, func(args ...any) {
+					a := args[1].(*info.AttackEvent)
+					if a.Info.Abil == "Exquisite Throw" && !seen[a.SourceFrame] {
+						seen[a.SourceFrame] = true
+						r = append(r, c.F-a.SourceFrame)
+					}
+				}, "test-dice")
+			}
+		})
+		if len(r) == 0 {
+			t.Fatal("no dice")
+		}
+		return r
+	}
+	all := func(what string, got []int, want int) {
+		t.Helper()
+		for _, d := range got {
+			if d != want {
+				t.Fatalf("%v: dice land after %v frames, want %v", what, got, want)
+			}
+		}
+	}
+	plain := "yelan burst; while 1 { yelan attack; }"
+	all("default", dice(plain), 20)
+	all("travel=45", dice("yelan burst[travel=45]; while 1 { yelan attack; }"), 45)
+	all("default after travel=45", dice(plain), 20)
+}
