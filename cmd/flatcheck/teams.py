@@ -1,6 +1,7 @@
 """teams.py <seed> <n> <out.json.gz>: random teams of the ported characters, their gear, constellations and scripts.
 
-Environment: NEW="mavuika yelan" puts one or more of these into every team, GEAR="set1 set2" limits the sets."""
+Environment: NEW="mavuika yelan" puts one or more of these into every team, GEAR="set1 set2" limits the sets,
+SCRIPTS=file is a JSON list of rotations (config text from `active` on): half of the teams play one of them, on random gear."""
 import random,sys,json,gzip
 R=random.Random(int(sys.argv[1]))
 W=dict(spear="blackcliffpole thecatch dialoguesofthedesertsages favoniuslance songofthevigil dragonsbane skywardspine crimsonmoonssemblance blacktassel missivewindspear halberd whitetassel deathmatch balladofthefjords dragonspinespear footprintoftherainbow vortexvanquisher symphonistofscents fracturedhalo".split(),
@@ -20,7 +21,7 @@ HOLD=dict(escoffier=["[travel=1]","[travel=20]"],anastasya=["[hold=1]"],mitya=["
 def char(c):
     L=R.choice([1,20,40,50,60,70,80,90]); M=R.choice([m for m in(20,40,50,60,70,80,90) if m>=L][:2])
     o=[f"{c} char lvl={L}/{M} cons={R.choice([0,1,2,3,4,5,6,6])} talent={R.randint(1,10)},{R.randint(1,10)},{R.randint(1,10)};",
-       f'{c} add weapon="{R.choice(W[C[c]])}" refine={R.randint(1,5)} lvl=90/90;'.replace('serpentspine"','serpentspine" +params=[stacks=%d]'%R.randint(0,5))]
+       f'{c} add weapon="{R.choice(W[C[c]])}" refine={R.randint(1,5)} lvl={R.choice(["1/20","20/40","50/60","70/70","80/90"]+["90/90"]*5)};'.replace('serpentspine"','serpentspine" +params=[stacks=%d]'%R.randint(0,5))]
     if R.random()<.7: o.append(f'{c} add set="{R.choice(S)}" count=4;')
     elif R.random()<.8: o+= [f'{c} add set="{x}" count=2;' for x in R.sample(S,2)]
     st=["atk=311","hp=4780"]
@@ -130,18 +131,26 @@ def script(t):
     o+=["while 1 {"]+[x for _ in range(2) for x in lines(t,[],0,fns,0)]+[f"  {R.choice(t)} attack;","}"]
     if R.random()<.2: o=[x for x in o]
     return o
+LIB=[]
+if os.environ.get("SCRIPTS"):
+    import re
+    for x in json.load(open(os.environ["SCRIPTS"])):
+        t=[c for c in C if re.search(r"\b%s\b"%c,x)]
+        if len(t)==4 and (not NEW or set(NEW)&set(t)): LIB.append((t,x))
 def job():
+    known=LIB and R.random()<.5
     t=R.sample(list(C),4)
     if NEW:
         t=R.sample(NEW,R.randint(1,min(len(NEW),4))); t+=R.sample([x for x in C if x not in t],4-len(t)); R.shuffle(t)
     if "luminecryo" in t and "aethercryo" in t: t[t.index("aethercryo")]=R.choice([x for x in C if x not in t])
+    if known: t,known=R.choice(LIB)
     res=" ".join(f"{e}={R.choice([.1,.1,-.2,.5,.8])}" for e in "pyro hydro electro dendro anemo geo cryo physical".split())
     o=[f"options iteration=1 duration={R.choice([30,60,90,90,120])} swap_delay={R.choice([1,4,12,12])};",
        f"target lvl={R.choice([80,95,100,103])} {res} radius={R.choice([.5,1,2,2,3])} pos=0,{R.choice([1.0,2.0,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.6])} particle_threshold={R.choice([50000,250000,1000000])} particle_drop_count=1;"]
     if R.random()<.7: o.append(R.choice(["energy every interval=480,720 amount=1;","energy every interval=300,300 amount=3;","energy every interval=100,200 amount=4;"]))
     for c in t: o+=char(c)
-    x=script(t)
-    if {"odette","sandrone"}&set(t): x=[l.replace("jump","dash") for l in x]
+    x=known.split("\n") if known else script(t)
+    if not known and R.random()<.7 and {"odette","sandrone"}&set(t): x=[l.replace("jump","dash") for l in x]
     o+=x
     return "\n".join(o)
 json.dump([job() for i in range(int(sys.argv[2]))],gzip.open(sys.argv[3],"wt"))

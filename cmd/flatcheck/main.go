@@ -1,9 +1,12 @@
 // Command flatcheck plays the same fights on gcsim and on the flat engine and compares them hit by hit: frame, character,
-// name and damage of every hit, then the total, the energy and the HP at the end. Equal means equal in every bit.
+// name and damage of every hit; at every action the energy, HP and cooldowns of all, the stamina and the auras of the enemy;
+// then the total, the energy and the HP at the end. Equal means equal in every bit.
 //
 //	python3 cmd/flatcheck/teams.py <seed> <n> teams.json.gz
 //	flatcheck -teams teams.json.gz -seed <seed>
 //	flatcheck -teams teams.json.gz -seed <seed> -one 17     the first difference of one team
+//	flatcheck -teams teams.json.gz -seed <seed> -shrink 17  the same, after cutting the team down to what still differs
+//	flatcheck ... -cover cover.json                         add what was played to a file, -report cover.json says what is thin
 //
 // It fails if a fight differs, if a port is off because gcsim has changed since, or if fewer teams than -min were played.
 package main
@@ -41,11 +44,15 @@ type record struct {
 	hash  uint64
 	keep  bool
 	lines []string
+	hits  map[string]bool // character and name of the hits, for the coverage; nil = not asked for
 }
 
 func (r *record) mix(x uint64) { r.hash = (r.hash ^ x) * 1099511628211; r.hash ^= r.hash >> 29 }
 
 func (r *record) hit(f, char int, abil string, dmg float64) {
+	if r.hits != nil {
+		r.hits[fmt.Sprint(char, " ", abil)] = true
+	}
 	r.mix(uint64(f))
 	r.mix(uint64(char))
 	r.mix(math.Float64bits(dmg))
@@ -57,9 +64,26 @@ func (r *record) hit(f, char int, abil string, dmg float64) {
 	}
 }
 
-func (r *record) act(f, char int, a action.Action) {
+// state is what an action finds: energy, HP and cooldowns of all four, the stamina, the auras of the enemy.
+type state struct {
+	chars [info.MaxChars][4]float64
+	stam  float64
+	auras [9]float64
+}
+
+func (r *record) act(f, char int, a action.Action, s *state) {
+	r.mix(uint64(f)<<16 | uint64(char)<<8 | uint64(a))
+	for i := range s.chars {
+		for _, x := range s.chars[i] {
+			r.mix(math.Float64bits(x))
+		}
+	}
+	r.mix(math.Float64bits(s.stam))
+	for _, x := range s.auras {
+		r.mix(math.Float64bits(x))
+	}
 	if r.keep {
-		r.lines = append(r.lines, fmt.Sprintf("%5d  %d  do %v", f, char, a))
+		r.lines = append(r.lines, fmt.Sprintf("%5d  %d  do %v  %v", f, char, a, *s))
 	}
 }
 
@@ -115,7 +139,18 @@ func (t *team) gcsim(seed int64, r *record) error {
 		r.hit(c.F, a.Info.ActorIndex, a.Info.Abil, args[2].(float64))
 	}, "flatcheck-hit")
 	c.Events.Subscribe(event.OnActionExec, func(args ...any) {
-		r.act(c.F, args[0].(int), args[1].(action.Action))
+		var x state
+		for i, ch := range c.Player.Chars() {
+			x.chars[i] = [4]float64{ch.Energy, ch.CurrentHPRatio(), float64(ch.Cooldown(action.ActionSkill)), float64(ch.Cooldown(action.ActionBurst))}
+		}
+		x.stam = c.Player.Stam
+		e := c.Combat.Enemy(0).(info.Reactable)
+		for i, m := range auraKeys {
+			if d := e.GetAuraDurability(m); d >= info.ZeroDur {
+				x.auras[i] = float64(d)
+			}
+		}
+		r.act(c.F, args[0].(int), args[1].(action.Action), &x)
 	}, "flatcheck-act")
 	if seed%2 == 0 {
 		watchGcsim(c, r)
@@ -150,7 +185,8 @@ func (t *team) flat(seed int64, r *record) error {
 		watchFlat(s, r)
 	}
 	_, _ = s.Run(seed + 1) // only its traces matter
-	*r = record{hash: seed0, keep: r.keep}
+	clear(r.hits)
+	*r = record{hash: seed0, keep: r.keep, hits: r.hits}
 	if _, err := s.Run(seed); err != nil {
 		r.failed()
 		return nil
@@ -164,7 +200,20 @@ func (t *team) flat(seed int64, r *record) error {
 }
 
 func (r *record) actOf(s *flat.Sim) func(int, action.Action) {
-	return func(char int, a action.Action) { r.act(s.F, char, a) }
+	return func(char int, a action.Action) {
+		var x state
+		for i, c := range s.Chars {
+			x.chars[i] = [4]float64{c.Energy, c.HPRatio(), float64(c.Cooldown(action.ActionSkill)), float64(c.Cooldown(action.ActionBurst))}
+		}
+		x.stam, x.auras = s.Stam(), s.EnemyAuras()
+		r.act(s.F, char, a, &x)
+	}
+}
+
+// in the order of the flat engine
+var auraKeys = [...]info.ReactionModKey{
+	info.ReactionModKeyElectro, info.ReactionModKeyPyro, info.ReactionModKeyCryo, info.ReactionModKeyHydro, info.ReactionModKeyBurningFuel,
+	info.ReactionModKeyDendro, info.ReactionModKeyQuicken, info.ReactionModKeyFrozen, info.ReactionModKeyBurning,
 }
 
 const seed0 = 14695981039346656037
@@ -175,6 +224,7 @@ type verdict struct {
 	refused string
 	err     error
 	a, b    record
+	list    *info.ActionList
 }
 
 func play(cfg string, seed int64, keep bool) (v verdict) { //nolint:nonamedreturns // set after a panic
@@ -188,6 +238,10 @@ func play(cfg string, seed int64, keep bool) (v verdict) { //nolint:nonamedretur
 	if err != nil {
 		v.err = err
 		return v
+	}
+	v.list = t.list
+	if cover != nil {
+		v.b.hits = map[string]bool{}
 	}
 	if err := t.flat(seed, &v.b); err != nil {
 		var u flat.Unsupported
@@ -234,6 +288,7 @@ func showOne(cfg string, v *verdict) {
 		i++
 	}
 	if v.same || v.refused != "" || v.err != nil {
+		fmt.Println(strings.Join(v.a.lines[max(0, len(v.a.lines)-8):], "\n"))
 		fmt.Println("same:", v.same, "refused:", v.refused, "error:", v.err)
 		return
 	}
@@ -247,11 +302,36 @@ func main() {
 	one := flag.Int("one", -1, "only this team, and show where the engines part")
 	least := flag.Int("min", 1, "fail if the flat engine took fewer teams")
 	why := flag.Bool("why", false, "count the reasons of the teams that were refused")
+	small := flag.Int("shrink", -1, "cut this team down while it still differs, then show it as -one does")
+	coverTo := flag.String("cover", "", "JSON file to add the coverage of this run to")
+	report := flag.String("report", "", "print what is thin in a coverage file, nothing else")
 	flag.Parse()
+	if *report != "" {
+		c, err := readCoverage(*report)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(2)
+		}
+		c.report(os.Stdout)
+		return
+	}
 	cfgs, err := read(*path)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(2)
+	}
+	if *small >= 0 {
+		s := *seed + int64(*small)
+		cfg := shrink(cfgs[*small], func(cfg string) bool { return differs(cfg, s) })
+		v := play(cfg, s, true)
+		showOne(cfg, &v)
+		return
+	}
+	if *coverTo != "" {
+		if cover, err = readCoverage(*coverTo); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(2)
+		}
 	}
 	if *one >= 0 {
 		v := play(cfgs[*one], *seed+int64(*one), true)
@@ -266,7 +346,10 @@ func main() {
 		go func() {
 			defer wg.Done()
 			for i := range next {
-				res[i] = play(cfgs[i], *seed+int64(i), false)
+				v := play(cfgs[i], *seed+int64(i), false)
+				cover.add(&v)
+				v.list, v.b.hits = nil, nil
+				res[i] = v
 			}
 		}()
 	}
@@ -300,6 +383,10 @@ func main() {
 		if *why || strings.Contains(k, "has changed since") {
 			fmt.Println(refused[k], k)
 		}
+	}
+	if err := cover.write(*coverTo); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
 	}
 	fmt.Printf("%d teams, %d on the flat engine, %d bad\n", len(cfgs), played, bad)
 	if bad > 0 || played < *least {

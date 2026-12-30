@@ -130,8 +130,8 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 		c.hp = 1
 	}
 	s.compile(script)
-	if s.stellarSwirl && s.jumps {
-		Refuse("a stellar vortex can throw a jumping character up")
+	if s.stellarSwirl && s.jumps && s.plunges {
+		Refuse("a plunge of a character that a stellar vortex may have thrown up")
 	}
 	s.keep()
 	return s, nil

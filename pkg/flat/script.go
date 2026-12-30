@@ -687,6 +687,7 @@ func (c *compiler) execute(v *ast.CallExpr, sc *scope) stmtFn {
 		Refuse("%v of %v", a, c.s.Chars[char].Base.Key)
 	}
 	c.s.jumps = c.s.jumps || a == action.ActionJump
+	c.s.plunges = c.s.plunges || a == action.ActionLowPlunge || a == action.ActionHighPlunge
 	if a == action.ActionWalk {
 		for k := range params {
 			if k != "f" {

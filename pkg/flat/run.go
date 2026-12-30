@@ -335,6 +335,10 @@ func (s *Sim) do(char int, a action.Action, p Params) bool {
 			}
 		}
 	}
+	if s.airborne { // nobody who can be thrown up can plunge, see New
+		s.err = player.ErrInvalidAirborneAction
+		return false
+	}
 	if a == action.ActionSwap && char == s.active {
 		return true
 	}
@@ -513,12 +517,35 @@ func (c *Char) defaultMoves() {
 		}
 		return Anim{Fn: func(action.Action) int { return n }, Length: n, CanQueue: n, State: action.WalkState}
 	}
+	// a stellar vortex can throw a jumping character up, and then only a plunge is left
+	high := func(action.Action) int { return 60 }
+	maybe := func(f []int) func(action.Action) int {
+		return func(a action.Action) int {
+			if s.airborne && s.jumpMod>>c.Index&1 != 0 {
+				return 60
+			}
+			return f[a]
+		}
+	}
+	plainHigh, afterHigh := maybe(plain), maybe(after)
 	c.Jump = func(Params) Anim {
 		f := plain
 		if s.last.action == action.ActionDash {
 			f = after
 		}
-		return Anim{Frames: f, Length: 60, CanQueue: low, State: action.JumpState}
+		if !s.stellarSwirl {
+			return Anim{Frames: f, Length: 60, CanQueue: low, State: action.JumpState}
+		}
+		if s.StatusDuration(s.stK.thrown) > 0 {
+			s.airborne = true
+			s.StatusDelete(s.stK.thrown)
+			return Anim{Fn: high, Length: 60, CanQueue: low, State: action.JumpState}
+		}
+		r := Anim{Fn: plainHigh, Length: 60, CanQueue: low, State: action.JumpState}
+		if s.last.action == action.ActionDash {
+			r.Fn = afterHigh
+		}
+		return r
 	}
 }
 

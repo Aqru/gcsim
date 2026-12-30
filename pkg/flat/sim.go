@@ -56,6 +56,7 @@ type Sim struct {
 	stK          stellarKeys
 	fieldFn      [maxChars]func() float64
 	jumps        bool // the script has a jump
+	plunges      bool // or a plunge
 	rules        stellarRules
 	conduct      bool            // superconduct is stellar
 	homes        map[string]bool // directories of the ports on the team
@@ -124,7 +125,9 @@ type state struct {
 	geoSrc    int // geo resonance
 	geoOn     bool
 	stellar   stellar
-	ticked    int // the last frame gadgets ticked in
+	ticked    int  // the last frame gadgets ticked in
+	airborne  bool // thrown up by a stellar vortex
+	jumpMod   int  // bits of characters whose jumps a vortex has changed
 }
 
 type particle struct {

@@ -261,6 +261,18 @@ func (a *auras) tickBurning() {
 	}
 }
 
+// EnemyAuras is for checks: the largest durability of every aura, in the order of info.ReactionModKey.
+func (s *Sim) EnemyAuras() [nAura]float64 {
+	s.enemy.sync()
+	var x [nAura]float64
+	for m := range nAura {
+		if d := s.enemy.max(m); d >= zero {
+			x[m] = d
+		}
+	}
+	return x
+}
+
 // AuraContains tells whether the enemy carries one of the elements.
 func (s *Sim) AuraContains(ele ...attributes.Element) bool {
 	e := &s.enemy

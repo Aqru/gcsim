@@ -1,10 +1,12 @@
 package flat
 
 import (
+	"github.com/genshinsim/gcsim/pkg/core/action"
 	"github.com/genshinsim/gcsim/pkg/core/attacks"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/combat"
 	"github.com/genshinsim/gcsim/pkg/core/info"
+	"github.com/genshinsim/gcsim/pkg/core/player"
 	"github.com/genshinsim/gcsim/pkg/reactable"
 )
 
@@ -25,7 +27,7 @@ var contribMult = [maxChars]float64{0.6, 0.3, 0.05, 0.05}
 var vortexMult = [...]float64{0, 2, 2, 3, 3, 3, 3}
 
 type (
-	stellarKeys struct{ field, fieldICD, cryo, electro, shred, radiance, init Key }
+	stellarKeys struct{ field, fieldICD, cryo, electro, shred, radiance, init, thrown Key }
 
 	// stellarRules are what characters change about the reactions for the whole fight.
 	stellarRules struct {
@@ -89,7 +91,7 @@ func (s *Sim) stellarInit() {
 	s.stK = stellarKeys{
 		s.Key(reactable.PolestarFieldKey), s.Key(reactable.PolestarFieldKey + "-icd"), s.Key(reactable.PolestarFieldKey + "-cryo"),
 		s.Key(reactable.PolestarFieldKey + "-electro"), s.Key(reactable.StellarConductShredKey), s.Key(reactable.RadianceSwirlKey),
-		s.Key(reactable.StellarSwirlInitStacksKey + "-cd"),
+		s.Key(reactable.StellarSwirlInitStacksKey + "-cd"), s.Key(player.StellarSwirlAirborneBuff),
 	}
 	s.fnField, s.fnVortex, s.fnStellar = s.thinkField, s.vortexOver, s.stellarHit
 }
@@ -238,6 +240,16 @@ func (s *Sim) detonate() {
 		IgnoreDefPercent: 1,
 	})
 	st.vortexStacks = 0
+	s.StatusAdd(s.stK.thrown, 5*60)
+	if s.animState == action.JumpState { // the template of every character looks, the first to throw stops the rest
+		for i := range s.Chars {
+			if s.airborne {
+				break
+			}
+			s.jumpMod |= 1 << i
+			s.airborne = s.F-s.StateStart() <= 10
+		}
+	}
 	for _, f := range s.on.detonate {
 		f()
 	}
