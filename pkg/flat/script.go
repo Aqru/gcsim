@@ -699,8 +699,10 @@ func (c *compiler) execute(v *ast.CallExpr, sc *scope) stmtFn {
 		Refuse("parameters of %v of %v", a, c.s.Chars[char].Base.Key)
 	}
 	return func(s *Sim) flow {
-		if s.active != char && !s.do(char, action.ActionSwap, nil) {
-			return flowStop
+		for s.active != char { // a swap to a sealed character may break the seal instead
+			if !s.do(char, action.ActionSwap, nil) {
+				return flowStop
+			}
 		}
 		if !s.do(char, a, params) {
 			return flowStop

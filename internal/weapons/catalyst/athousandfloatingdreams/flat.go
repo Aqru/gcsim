@@ -20,9 +20,11 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			other++
 		}
 	}
-	c.AddStatMod(flat.StatMod{Key: s.Key("a-thousand-floating-dreams"), Dur: -1, Stat: attributes.EM, Val: (24 + r*8) * float64(same)})
-	c.AddStatMod(flat.StatMod{Key: s.Key("a-thousand-floating-dreams-dmg"), Dur: -1, Stat: attributes.EleToDmgP(c.Base.Element), Val: (0.06 + r*0.04) * float64(other)})
+	em, dmg := 0.0, 0.0 // known from Init on: a character can look at its stats before
+	c.AddStatMod(flat.StatMod{Key: s.Key("a-thousand-floating-dreams"), Dur: -1, Stat: attributes.EM, Fn: func() float64 { return em }})
+	c.AddStatMod(flat.StatMod{Key: s.Key("a-thousand-floating-dreams-dmg"), Dur: -1, Stat: attributes.EleToDmgP(c.Base.Element), Fn: func() float64 { return dmg }})
 	return func() {
+		em, dmg = (24+r*8)*float64(same), (0.06+r*0.04)*float64(other)
 		party := flat.StatMod{Key: s.Key("a-thousand-floating-dreams-party-" + c.Base.Key.String()), Dur: -1, Stat: attributes.EM, Val: 38 + r*2}
 		for _, x := range s.Chars {
 			if x != c {

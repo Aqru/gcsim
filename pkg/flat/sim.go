@@ -55,7 +55,8 @@ type Sim struct {
 	nightsoul    Key
 	stK          stellarKeys
 	fieldFn      [maxChars]func() float64
-	jumps        bool            // the script has a jump
+	jumps        bool // the script has a jump
+	rules        stellarRules
 	conduct      bool            // superconduct is stellar
 	homes        map[string]bool // directories of the ports on the team
 	starting     bool            // see StartsNormal
@@ -313,6 +314,8 @@ type Char struct {
 	Stam func(a action.Action) float64
 	// Ready, if set, makes an action ready whatever its cooldown is
 	Ready func(a action.Action) bool
+	// ReadyWith, if set, knows better than ActionReady whether an action with parameters is ready
+	ReadyWith func(a action.Action, p Params) (ready, known bool)
 	// Blocked, if set, makes an action not ready whatever its cooldown is
 	Blocked func(a action.Action) bool
 	// NoHeal, if set, tells when a heal gives the character nothing
@@ -329,7 +332,7 @@ type Char struct {
 	N0Xingqiu, N0Yelan int
 	ParticleDelay      int
 	fnDash             Fn
-	dashLen            int
+	dashLen, dashJump  int
 
 	talents [3]int
 	wparams Params // of the weapon, until it is asked for them
@@ -353,7 +356,11 @@ type charState struct {
 	infusion      infusion
 	dashCD        int
 	dashLock      bool
-	status        statuses
+	// Sealed characters can't be swapped to; with a SealBreaker the swap is a skill of the active
+	// character with these parameters
+	Sealed      bool
+	SealBreaker Params
+	status      statuses
 }
 
 type cooldown struct {

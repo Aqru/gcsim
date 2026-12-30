@@ -253,14 +253,23 @@ func (c *Char) baseStam(a action.Action) float64 {
 	return 0
 }
 
-func (s *Sim) canAct(char int, a action.Action) bool {
+func (s *Sim) canAct(char int, a action.Action, p Params) bool {
 	if s.locked(a) {
 		return false
 	}
+	c := s.Chars[s.active]
 	if a == action.ActionSwap {
+		if x := s.Chars[char]; x.Sealed && x != c {
+			return x.SealBreaker != nil && s.canAct(s.active, action.ActionSkill, x.SealBreaker)
+		}
 		return char == s.active || s.swapCD == 0
 	}
-	return s.Chars[s.active].ActionReady(a)
+	if c.ReadyWith != nil {
+		if ready, known := c.ReadyWith(a, p); known {
+			return ready
+		}
+	}
+	return c.ActionReady(a)
 }
 
 // wait is how many frames the action surely stays impossible if no task runs.
@@ -276,9 +285,9 @@ func (s *Sim) wait(a action.Action) int {
 	}
 	switch a {
 	case action.ActionSwap:
-		return s.swapCD
+		return max(s.swapCD, 1)
 	case action.ActionSkill, action.ActionBurst:
-		if c := s.Chars[s.active]; c.Alias != nil || c.Ready != nil || c.Blocked != nil {
+		if c := s.Chars[s.active]; c.Alias != nil || c.Ready != nil || c.ReadyWith != nil || c.Blocked != nil {
 			return 1 // it may depend on a status
 		}
 		return never
@@ -300,8 +309,12 @@ func (s *Sim) do(char int, a action.Action, p Params) bool {
 				return false
 			}
 		}
-		if !s.canAct(char, a) {
-			if s.step(s.wait(a)) {
+		if !s.canAct(char, a, p) {
+			n := s.wait(a)
+			if a == action.ActionSwap && s.Chars[char].Sealed {
+				n = 1 // it depends on the skill of the active character
+			}
+			if s.step(n) {
 				return false
 			}
 			continue
@@ -355,6 +368,10 @@ func (s *Sim) exec(char int, a action.Action, p Params) {
 	c := s.Chars[s.active]
 	var n Anim
 	if a == action.ActionSwap {
+		if x := s.Chars[char]; x.Sealed && x.SealBreaker != nil {
+			s.exec(s.active, action.ActionSkill, x.SealBreaker)
+			return
+		}
 		n = Anim{Frames: s.swapFr, Length: s.cfg.Settings.Delays.Swap, CanQueue: s.cfg.Settings.Delays.Swap, State: action.SwapState, free: true}
 	} else {
 		if a == action.ActionCharge {
@@ -393,6 +410,9 @@ func (s *Sim) exec(char int, a action.Action, p Params) {
 		f(s.active, a)
 	}
 }
+
+// Exec starts an action of the active character that no script asked for.
+func (s *Sim) Exec(a action.Action, p Params) { s.exec(s.active, a, p) }
 
 func (c *Char) act(a action.Action) func(Params) Anim {
 	switch a {
@@ -449,6 +469,12 @@ func (c *Char) DashStam() { c.S.After(c.fnDash, 0, c.dashLen-1) }
 // DashLength is how long a usual dash is.
 func (c *Char) DashLength() int { return c.dashLen }
 
+// DashStamIn takes the stamina of a dash after some frames.
+func (c *Char) DashStamIn(frames int) { c.S.After(c.fnDash, 0, frames) }
+
+// DashJump is when a jump can follow a dash.
+func (c *Char) DashJump() int { return c.dashJump }
+
 // DashCD starts the cooldown of a dash.
 func (s *Sim) DashCD() {
 	if s.dashCD > s.F {
@@ -466,7 +492,7 @@ func (c *Char) defaultMoves() {
 	length := [...]int{info.BodyBoy: 21, info.BodyGirl: 20, info.BodyMale: 19, info.BodyLady: 22, info.BodyLoli: 21}[c.Ref.CharBody]
 	dash := frames.InitAbilSlice(length)
 	dash[action.ActionJump] = girl
-	c.dashLen = length
+	c.dashLen, c.dashJump = length, girl
 	c.fnDash = func(int) { s.useStam(c.stamCost(action.ActionDash)) }
 	c.Dash = func(Params) Anim {
 		s.DashCD()

@@ -22,7 +22,15 @@ var fieldBuff = [...]float64{0.2, 0.29, 0.3, 0.31, 0.32, 0.33, 0.34, 0.35, 0.36,
 var vortexMult = [...]float64{0, 2, 2, 3, 3, 3, 3}
 
 type (
-	stellarKeys struct{ field, fieldICD, cryo, electro, shred, radiance Key }
+	stellarKeys struct{ field, fieldICD, cryo, electro, shred, radiance, init Key }
+
+	// stellarRules are what characters change about the reactions for the whole fight.
+	stellarRules struct {
+		carried    bool    // no reaction makes a polestar field
+		mult       float64 // added to the multiplier of stellar swirls
+		initStacks int     // of a new vortex, once in a while
+		fieldStack int     // more stacks for every buff of the field
+	}
 
 	// stellar is what superconduct and cryo swirl leave behind once a character has made them stellar.
 	stellar struct {
@@ -34,6 +42,7 @@ type (
 		vortexStacks  int
 		owner         int
 		contributions int // bits of characters
+		longer        int // frames more for the status after a stellar swirl
 	}
 )
 
@@ -42,6 +51,18 @@ func (s *Sim) StellarReactions(conduct, swirl bool) {
 	s.conduct = s.conduct || conduct
 	s.stellarSwirl = s.stellarSwirl || swirl
 }
+
+// StellarBonus makes stellar swirls stronger by mult, starts a vortex with at least init stacks
+// and gives a polestar field more stacks.
+func (s *Sim) StellarBonus(mult float64, init, field int) {
+	s.rules.mult, s.rules.initStacks, s.rules.fieldStack = mult, init, field
+}
+
+// CarriesField says that a character brings the polestar field, see SetField: reactions make none.
+func (s *Sim) CarriesField() { s.rules.carried = true }
+
+// LongerRadiance adds frames to the status that a stellar swirl leaves.
+func (s *Sim) LongerRadiance(frames int) { s.stellar.longer = frames }
 
 // PolestarField is the status of everybody inside a field.
 func (s *Sim) PolestarField() Key { return s.stK.field }
@@ -56,6 +77,7 @@ func (s *Sim) stellarInit() {
 	s.stK = stellarKeys{
 		s.Key(reactable.PolestarFieldKey), s.Key(reactable.PolestarFieldKey + "-icd"), s.Key(reactable.PolestarFieldKey + "-cryo"),
 		s.Key(reactable.PolestarFieldKey + "-electro"), s.Key(reactable.StellarConductShredKey), s.Key(reactable.RadianceSwirlKey),
+		s.Key(reactable.StellarSwirlInitStacksKey + "-cd"),
 	}
 	s.fnField, s.fnVortex, s.fnStellar = s.thinkField, s.vortexOver, s.stellarHit
 }
@@ -69,13 +91,20 @@ func (s *Sim) lastGadgetTick() int {
 }
 
 func (s *Sim) stellarConduct() {
+	if !s.rules.carried {
+		s.SetField(fieldLife)
+	}
+}
+
+// SetField makes the polestar field last dur frames from now, whether there was one or not.
+func (s *Sim) SetField(dur int) {
 	st := &s.stellar
 	last := s.lastGadgetTick()
 	if st.fieldEnd > last {
-		st.fieldEnd = last + fieldLife
+		st.fieldEnd = last + dur
 		return
 	}
-	st.fieldBorn, st.fieldEnd = last, last+fieldLife
+	st.fieldBorn, st.fieldEnd = last, last+dur
 	st.records = true
 	s.fieldBuffs()
 	s.gq.add(last, s.fnField, last, fieldThink)
@@ -92,7 +121,7 @@ func (s *Sim) thinkField(born int) {
 
 func (s *Sim) fieldBuffs() {
 	st, k := &s.stellar, &s.stK
-	st.stacks, st.record = min(st.record, maxStellar), 0
+	st.stacks, st.record = min(st.record+s.rules.fieldStack, maxStellar), 0
 	const dur = fieldThink + 1
 	s.AddResistMod(k.shred, dur, attributes.Physical, -0.40)
 	for i, c := range s.Chars {
@@ -132,7 +161,7 @@ func (s *Sim) tryStellarSwirl(h *Hit, m aura) bool {
 	s.emit(StellarSwirl, h)
 
 	for _, c := range s.Chars {
-		c.ExtendStatusTo(s.stK.radiance, 8*60)
+		c.ExtendStatusTo(s.stK.radiance, 8*60+st.longer)
 	}
 	who := 1 << h.ActorIndex
 	for i, d := range e.dur[m] {
@@ -147,6 +176,10 @@ func (s *Sim) tryStellarSwirl(h *Hit, m aura) bool {
 	if st.vortexSrc == 0 {
 		last := s.lastGadgetTick()
 		st.vortexSrc = last + 1
+		if n := s.rules.initStacks; n > 0 && s.StatusDuration(s.stK.init) == 0 {
+			s.StatusAdd(s.stK.init, 60)
+			st.vortexStacks = max(st.vortexStacks, n)
+		}
 		s.gq.add(last, s.fnVortex, last+1, vortexLife)
 	}
 	if st.vortexStacks >= maxVortex {
@@ -166,7 +199,7 @@ func (s *Sim) stellarHit(arg int) {
 	s.contribute(arg>>4, Info{
 		ActorIndex:       arg & 15,
 		Abil:             "Stellar Swirl",
-		Mult:             0.75,
+		Mult:             0.75 * (1 + s.rules.mult),
 		AttackTag:        attacks.AttackTagReactionStellarSwirl,
 		StrikeType:       attacks.StrikeTypeDefault,
 		Element:          attributes.Anemo,
@@ -182,7 +215,7 @@ func (s *Sim) detonate() {
 	s.contribute(who, Info{
 		ActorIndex:       st.owner,
 		Abil:             "Stellar Swirl Detonation",
-		Mult:             vortexMult[n],
+		Mult:             vortexMult[n] * (1 + s.rules.mult),
 		AttackTag:        attacks.AttackTagReactionStellarSwirl,
 		StrikeType:       attacks.StrikeTypeDefault,
 		Element:          attributes.Cryo,
@@ -256,6 +289,7 @@ func (s *Sim) calcDirect(h *Hit, group float64) (float64, bool) {
 	case attacks.AttackTagDirectStellarConduct:
 		dmg *= reactable.StellarconductMult[s.stellar.stacks]
 	case attacks.AttackTagDirectStellarSwirl:
+		dmg *= 1 + s.rules.mult
 	default:
 		panic("flat: lunar damage")
 	}
