@@ -65,6 +65,12 @@ abilities:
         center: PrimaryTarget
         radius: 3
 
+      - name: Boom-Boom Strike
+        note: 'Hexerei: Secret Rite. Additional attack of N3 (C6: also N1 and N2) during the burst. Hits together with the normal attack.'
+        shape: Circle
+        center: PrimaryTarget
+        radius: 3
+
   - name: plunge
     hitbox:
       - name: Plunge
