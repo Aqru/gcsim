@@ -172,6 +172,32 @@ func TestBurstUsesBurstTalent(t *testing.T) {
 	}
 }
 
+// Each attack may grow only with the talent whose description lists it.
+func TestSpecialAttacksUseTheirOwnTalent(t *testing.T) {
+	for _, tc := range []struct {
+		name, weapon, script, hit string
+		own, other                string
+	}{
+		{"mavuika", "wastergreatsword", "mavuika skill[hold=1], attack:2;", "Flamestrider Normal", "1,10,1", "10,1,10"},
+		{"iansan", "beginnersprotector", "iansan skill, charge;", "Swift Stormflight", "10,1,1", "1,10,10"},
+	} {
+		mult := func(talent string) float64 {
+			h := play(t, []member{{name: tc.name, weapon: tc.weapon, talent: talent}}, 1, 0.3, tc.script, nil).named(tc.hit)
+			if len(h) == 0 {
+				t.Fatalf("%v: %q did not hit", tc.name, tc.hit)
+			}
+			return h[0].Info.Mult
+		}
+		low := mult("1,1,1")
+		if got := mult(tc.own); got <= low {
+			t.Errorf("%v: %q does not grow with its own talent: %v at level 10, %v at level 1", tc.name, tc.hit, got, low)
+		}
+		if got := mult(tc.other); got != low {
+			t.Errorf("%v: %q changes with another talent: %v, want %v", tc.name, tc.hit, got, low)
+		}
+	}
+}
+
 func TestOroronHitsFourEnemies(t *testing.T) {
 	// Hypersense comes from Nightsoul damage of a teammate
 	r := play(t, []member{{name: "ororon", weapon: "huntersbow"}, {name: "mavuika", weapon: "wastergreatsword"}, {name: "xilonen", weapon: "dullblade"}}, 5, 3,
