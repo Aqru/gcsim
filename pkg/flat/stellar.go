@@ -19,6 +19,9 @@ const (
 // buffs of a polestar field, by stacks
 var fieldBuff = [...]float64{0.2, 0.29, 0.3, 0.31, 0.32, 0.33, 0.34, 0.35, 0.36, 0.37, 0.38, 0.39, 0.4}
 
+// contribMult is what the contributions to one stellar reaction count for, the strongest first.
+var contribMult = [maxChars]float64{0.6, 0.3, 0.05, 0.05}
+
 var vortexMult = [...]float64{0, 2, 2, 3, 3, 3, 3}
 
 type (
@@ -272,6 +275,9 @@ func (s *Sim) contribute(who int, ai Info) {
 			p.dmg *= 1 + h.Stats[attributes.CD]
 			p.crit = true
 		}
+		if s.tape != nil {
+			s.tape.add(h, c, ai.Mult, p.dmg)
+		}
 		k := n
 		for ; k > 0 && parts[k-1].dmg < p.dmg; k-- {
 			parts[k] = parts[k-1]
@@ -283,7 +289,10 @@ func (s *Sim) contribute(who int, ai Info) {
 	if n == 0 {
 		return
 	}
-	for i, m := range [maxChars]float64{0.6, 0.3, 0.05, 0.05} {
+	if s.tape != nil {
+		s.tape.special()
+	}
+	for i, m := range contribMult {
 		if i < n {
 			ai.FlatDmg += parts[i].dmg * m
 		}

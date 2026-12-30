@@ -74,7 +74,8 @@ type Sim struct {
 	vars   []number
 	ret    number // of the last function of the script
 	reset  []func()
-	OnHit  func(h *Hit)                    // for checks
+	OnHit  func(h *Hit) // for checks
+	tape   *tape
 	OnAct  func(char int, a action.Action) // for checks
 
 	fnApply, fnSnap, fnLand, fnParticle, fnSetCD, fnReady, fnDrain, fnWane, fnECTick, fnCore, fnBloom, fnHyper, fnBurgeon, fnBurn, fnQuickBloom, fnShard, fnGeo, fnField, fnVortex, fnStellar, fnDim Fn

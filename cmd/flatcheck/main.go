@@ -117,6 +117,9 @@ func (t *team) gcsim(seed int64, r *record) error {
 	c.Events.Subscribe(event.OnActionExec, func(args ...any) {
 		r.act(c.F, args[0].(int), args[1].(action.Action))
 	}, "flatcheck-act")
+	if seed%2 == 0 {
+		watchGcsim(c, r)
+	}
 	if _, err := s.Run(); err != nil {
 		r.failed()
 		return nil
@@ -143,6 +146,9 @@ func (t *team) flat(seed int64, r *record) error {
 	defer s.Release()
 	s.OnEnemyDamage(func(h *flat.Hit) { r.hit(s.F, h.ActorIndex, h.Abil, h.Dmg) })
 	s.OnAct = r.actOf(s)
+	if seed%2 == 0 { // every other fight with a tape on it
+		watchFlat(s, r)
+	}
 	_, _ = s.Run(seed + 1) // only its traces matter
 	*r = record{hash: seed0, keep: r.keep}
 	if _, err := s.Run(seed); err != nil {

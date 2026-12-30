@@ -218,7 +218,11 @@ func (s *Sim) handle(h *Hit) {
 			s.react(h)
 		}
 	}
+	cr := h.Stats[attributes.CR]
 	h.Dmg, h.Crit = s.calc(h, group)
+	if s.tape != nil {
+		s.tape.hit(h, cr)
+	}
 	if s.cfg.Settings.EnableHitlag && (!h.HitlagOnHeadshotOnly || h.HitWeakPoint) {
 		dur := h.HitlagHaltFrames
 		if h.CanBeDefenseHalted && s.cfg.Settings.DefHalt {
