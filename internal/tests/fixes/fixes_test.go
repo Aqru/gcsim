@@ -461,3 +461,16 @@ func TestGeoTravelerRockfell(t *testing.T) {
 		}
 	}
 }
+
+func TestDurinDarkSkillHitsHaveTheirOwnMultipliers(t *testing.T) {
+	h := play(t, []member{{name: "durin", weapon: "dullblade", talent: "1,1,1"}}, 1, 0.3, "durin skill, attack; wait(60);", nil).named("Denial of Darkness")
+	want := []float64{0.7224, 0.532, 0.646}
+	if len(h) != len(want) {
+		t.Fatalf("%v hits, want %v", len(h), len(want))
+	}
+	for i, w := range want {
+		if got := h[i].Info.Mult; math.Abs(got-w) > 1e-3 {
+			t.Errorf("hit %v: multiplier %v, want %v", i+1, got, w)
+		}
+	}
+}

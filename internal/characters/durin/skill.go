@@ -118,6 +118,7 @@ func (c *char) skillRecastBlack() action.Info {
 		Durability: 25,
 	}
 	for i, mult := range skillBlack {
+		ai := ai // each hit is queued with its own multiplier
 		ai.Mult = mult[c.TalentLvlSkill()]
 		c.QueueCharTask(func() {
 			ap := combat.NewBoxHitOnTarget(c.Core.Combat.Player(), info.Point{Y: -3}, 3, 7)
