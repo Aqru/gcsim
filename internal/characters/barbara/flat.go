@@ -20,7 +20,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.NormalHits = normalHitNum
 	cons, asc := c.Cons, c.Base.Ascension
 	st := flat.Keep(s, &struct {
-		src, extended, a1Until int
+		src, extended, a1Until, c6ICD int
 		heal, bonus            float64
 		snap                   attributes.Stats
 	}{})
@@ -196,6 +196,14 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 				}
 				st.extended++
 				s.StatusExtend(show, 60)
+			})
+		}
+		if cons >= 6 {
+			s.OnHPDrain(func(d flat.Drained) { // whoever has fallen stands up again
+				if a := s.ActiveChar(); d.Amount > 0 && a != c && s.F >= st.c6ICD && a.HPRatio() <= 0 {
+					a.SetHP(a.MaxHP())
+					st.c6ICD = s.F + 60*60*15
+				}
 			})
 		}
 		if cons >= 1 {

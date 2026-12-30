@@ -1,9 +1,14 @@
 package main
 
 import (
+	"context"
+	"os"
+	"os/exec"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
+	"time"
 )
 
 // differs: both engines play the config and part ways. A panic of one of them counts too.
@@ -13,6 +18,16 @@ func differs(cfg string, seed int64) bool {
 		return strings.HasPrefix(v.err.Error(), "panic")
 	}
 	return v.refused == "" && !v.same
+}
+
+// differsApart asks another process: a config that has lost its actions may be an endless loop, which nothing in here could stop.
+func differsApart(cfg string, seed int64) bool {
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	c := exec.CommandContext(ctx, os.Args[0], "-differs", "-seed", strconv.FormatInt(seed, 10))
+	c.Stdin = strings.NewReader(cfg)
+	out, err := c.Output()
+	return err == nil && string(out) == "true"
 }
 
 // plainer are the simple values worth trying, each on one place at a time.

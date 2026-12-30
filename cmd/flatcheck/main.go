@@ -17,6 +17,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"maps"
 	"math"
 	"os"
@@ -305,7 +306,13 @@ func main() {
 	small := flag.Int("shrink", -1, "cut this team down while it still differs, then show it as -one does")
 	coverTo := flag.String("cover", "", "JSON file to add the coverage of this run to")
 	report := flag.String("report", "", "print what is thin in a coverage file, nothing else")
+	ask := flag.Bool("differs", false, "for -shrink: the config on stdin, true or false on stdout")
 	flag.Parse()
+	if *ask {
+		cfg, _ := io.ReadAll(os.Stdin)
+		fmt.Print(differs(string(cfg), *seed))
+		return
+	}
 	if *report != "" {
 		c, err := readCoverage(*report)
 		if err != nil {
@@ -322,7 +329,7 @@ func main() {
 	}
 	if *small >= 0 {
 		s := *seed + int64(*small)
-		cfg := shrink(cfgs[*small], func(cfg string) bool { return differs(cfg, s) })
+		cfg := shrink(cfgs[*small], func(cfg string) bool { return differsApart(cfg, s) })
 		v := play(cfg, s, true)
 		showOne(cfg, &v)
 		return

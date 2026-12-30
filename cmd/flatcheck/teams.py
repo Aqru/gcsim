@@ -146,7 +146,7 @@ def job():
     if known: t,known=R.choice(LIB)
     res=" ".join(f"{e}={R.choice([.1,.1,-.2,.5,.8])}" for e in "pyro hydro electro dendro anemo geo cryo physical".split())
     o=[f"options iteration=1 duration={R.choice([30,60,90,90,120])} swap_delay={R.choice([1,4,12,12])};",
-       f"target lvl={R.choice([80,95,100,103])} {res} radius={R.choice([.5,1,2,2,3])} pos=0,{R.choice([1.0,2.0,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.6])} particle_threshold={R.choice([50000,250000,1000000])} particle_drop_count=1;"]
+       f"target lvl={R.choice([80,95,100,103])} {res} radius={R.choice([.5,1,2,2,3])} pos=0,{R.choice([1.0,1.0,1.0,2.0,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.6])} particle_threshold={R.choice([50000,250000,1000000])} particle_drop_count=1;"]
     if R.random()<.7: o.append(R.choice(["energy every interval=480,720 amount=1;","energy every interval=300,300 amount=3;","energy every interval=100,200 amount=4;"]))
     for c in t: o+=char(c)
     x=known.split("\n") if known else script(t)
