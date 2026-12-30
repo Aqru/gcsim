@@ -298,6 +298,9 @@ func (s *Sim) wait(a action.Action) int {
 // do waits until the action is possible, starts it and waits until the next one can be queued.
 // It returns false when the fight is over or the script made a mistake.
 func (s *Sim) do(char int, a action.Action, p Params) bool {
+	if s.err != nil { // of an expression since the last action
+		return false
+	}
 	for {
 		c := s.Chars[s.active]
 		if a == action.ActionCharge && c.NormalCounter == 0 && !c.FreeCharge && (c.Class == info.WeaponClassSword || c.Class == info.WeaponClassSpear) {

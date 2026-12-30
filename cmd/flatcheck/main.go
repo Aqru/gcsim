@@ -96,8 +96,8 @@ func (r *record) char(energy, hp float64) {
 	}
 }
 
-// A script error ends a fight on both engines; the words are gcsim's.
-func (r *record) failed() { r.mix(1) }
+// A script error ends a fight on both engines. What happened before it does not count: such a job is always answered by gcsim.
+func (r *record) failed() { r.hash = 1 }
 
 type team struct {
 	file *ast.File
@@ -237,7 +237,7 @@ func play(cfg string, seed int64, keep bool) (v verdict) { //nolint:nonamedretur
 	}()
 	t, err := parse(cfg)
 	if err != nil {
-		v.err = err
+		v.refused = "gcsim cannot read it: " + err.Error()
 		return v
 	}
 	v.list = t.list
