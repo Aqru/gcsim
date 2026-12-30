@@ -138,7 +138,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	}
 	dur := int(pawDur[c.TalentSkill()] * 60)
 	guard := func(*flat.Hit) {
-		x := flat.Shield{Type: shield.DionaSkill, Target: -1, Ele: attributes.Cryo, HP: st.shieldHP, Expires: s.F + dur}
+		x := flat.Shield{Type: shield.DionaSkill, Owner: c.Index, Target: -1, Ele: attributes.Cryo, HP: st.shieldHP, Expires: s.F + dur}
 		if old := s.ShieldOf(shield.DionaSkill); old != nil {
 			x = *old
 			if st.shdSrc != st.src {

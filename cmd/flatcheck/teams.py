@@ -3,11 +3,11 @@
 Environment: NEW="mavuika yelan" puts one or more of these into every team, GEAR="set1 set2" limits the sets."""
 import random,sys,json,gzip
 R=random.Random(int(sys.argv[1]))
-W=dict(spear="blackcliffpole thecatch dialoguesofthedesertsages favoniuslance songofthevigil dragonsbane skywardspine crimsonmoonssemblance blacktassel missivewindspear halberd whitetassel deathmatch balladofthefjords dragonspinespear footprintoftherainbow".split(),
- catalyst="emeraldorb waveridingwhirl thewidsith tomeoftheeternalflow sacrificialfragments thrillingtalesofdragonslayers skywardatlas".split(),
- bow="rainbowserpentsrainbow thestringless sacrificialbow prototypecrescent favoniuswarbow skywardharp".split(),
- claymore="earthshaker serpentspine favoniusgreatsword ateaspoonoftranscendence skywardpride".split(),
- sword="ironsting freedomsworn coolsteel sturdybone toukaboushigure sacrificialsword thealleyflash wolffang favoniussword finaleofthedeep mistsplitterreforged theblacksword".split())
+W=dict(spear="blackcliffpole thecatch dialoguesofthedesertsages favoniuslance songofthevigil dragonsbane skywardspine crimsonmoonssemblance blacktassel missivewindspear halberd whitetassel deathmatch balladofthefjords dragonspinespear footprintoftherainbow vortexvanquisher symphonistofscents fracturedhalo".split(),
+ catalyst="emeraldorb waveridingwhirl thewidsith tomeoftheeternalflow sacrificialfragments thrillingtalesofdragonslayers skywardatlas starsealededict athousandfloatingdreams hymnofthemaelstrom angelosheptades cashflowsupervision lostprayertothesacredwinds".split(),
+ bow="rainbowserpentsrainbow thestringless sacrificialbow prototypecrescent favoniuswarbow skywardharp elegyfortheend silverdawn polarstar thedaybreakchronicles".split(),
+ claymore="earthshaker serpentspine favoniusgreatsword ateaspoonoftranscendence skywardpride torrentsofspring songofbrokenpines wolfsgravestone gestofthemightywolf athousandblazingsuns verdict".split(),
+ sword="ironsting freedomsworn coolsteel sturdybone toukaboushigure sacrificialsword thealleyflash wolffang favoniussword finaleofthedeep mistsplitterreforged theblacksword whitelakefrostfeather summitshaper keyofkhajnisut peakpatrolsong urakumisugiri aquilafavonia azurelight".split())
 C=dict(alyosha="spear",yelan="bow",nahida="catalyst",durin="sword",furina="sword",hutao="spear",xingqiu="sword",
  raidenshogun="spear",xiangling="spear",bennett="sword",qiqi="sword",yaemiko="catalyst",odette="sword",sandrone="claymore",fischl="bow",arlecchino="spear",kazuha="sword",neuvillette="catalyst",ayaka="sword",zhongli="spear",mona="catalyst",ororon="bow",chevreuse="spear",sucrose="catalyst",diona="bow",noelle="claymore",kokomi="catalyst",ganyu="bow",dori="claymore",shenhe="spear",mavuika="claymore",barbara="catalyst",jean="sword",keqing="sword",kujousara="bow",diluc="claymore",thoma="spear",yanfei="catalyst",tighnari="bow",rosaria="spear",kukishinobu="sword",yumemizukimizuki="catalyst",luminecryo="sword",aethercryo="sword",dehya="claymore",gaming="claymore")
 import os

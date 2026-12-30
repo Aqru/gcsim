@@ -44,3 +44,30 @@ func FlatSacrificial(s *flat.Sim, c *flat.Char, _ int) func() {
 	})
 	return nil
 }
+
+// FlatGoldenMajesty is GoldenMajesty.NewWeapon.
+func FlatGoldenMajesty(s *flat.Sim, c *flat.Char, _ int) func() {
+	r := float64(c.Refine)
+	shield, atk := .15+r*.05, 0.03+0.01*r
+	s.AddShieldBonusMod(s.Key("golden-majesty-"+c.Base.Key.String()), -1, func() float64 { return shield })
+	buff, icd, stacks := s.Key("golden-majesty"), s.Key("golden-majesty-icd"), flat.Keep(s, new(int))
+	m := flat.StatMod{Key: buff, Dur: 60 * 8, Hitlag: true, Stat: attributes.ATKP, Fn: func() float64 {
+		v := atk * float64(*stacks)
+		if s.IsShielded(c.Index) {
+			v *= 2
+		}
+		return v
+	}}
+	s.OnEnemyDamage(func(h *flat.Hit) {
+		if h.ActorIndex != c.Index || s.Active() != c.Index || c.StatusIsActive(icd) {
+			return
+		}
+		c.AddStatus(icd, 18, true)
+		if !c.StatModIsActive(buff) {
+			*stacks = 0
+		}
+		*stacks = min(*stacks+1, 5)
+		c.AddStatMod(m)
+	})
+	return nil
+}

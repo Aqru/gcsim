@@ -162,6 +162,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		c.Snapshot(&aiSkill, &st.snap)
 		s.AddShield(flat.Shield{
 			Type:    shield.NoelleSkill,
+			Owner:   c.Index,
 			Target:  -1,
 			Ele:     attributes.Geo,
 			HP:      shieldFlat[c.TalentSkill()] + shieldDef[c.TalentSkill()]*st.snap.TotalDEF(),
@@ -228,7 +229,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 				c.AddStatus(a1ICD, 3600, false)
 				tmp := flat.Info{ActorIndex: c.Index}
 				c.Snapshot(&tmp, &st.snap)
-				s.AddShield(flat.Shield{Type: shield.NoelleA1, Target: s.Active(), Ele: attributes.Cryo, HP: st.snap.TotalDEF() * 4, Expires: s.F + 1200})
+				s.AddShield(flat.Shield{Type: shield.NoelleA1, Owner: c.Index, Target: s.Active(), Ele: attributes.Cryo, HP: st.snap.TotalDEF() * 4, Expires: s.F + 1200})
 			})
 		}
 		if cons >= 2 {

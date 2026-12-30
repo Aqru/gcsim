@@ -196,6 +196,11 @@ func (c *Char) ExtendStatMod(k Key, n int) {
 func (c *Char) AddAttackMod(k Key, dur int, hitlag bool, fn func(h *Hit)) {
 	c.attack.add(mod[attackVal]{until(c.S.F, dur), k, hitlag, fn})
 }
+func (c *Char) ExtendAttackMod(k Key, n int) {
+	if i := c.attack.find(k); i >= 0 && c.attack.m[i].active(c.S.F) {
+		c.attack.m[i].extend(n)
+	}
+}
 func (c *Char) DeleteAttackMod(k Key) { c.attack.del(k) }
 
 func (c *Char) AddReactBonusMod(k Key, dur int, hitlag bool, fn func(*Info) float64) {
@@ -329,6 +334,23 @@ func (s *Sim) StatMods(name string, dur int, hitlag bool, stats []attributes.Sta
 			k += "#" + x.String()
 		}
 		ms = append(ms, StatMod{Key: s.Key(k), Dur: dur, Hitlag: hitlag, Stat: x, Val: val(i)})
+	}
+	return func(c *Char) {
+		for _, m := range ms {
+			c.AddStatMod(m)
+		}
+	}
+}
+
+// StatModsFn is StatMods whose values are asked for each time.
+func (s *Sim) StatModsFn(name string, dur int, hitlag bool, stats []attributes.Stat, val func(i int) float64) (give func(c *Char)) {
+	var ms []StatMod
+	for i, x := range stats {
+		k := name
+		if i > 0 {
+			k += "#" + x.String()
+		}
+		ms = append(ms, StatMod{Key: s.Key(k), Dur: dur, Hitlag: hitlag, Stat: x, Fn: func() float64 { return val(i) }})
 	}
 	return func(c *Char) {
 		for _, m := range ms {
