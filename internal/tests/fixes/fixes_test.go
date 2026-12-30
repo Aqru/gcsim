@@ -460,6 +460,17 @@ func TestMualaniA4StackLastsTwentySeconds(t *testing.T) {
 	}
 }
 
+func TestTravelerAnemoBurstMultipliers(t *testing.T) {
+	r := play(t, []member{{name: "lumineanemo", weapon: "dullblade", talent: "1,1,1"}}, 1, 0.3, "lumineanemo burst; wait(300);", nil)
+	h := r.named("Gust Surge")
+	if len(h) == 0 {
+		t.Fatal("the burst did not hit")
+	}
+	if got := h[0].Info.Mult; math.Abs(got-0.808) > 1e-6 {
+		t.Errorf("tornado multiplier at talent level 1: %v, want 0.808", got)
+	}
+}
+
 func TestGeoTravelerRockfell(t *testing.T) {
 	const script = "aethergeo skill, burst; wait(480); aethergeo skill; wait(480); aethergeo skill, attack, charge; wait(60);"
 	for params, want := range map[string]int{"": 2, "true_moon_story_buff=0": 0} {
