@@ -77,6 +77,7 @@ func New(cfg *info.ActionList, eval action.Evaluator, c *core.Core) (*Simulation
 	setupAscendantGleam(c)
 	setupReactBonusParams(c, cfg.Characters)
 	setupAbyssShockwave(c, cfg.Characters)
+	setupAbyssSwirl(c, cfg.Characters)
 	setupAbyssCards(c, cfg.Characters)
 	setupTheaterBlessings(c, cfg.Characters)
 
