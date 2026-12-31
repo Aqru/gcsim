@@ -6,6 +6,6 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.KatsuragikiriNagamasa, newFlat, "cd0052675c152781") }
+func init() { flat.RegisterWeapon(keys.KatsuragikiriNagamasa, newFlat, "27a13872953cdc84") }
 
 var newFlat = common.FlatSkillEnergy("nagamasa")

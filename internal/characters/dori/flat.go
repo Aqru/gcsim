@@ -13,7 +13,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Dori, newFlat, "6956962527a30d2d") }
+func init() { flat.RegisterChar(keys.Dori, newFlat, "68d9b8cce42fe684") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 80

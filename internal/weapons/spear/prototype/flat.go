@@ -8,7 +8,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.PrototypeStarglitter, newFlat, "9dda01d01eb38fca") }
+func init() { flat.RegisterWeapon(keys.PrototypeStarglitter, newFlat, "1fb5c0578f763d04") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	per, k, stacks := 0.06+0.02*float64(c.Refine), s.Key("prototype"), flat.Keep(s, new(int))

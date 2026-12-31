@@ -8,7 +8,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterSet(keys.MartialArtist, newFlat, "ad62b3480165369c") }
+func init() { flat.RegisterSet(keys.MartialArtist, newFlat, "3e8bd675d3e5a8be") }
 
 func newFlat(s *flat.Sim, c *flat.Char, count int) func() {
 	on := func(v float64) func(*flat.Hit) {

@@ -6,4 +6,4 @@ import (
 )
 
 // The buff comes from a kill, and the only enemy that dies ends the fight.
-func init() { flat.RegisterWeapon(keys.TwinNephrite, flat.NoEffect, "23af23ac3de07dd3") }
+func init() { flat.RegisterWeapon(keys.TwinNephrite, flat.NoEffect, "3059609f6a19e27a") }

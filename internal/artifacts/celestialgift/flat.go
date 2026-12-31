@@ -7,7 +7,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterSet(keys.CelestialGift, newFlat, "97c26d97f5761065") }
+func init() { flat.RegisterSet(keys.CelestialGift, newFlat, "8252e82dd21afb4d") }
 
 func newFlat(s *flat.Sim, c *flat.Char, count int) func() {
 	if count >= 2 {

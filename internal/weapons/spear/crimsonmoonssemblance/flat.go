@@ -7,7 +7,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.CrimsonMoonsSemblance, newFlat, "b4e88f33daa0df79") }
+func init() { flat.RegisterWeapon(keys.CrimsonMoonsSemblance, newFlat, "e77720cc1631288d") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	icd, r := s.Key(icdKey), float64(c.Refine)

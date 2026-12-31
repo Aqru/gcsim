@@ -6,4 +6,4 @@ import (
 )
 
 // The buff comes from a kill, and the only enemy that dies ends the fight.
-func init() { flat.RegisterWeapon(keys.BlackcliffAgate, flat.NoEffect, "91ec0e8d2d998270") }
+func init() { flat.RegisterWeapon(keys.BlackcliffAgate, flat.NoEffect, "688e5e95e39a7331") }

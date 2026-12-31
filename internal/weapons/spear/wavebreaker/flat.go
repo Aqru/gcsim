@@ -6,4 +6,4 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.WavebreakersFin, common.FlatWavebreaker, "cc23e59999009531") }
+func init() { flat.RegisterWeapon(keys.WavebreakersFin, common.FlatWavebreaker, "0015695c063cc06b") }

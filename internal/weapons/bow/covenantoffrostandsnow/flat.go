@@ -8,7 +8,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.CovenantOfFrostAndSnow, newFlat, "4c39bf6fcf2a68fe") }
+func init() { flat.RegisterWeapon(keys.CovenantOfFrostAndSnow, newFlat, "e84fa60972bb3ce0") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	m := flat.StatMod{Key: s.Key("covenant-of-frost-and-snow-em"), Dur: 12 * 60, Hitlag: true, Stat: attributes.EM, Val: 90 + float64(c.Refine)*30}

@@ -596,7 +596,8 @@ type seed struct {
 	hitbox *info.Circle
 	born   int
 	char   int
-	self   bool // the explosion reaches the player
+	self   bool  // the explosion reaches the player
+	place  int32 // in the order in which gadgets tick
 }
 
 // arg is the one of the explosion for the character who sets it off.
@@ -629,19 +630,26 @@ func (s *Sim) addCore(char int) {
 		s.removeCore(0)
 	}
 	self, _ := s.Player().AttackWillLand(info.AttackPattern{Shape: info.NewCircle(p, 5, info.DefaultDirection(), 360)})
-	s.cores = append(s.cores, seed{info.NewCircle(p, 2, info.DefaultDirection(), 360), s.F, char, self})
+	s.cores = append(s.cores, seed{info.NewCircle(p, 2, info.DefaultDirection(), 360), s.F, char, self, s.newGadget()})
 }
 
 func (s *Sim) removeCore(i int) { s.cores = append(s.cores[:i], s.cores[i+1:]...) }
 
 func (s *Sim) expireCores() {
 	for i := 0; i < len(s.cores); {
-		if c := &s.cores[i]; c.born+coreLife <= s.F {
-			s.After(s.fnBloom, c.arg(c.char), 1)
-			s.removeCore(i)
+		c := &s.cores[i]
+		if c.born+coreLife > s.F {
+			i++
 			continue
 		}
-		i++
+		if q := &s.gq; q.next <= int32(s.F) && q.t[0].seq < c.place {
+			q.step() // of an older gadget
+			q.cur = 0
+			i = 0
+			continue
+		}
+		s.After(s.fnBloom, c.arg(c.char), 1)
+		s.removeCore(i)
 	}
 }
 

@@ -7,7 +7,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.SwordOfNarzissenkreuz, newFlat, "dd169e1dad279f7e") }
+func init() { flat.RegisterWeapon(keys.SwordOfNarzissenkreuz, newFlat, "077eda2f40133b13") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.WeaponParam("arkhe") // changes nothing in gcsim

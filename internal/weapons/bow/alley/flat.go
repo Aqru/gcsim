@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.AlleyHunter, newFlat, "b05acb7baa0d684e") }
+func init() { flat.RegisterWeapon(keys.AlleyHunter, newFlat, "b8f82da5d73503e8") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	st := flat.Keep(s, &struct{ stacks, changed int }{stacks: min(c.WeaponParam("stacks"), 10)})

@@ -6,4 +6,4 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.TheUnforged, common.FlatGoldenMajesty, "b7bdfaa1de9a1876") }
+func init() { flat.RegisterWeapon(keys.TheUnforged, common.FlatGoldenMajesty, "7010763d4e954683") }

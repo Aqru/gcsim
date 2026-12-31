@@ -27,8 +27,8 @@ func FlatProc(s *flat.Sim, c *flat.Char, abil string, mult, radius float64) *fla
 	return ai
 }
 
-// FlatOnUse gives the buff when the character on the field uses one of the actions.
-func FlatOnUse(s *flat.Sim, c *flat.Char, m flat.StatMod, on ...action.Action) {
+// FlatBuffOnUse gives the buff when the character on the field uses one of the actions.
+func FlatBuffOnUse(s *flat.Sim, c *flat.Char, m flat.StatMod, on ...action.Action) {
 	for _, a := range on {
 		s.OnUse(a, func() {
 			if s.Active() == c.Index {
@@ -49,9 +49,7 @@ func FlatAura(s *flat.Sim, c *flat.Char, name string, dmg float64, ele ...attrib
 
 // FlatAllEle is a buff of the damage bonus of every element.
 func FlatAllEle(s *flat.Sim, name string, dur int, val func() float64) func(c *flat.Char) {
-	return s.StatModsFn(name, dur, dur >= 0, []attributes.Stat{
-		attributes.PyroP, attributes.HydroP, attributes.CryoP, attributes.ElectroP, attributes.AnemoP, attributes.GeoP, attributes.DendroP,
-	}, func(int) float64 { return val() })
+	return s.StatModsFn(name, dur, dur >= 0, AllElements, func(int) float64 { return val() })
 }
 
 // FlatParticleHeal is Traveler's Handy Sword and Otherworldly Story: every particle heals.
@@ -87,21 +85,4 @@ func FlatStellarBuff(s *flat.Sim, c *flat.Char, m flat.StatMod, name string) {
 			c.AddReactBonusMod(k, 12*60, true, stellar)
 		}
 	}, flat.StellarConduct, flat.StellarSwirl)
-}
-
-// FlatRoyal is Royal.NewWeapon.
-func FlatRoyal(s *flat.Sim, c *flat.Char, _ int) func() {
-	icd, rate, stacks := s.Key(icdKey), 0.06+float64(c.Refine)*0.02, flat.Keep(s, new(int))
-	s.OnEnemyDamage(func(h *flat.Hit) {
-		switch {
-		case h.Dmg == 0 || h.ActorIndex != c.Index:
-		case h.Crit:
-			*stacks = 0
-		case !c.StatusIsActive(icd):
-			*stacks = min(*stacks+1, 5)
-			c.AddStatus(icd, 18, true)
-		}
-	})
-	c.AddStatMod(flat.StatMod{Key: s.Key("royal"), Dur: -1, Stat: attributes.CR, Fn: func() float64 { return float64(*stacks) * rate }})
-	return nil
 }

@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.SequenceOfSolitude, newFlat, "f9ffc3cd85d41187") }
+func init() { flat.RegisterWeapon(keys.SequenceOfSolitude, newFlat, "741bccc68d18657c") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	icd, hp, proc := s.Key(icdKey), 0.3+float64(c.Refine)*0.1, common.FlatProc(s, c, "Sequence of Solitude Proc", 0, 3)

@@ -8,7 +8,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.KagurasVerity, newFlat, "23bbcd91467e8a3c") }
+func init() { flat.RegisterWeapon(keys.KagurasVerity, newFlat, "b393c7b67fc76fab") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	k, buff, stellar, stacks := s.Key("kaguras-verity-stacks"), s.Key("kaguras-verity"), s.Key("kaguras-verity-stellar"), flat.Keep(s, new(int))

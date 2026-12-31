@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.CrescentPike, newFlat, "9ace37ca3c04d835") }
+func init() { flat.RegisterWeapon(keys.CrescentPike, newFlat, "8fefa0fd7c91b6c7") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	buff, ai := s.Key("crescent-pike-buff"), common.FlatProc(s, c, "Crescent Pike Proc", .15+float64(c.Refine)*.05, 1)

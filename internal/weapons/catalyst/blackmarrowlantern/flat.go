@@ -7,7 +7,7 @@ import (
 )
 
 // It raises lunar bloom too, which no accepted team has.
-func init() { flat.RegisterWeapon(keys.BlackmarrowLantern, newFlat, "ace29e260fc5cf77") }
+func init() { flat.RegisterWeapon(keys.BlackmarrowLantern, newFlat, "465f367dee826cb3") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	bloom := (0.09 + 0.03*float64(c.Refine)) * 4

@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.SongOfStillness, newFlat, "1bbb6100231bde24") }
+func init() { flat.RegisterWeapon(keys.SongOfStillness, newFlat, "ff00c819af78fef4") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	m := flat.StatMod{Key: s.Key("songofstillness-dmg-boost"), Dur: 8 * 60, Hitlag: true, Stat: attributes.DmgP, Val: 0.12 + float64(c.Refine)*0.04}

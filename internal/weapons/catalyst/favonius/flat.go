@@ -6,4 +6,4 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.FavoniusCodex, common.FlatFavonius, "629778316ff342ce") }
+func init() { flat.RegisterWeapon(keys.FavoniusCodex, common.FlatFavonius, "2ec82ab2f7685144") }

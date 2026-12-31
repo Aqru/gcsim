@@ -8,7 +8,7 @@ import (
 )
 
 // The buff grows with the distance the character walks, and only a script can tell it: such a script is refused.
-func init() { flat.RegisterWeapon(keys.HereticsMoltenBlade, newFlat, "2f28dac0348fd806") }
+func init() { flat.RegisterWeapon(keys.HereticsMoltenBlade, newFlat, "d0327bde21d745b2") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	icd := s.Key(icdKey)

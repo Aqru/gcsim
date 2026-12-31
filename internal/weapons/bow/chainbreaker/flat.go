@@ -7,7 +7,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.ChainBreaker, newFlat, "13eb825eb394456f") }
+func init() { flat.RegisterWeapon(keys.ChainBreaker, newFlat, "98fd583816617781") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	return func() {

@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.NocturnesCurtainCall, newFlat, "ad387cc7d2f1fee9") }
+func init() { flat.RegisterWeapon(keys.NocturnesCurtainCall, newFlat, "2b886a941c10fb3c") }
 
 // Everything else happens on lunar reactions and lunar damage, and this engine has none: a team that can make them is refused.
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {

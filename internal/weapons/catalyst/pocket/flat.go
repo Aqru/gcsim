@@ -5,4 +5,4 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.PocketGrimoire, flat.NoEffect, "d593a34549ac89d6") }
+func init() { flat.RegisterWeapon(keys.PocketGrimoire, flat.NoEffect, "20b82d2e08abe844") }

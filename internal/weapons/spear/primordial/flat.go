@@ -7,7 +7,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.PrimordialJadeWingedSpear, newFlat, "b2cc322373d0bb15") }
+func init() { flat.RegisterWeapon(keys.PrimordialJadeWingedSpear, newFlat, "6474e19dd315340a") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	r, k, icd, stacks := float64(c.Refine), s.Key("primordial"), s.Key("primordial-jade-spear-icd"), flat.Keep(s, new(int))

@@ -7,7 +7,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.DebateClub, newFlat, "1a1c25516734e3b8") }
+func init() { flat.RegisterWeapon(keys.DebateClub, newFlat, "76e0db0af4a3684e") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	effect, icd := s.Key("debate-club-effect"), s.Key("debate-club-icd")

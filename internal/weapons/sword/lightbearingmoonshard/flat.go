@@ -7,7 +7,7 @@ import (
 )
 
 // The rest is for lunar crystallize, and a team that has it is refused.
-func init() { flat.RegisterWeapon(keys.LightbearingMoonshard, newFlat, "335354ea9686701a") }
+func init() { flat.RegisterWeapon(keys.LightbearingMoonshard, newFlat, "2ac33c34a9df5174") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.AddStatMod(flat.StatMod{Key: s.Key("lightbearing-moonshard-def"), Dur: -1, Stat: attributes.DEFP, Val: 0.15 + 0.05*float64(c.Refine)})

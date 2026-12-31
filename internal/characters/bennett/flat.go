@@ -12,7 +12,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Bennett, newFlat, "200c56750bbb8c1a") }
+func init() { flat.RegisterChar(keys.Bennett, newFlat, "ff80381c9168852c") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.ParticleDelay = 80

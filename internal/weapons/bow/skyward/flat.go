@@ -8,7 +8,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.SkywardHarp, newFlat, "8feaaa6e3d91473a") }
+func init() { flat.RegisterWeapon(keys.SkywardHarp, newFlat, "27c688ef699c0f7e") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	r, icd := float64(c.Refine), s.Key("skyward-harp-icd")

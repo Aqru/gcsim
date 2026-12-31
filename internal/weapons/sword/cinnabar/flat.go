@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.CinnabarSpindle, newFlat, "9536ec0472354d5f") }
+func init() { flat.RegisterWeapon(keys.CinnabarSpindle, newFlat, "df9d72c869fae04a") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	icd, window, def := s.Key(icdKey), s.Key(durationKey), .3+float64(c.Refine)*.1

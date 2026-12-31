@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.TidalShadow, newFlat, "07974d7e50745b60") }
+func init() { flat.RegisterWeapon(keys.TidalShadow, newFlat, "b620ec5b9f39d463") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	m := flat.StatMod{Key: s.Key("tidal-shadow-atk-boost"), Dur: 8 * 60, Hitlag: true, Stat: attributes.ATKP, Val: 0.18 + float64(c.Refine)*0.06}

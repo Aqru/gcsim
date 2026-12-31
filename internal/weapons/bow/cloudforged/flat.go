@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.Cloudforged, newFlat, "a0cf53cd28e51387") }
+func init() { flat.RegisterWeapon(keys.Cloudforged, newFlat, "042ee55b9977e976") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	per, k, stacks := 30.0+10.0*float64(c.Refine), s.Key(buffKey), flat.Keep(s, new(int))

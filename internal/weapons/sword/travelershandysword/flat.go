@@ -7,5 +7,5 @@ import (
 )
 
 func init() {
-	flat.RegisterWeapon(keys.TravelersHandySword, common.FlatParticleHeal, "99e9c4f1e403c8b8")
+	flat.RegisterWeapon(keys.TravelersHandySword, common.FlatParticleHeal, "e53b4954bcb3f510")
 }

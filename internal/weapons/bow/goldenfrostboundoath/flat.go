@@ -9,7 +9,7 @@ import (
 )
 
 // the buffs of the team need moondrifts, which only lunar reactions make
-func init() { flat.RegisterWeapon(keys.GoldenFrostboundOath, newFlat, "722151fcde54ccb1") }
+func init() { flat.RegisterWeapon(keys.GoldenFrostboundOath, newFlat, "419d33c44cf6c02b") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	common.FlatNoLunar(s, "golden frostbound oath")

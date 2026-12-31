@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.SapwoodBlade, newFlat, "9bc2daad1b42502b") }
+func init() { flat.RegisterWeapon(keys.SapwoodBlade, newFlat, "9acebb045820e472") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	icd, pickup := s.Key(icdKey), c.WeaponParamOr("pickup_delay", 120) // 0: the leaf stays on the ground

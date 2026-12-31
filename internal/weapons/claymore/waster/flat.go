@@ -5,4 +5,4 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.WasterGreatsword, flat.NoEffect, "457824762265721a") }
+func init() { flat.RegisterWeapon(keys.WasterGreatsword, flat.NoEffect, "bd7a7acb8c9a7720") }

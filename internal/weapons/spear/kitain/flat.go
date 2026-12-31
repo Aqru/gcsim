@@ -6,6 +6,6 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.KitainCrossSpear, newFlat, "2b3ff9b081367fc9") }
+func init() { flat.RegisterWeapon(keys.KitainCrossSpear, newFlat, "11d28dac8ad2de98") }
 
 var newFlat = common.FlatSkillEnergy("kitain")

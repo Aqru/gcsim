@@ -8,7 +8,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.FlowerWreathedFeathers, newFlat, "d3a692e88d7cc657") }
+func init() { flat.RegisterWeapon(keys.FlowerWreathedFeathers, newFlat, "25868a3fb6a132bc") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	if c.Base.Key == keys.Chasca {

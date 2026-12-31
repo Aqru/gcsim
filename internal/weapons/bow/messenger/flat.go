@@ -8,7 +8,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.Messenger, newFlat, "f7a9a276d98fc137") }
+func init() { flat.RegisterWeapon(keys.Messenger, newFlat, "d89decff9f882397") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	icd, ai := s.Key("messenger-icd"), flat.Info{

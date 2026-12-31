@@ -7,7 +7,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.Predator, newFlat, "cf5a25dfd1f713a2") }
+func init() { flat.RegisterWeapon(keys.Predator, newFlat, "b39ec1778d2fe540") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	if c.WeaponParam("passive") != 1 {

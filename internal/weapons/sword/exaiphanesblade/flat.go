@@ -11,7 +11,7 @@ var travelers = map[keys.Char]bool{
 	keys.LumineAnemo: true, keys.LumineGeo: true, keys.LumineElectro: true, keys.LumineDendro: true, keys.LumineHydro: true, keys.LuminePyro: true, keys.LumineCryo: true,
 }
 
-func init() { flat.RegisterWeapon(keys.ExaiphanesBlade, newFlat, "7f8be8ff79693d9c") }
+func init() { flat.RegisterWeapon(keys.ExaiphanesBlade, newFlat, "a64ba3a11d5df8d7") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	ele := max(min(c.WeaponParamOr("elements", 7), 7), 1)

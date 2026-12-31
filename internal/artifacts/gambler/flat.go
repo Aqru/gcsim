@@ -7,7 +7,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterSet(keys.Gambler, newFlat, "e0b085bc4cda2eb0") }
+func init() { flat.RegisterSet(keys.Gambler, newFlat, "5babd8cd9d7d4890") }
 
 func newFlat(s *flat.Sim, c *flat.Char, count int) func() {
 	// the effect of four needs a killed enemy, and here nobody dies

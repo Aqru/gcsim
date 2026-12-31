@@ -29,7 +29,7 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 	}()
 	st := &cfg.Settings
 	switch {
-	case coreSource != liveCore:
+	case coreSource != liveCore && !PlayStale:
 		Refuse("the core of gcsim has changed since the port")
 	case st.IgnoreBurstEnergy, st.LateDecision:
 		Refuse("settings")

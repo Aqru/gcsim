@@ -7,7 +7,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.SolarPearl, newFlat, "8a157711c2139ec3") }
+func init() { flat.RegisterWeapon(keys.SolarPearl, newFlat, "bb782bc3612dfb6b") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	normal, abil, dmg := s.Key("solar-na-buff"), s.Key("solar-skill-burst-buff"), 0.15+float64(c.Refine)*0.05

@@ -9,7 +9,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.SkywardPride, newFlat, "b4d93b438fa2d8e4") }
+func init() { flat.RegisterWeapon(keys.SkywardPride, newFlat, "3d6272f08730cd77") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	r, on, icd := float64(c.Refine), s.Key("skyward-pride-active"), s.Key("skyward-pride-icd")

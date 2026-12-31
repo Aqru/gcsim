@@ -10,7 +10,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/model"
 )
 
-func init() { flat.RegisterWeapon(keys.SwordOfDescension, newFlat, "a2a152cdcf0806fd") }
+func init() { flat.RegisterWeapon(keys.SwordOfDescension, newFlat, "d3f5256b007a267f") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	if c.WeaponParam("passive") != 1 {

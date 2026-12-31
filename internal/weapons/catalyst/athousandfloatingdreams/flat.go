@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.AThousandFloatingDreams, newFlat, "fc674ad7416a2820") }
+func init() { flat.RegisterWeapon(keys.AThousandFloatingDreams, newFlat, "aa42485511abbfbf") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	r := float64(c.Refine)

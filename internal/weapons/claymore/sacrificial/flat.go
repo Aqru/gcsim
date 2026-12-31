@@ -7,5 +7,5 @@ import (
 )
 
 func init() {
-	flat.RegisterWeapon(keys.SacrificialGreatsword, common.FlatSacrificial, "2e01af2d9ee916fe")
+	flat.RegisterWeapon(keys.SacrificialGreatsword, common.FlatSacrificial, "9394d37ba3a01973")
 }

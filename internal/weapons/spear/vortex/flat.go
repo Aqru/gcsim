@@ -6,4 +6,4 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.VortexVanquisher, common.FlatGoldenMajesty, "8ade050097571693") }
+func init() { flat.RegisterWeapon(keys.VortexVanquisher, common.FlatGoldenMajesty, "7cd470af865ae3ab") }

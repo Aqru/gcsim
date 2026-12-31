@@ -158,14 +158,18 @@ func (q *queue) addAs(seq int32, f int, fn Fn, arg, delay int) {
 
 func (q *queue) run(f int) {
 	for q.next <= int32(f) {
-		t := q.t[0]
-		copy(q.t, q.t[1:])
-		q.t = q.t[:len(q.t)-1]
-		q.sync()
-		q.cur = t.seq
-		t.fn(t.arg)
+		q.step()
 	}
 	q.cur = 0
+}
+
+func (q *queue) step() {
+	t := q.t[0]
+	copy(q.t, q.t[1:])
+	q.t = q.t[:len(q.t)-1]
+	q.sync()
+	q.cur = t.seq
+	t.fn(t.arg)
 }
 
 func (q *queue) sync() {

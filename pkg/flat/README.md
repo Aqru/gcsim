@@ -20,7 +20,9 @@ only when somebody looks, and frames in which nothing can happen are taken toget
    task; a float goes through `flat.Slots`.
 5. Keep the order of gcsim: of subscriptions, of tasks and above all of `s.Rand` calls.
 6. `c.Check` refuses parameters you did not port. If something can not be right, call `flat.Refuse` while the team is built.
-7. Add it to `cmd/flatcheck/teams.py`, run the check below on tens of thousands of teams, then `go run ./cmd/flathash -stamp <dir>`.
+7. If it has parameters or a habit of its own (holds, aims, a jump), teach them to `cmd/flatcheck/teams.py`; it knows the port itself from `ports.json`.
+8. `python3 cmd/flatcheck/ports.py stamp characters/<name>` plays it in thousands of teams made around it and stamps it only if not one fight
+   differs. Use more teams and new seeds for a character: `TEAMS=50000 SEED=7000`.
 
 ## The check
 
@@ -48,4 +50,6 @@ seconds, and rare mistakes show once in thousands of fights, so take many new se
 
 Every port carries the hash of the gcsim code it was made from. `cmd/flathash` runs before each build and writes the
 hashes of now to `sources_gen.go`; a port with another hash is off by itself, and a change of the shared code turns the
-whole engine off. Check again hit by hit, then stamp.
+whole engine off. Comments and the lists of imports do not count. `ports.py stamp <dir>...` plays such a port again and stamps it if it is still
+right; `ports.py stamp core` does that for the shared code. `ports.py changed <commit>` checks all ports that differ from a commit: a random
+run of everything has too few teams with one port to find a small mistake in it.

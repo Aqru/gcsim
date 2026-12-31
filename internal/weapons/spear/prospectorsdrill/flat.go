@@ -6,6 +6,6 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.ProspectorsDrill, newFlat, "b5027951a1e95be8") }
+func init() { flat.RegisterWeapon(keys.ProspectorsDrill, newFlat, "46bcb2eb2be5c920") }
 
 var newFlat = common.FlatStruggle("prospectors-drill")

@@ -7,7 +7,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.TheFlute, newFlat, "8901d12e0f0984e9") }
+func init() { flat.RegisterWeapon(keys.TheFlute, newFlat, "4dbc0e0c923f0682") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	icd, dur, stacks := s.Key(icdKey), s.Key(durationKey), flat.Keep(s, new(int))

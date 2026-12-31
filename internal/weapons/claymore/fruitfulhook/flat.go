@@ -8,7 +8,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.FruitfulHook, newFlat, "27a545e0e5bab258") }
+func init() { flat.RegisterWeapon(keys.FruitfulHook, newFlat, "c81f5833f7129a6b") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	val, k := 0.12+0.04*float64(c.Refine), s.Key("fruitful-hook-dmg%")

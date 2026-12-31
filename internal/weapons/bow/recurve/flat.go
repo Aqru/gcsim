@@ -6,4 +6,4 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.RecurveBow, common.FlatKillHeal, "f5713a224ff1311a") }
+func init() { flat.RegisterWeapon(keys.RecurveBow, common.FlatKillHeal, "fffabc8e509582c8") }

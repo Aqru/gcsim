@@ -6,4 +6,4 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.MemoryOfDust, common.FlatGoldenMajesty, "cf497e491749a927") }
+func init() { flat.RegisterWeapon(keys.MemoryOfDust, common.FlatGoldenMajesty, "5fb3dba48fe9df19") }

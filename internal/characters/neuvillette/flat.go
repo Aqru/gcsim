@@ -14,7 +14,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Neuvillette, newFlat, "1b3f2e9791e96361") }
+func init() { flat.RegisterChar(keys.Neuvillette, newFlat, "883750758b38f848") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 70

@@ -14,7 +14,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.YumemizukiMizuki, newFlat, "5985f03356c65afc") }
+func init() { flat.RegisterChar(keys.YumemizukiMizuki, newFlat, "918c5ace64754424") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	rev := c.Switch("revelation")

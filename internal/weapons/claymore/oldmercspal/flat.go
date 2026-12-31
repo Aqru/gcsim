@@ -5,4 +5,4 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.OldMercsPal, flat.NoEffect, "3bd9490e4f25c387") }
+func init() { flat.RegisterWeapon(keys.OldMercsPal, flat.NoEffect, "14e1b23eb6cae1f2") }

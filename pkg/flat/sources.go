@@ -1,16 +1,19 @@
 package flat
 
 import (
+	"cmp"
 	_ "embed"
+	"maps"
 	"path"
 	"runtime"
+	"slices"
 	"strings"
 
 	"github.com/genshinsim/gcsim/pkg/core/keys"
 )
 
 // coreSource is the hash of the gcsim code that this package repeats, see cmd/flathash.
-const coreSource = "56ddca44c19bf5f7"
+const coreSource = "234aa87c3c82a603"
 
 type port struct {
 	setup Setup
@@ -69,7 +72,7 @@ func (p port) get(kind string, k interface{ String() string }) Setup {
 	if p.setup == nil {
 		Refuse("%v %v", kind, k)
 	}
-	if p.stale {
+	if p.stale && !PlayStale {
 		Refuse("%v %v: gcsim has changed since the port", kind, k)
 	}
 	return p.setup
@@ -77,3 +80,24 @@ func (p port) get(kind string, k interface{ String() string }) Setup {
 
 // NoEffect is a weapon without an effect.
 func NoEffect(*Sim, *Char, int) func() { return nil }
+
+// PlayStale lets ports play whose gcsim code has changed, for the check that comes before a new stamp.
+var PlayStale bool
+
+// Port is what has a port and the directory under internal where it is.
+type Port[K any] struct {
+	Key  K
+	Home string
+}
+
+func Ported() ([]Port[keys.Char], []Port[keys.Weapon], []Port[keys.Set]) {
+	return list(chars), list(weapons), list(sets)
+}
+
+func list[K cmp.Ordered](m map[K]port) []Port[K] {
+	r := make([]Port[K], 0, len(m))
+	for _, k := range slices.Sorted(maps.Keys(m)) {
+		r = append(r, Port[K]{k, m[k].home})
+	}
+	return r
+}

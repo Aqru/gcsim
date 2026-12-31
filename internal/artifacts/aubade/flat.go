@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterSet(keys.AubadeOfMorningstarAndMoon, newFlat, "42f1a3fbdb6e1aec") }
+func init() { flat.RegisterSet(keys.AubadeOfMorningstarAndMoon, newFlat, "28543ec4591df8ac") }
 
 func newFlat(s *flat.Sim, c *flat.Char, count int) func() {
 	if count < 2 {

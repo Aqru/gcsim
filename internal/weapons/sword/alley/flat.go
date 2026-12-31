@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.TheAlleyFlash, newFlat, "8bd957c66765bb8a") }
+func init() { flat.RegisterWeapon(keys.TheAlleyFlash, newFlat, "5bb52032dd331649") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	k, v := s.Key(lockoutKey), 0.09+0.03*float64(c.Refine)

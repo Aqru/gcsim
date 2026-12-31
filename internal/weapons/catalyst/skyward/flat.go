@@ -8,7 +8,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.SkywardAtlas, newFlat, "134e5cad129cb3f3") }
+func init() { flat.RegisterWeapon(keys.SkywardAtlas, newFlat, "6f2ed45cee0456a1") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	r, icd := float64(c.Refine), s.Key("skyward-atlas-icd")

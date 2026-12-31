@@ -9,12 +9,12 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.WineAndSong, newFlat, "3cecd58a2e3c3d0a") }
+func init() { flat.RegisterWeapon(keys.WineAndSong, newFlat, "7265886dceb8e967") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	r := float64(c.Refine)
 	until, less := flat.Keep(s, new(int)), .12+r*.02
-	common.FlatOnUse(s, c, flat.StatMod{Key: s.Key("wineandsong"), Dur: 60 * 5, Hitlag: true, Stat: attributes.ATKP, Val: .15 + r*.05}, action.ActionDash)
+	common.FlatBuffOnUse(s, c, flat.StatMod{Key: s.Key("wineandsong"), Dur: 60 * 5, Hitlag: true, Stat: attributes.ATKP, Val: .15 + r*.05}, action.ActionDash)
 	s.AddStamPercentMod(func(a action.Action) float64 {
 		if a == action.ActionDash && *until > s.F && s.Active() == c.Index {
 			return -less

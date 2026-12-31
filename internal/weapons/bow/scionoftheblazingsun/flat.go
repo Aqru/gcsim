@@ -7,7 +7,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.ScionOfTheBlazingSun, newFlat, "3c04396cb812068e") }
+func init() { flat.RegisterWeapon(keys.ScionOfTheBlazingSun, newFlat, "6dbecb9a0b0aac91") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	r, icd, mark := float64(c.Refine), s.Key(icdKey), s.Key(debuffKey)

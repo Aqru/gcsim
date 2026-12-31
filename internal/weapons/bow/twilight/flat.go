@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.FadingTwilight, newFlat, "91e9e8cfa64c38dc") }
+func init() { flat.RegisterWeapon(keys.FadingTwilight, newFlat, "03afe2ea6dc4f543") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	r, icd, cycle := float64(c.Refine), s.Key("twilight-icd"), flat.Keep(s, new(int))

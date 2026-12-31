@@ -7,7 +7,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.SilverLight, newFlat, "1d22cf8bb957a859") }
+func init() { flat.RegisterWeapon(keys.SilverLight, newFlat, "2bec670835b4d739") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	icd, n, em := s.Key(stackGainICDKey), flat.Keep(s, new(int)), 39+13*float64(c.Refine)

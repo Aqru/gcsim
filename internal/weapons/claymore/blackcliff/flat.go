@@ -6,4 +6,4 @@ import (
 )
 
 // a buff after a kill, and the first kill ends the fight
-func init() { flat.RegisterWeapon(keys.BlackcliffSlasher, flat.NoEffect, "bec90fdb5ab66524") }
+func init() { flat.RegisterWeapon(keys.BlackcliffSlasher, flat.NoEffect, "89b5ac1b49946877") }

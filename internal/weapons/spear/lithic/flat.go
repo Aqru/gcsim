@@ -6,4 +6,4 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.LithicSpear, common.FlatLithic, "c9e3a24a3379001d") }
+func init() { flat.RegisterWeapon(keys.LithicSpear, common.FlatLithic, "32957e18e2165e28") }

@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.FilletBlade, newFlat, "98b9178a6c3ff40f") }
+func init() { flat.RegisterWeapon(keys.FilletBlade, newFlat, "f3a09d29a39c8593") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	icd, cd := s.Key(icdKey), 960-60*c.Refine

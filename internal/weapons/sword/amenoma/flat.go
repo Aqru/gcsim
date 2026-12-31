@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.AmenomaKageuchi, newFlat, "182ef9f4f18ecaab") }
+func init() { flat.RegisterWeapon(keys.AmenomaKageuchi, newFlat, "58c72d8ebe8bad22") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	seed, icd, seeds := s.Key("amenoma-seed"), s.Key("amenoma-icd"), flat.Keep(s, new(int))

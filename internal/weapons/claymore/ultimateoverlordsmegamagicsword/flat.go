@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.UltimateOverlordsMegaMagicSword, newFlat, "da81f79d46a07fe6") }
+func init() { flat.RegisterWeapon(keys.UltimateOverlordsMegaMagicSword, newFlat, "9666a020599d5964") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	n, ok := c.Ref.Weapon.Params["melusines"]

@@ -8,7 +8,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.HakushinRing, newFlat, "4c36627afc7d2efd") }
+func init() { flat.RegisterWeapon(keys.HakushinRing, newFlat, "c890902ff2ae9dc4") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	dmg := .075 + float64(c.Refine)*.025

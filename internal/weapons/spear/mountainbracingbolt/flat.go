@@ -8,7 +8,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.MountainBracingBolt, newFlat, "41250f1f3e54030d") }
+func init() { flat.RegisterWeapon(keys.MountainBracingBolt, newFlat, "4911324859869871") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	val, k := 0.09+float64(c.Refine)*0.03, s.Key(otherBuffKey)

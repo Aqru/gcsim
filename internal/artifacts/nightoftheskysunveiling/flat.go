@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterSet(keys.NightOfTheSkysUnveiling, newFlat, "be01f390e7a73587") }
+func init() { flat.RegisterSet(keys.NightOfTheSkysUnveiling, newFlat, "b5ea40295faa2d8a") }
 
 func newFlat(s *flat.Sim, c *flat.Char, count int) func() {
 	return func() {

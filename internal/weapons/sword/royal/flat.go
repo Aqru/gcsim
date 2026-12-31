@@ -6,4 +6,4 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.RoyalLongsword, common.FlatRoyal, "c46bf99426ea42a4") }
+func init() { flat.RegisterWeapon(keys.RoyalLongsword, common.FlatRoyal, "b8889d1a04043239") }

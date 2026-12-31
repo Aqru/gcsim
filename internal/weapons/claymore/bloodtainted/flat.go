@@ -7,6 +7,6 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.BloodtaintedGreatsword, newFlat, "6ba9bad25352df27") }
+func init() { flat.RegisterWeapon(keys.BloodtaintedGreatsword, newFlat, "e8d1416c30bcaa1b") }
 
 var newFlat = common.FlatVsAura("bloodtaintedgreatsword", attributes.Pyro, attributes.Electro)

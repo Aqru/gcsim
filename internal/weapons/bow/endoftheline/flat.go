@@ -7,7 +7,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.EndOfTheLine, newFlat, "16d5b5acb1f1fc0d") }
+func init() { flat.RegisterWeapon(keys.EndOfTheLine, newFlat, "958d53352b0c9a83") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	effect, wait, icd := s.Key("endoftheline-effect"), s.Key("endoftheline-effect-icd"), s.Key("endoftheline-dmg-icd")

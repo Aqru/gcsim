@@ -6,6 +6,6 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.RangeGauge, newFlat, "30ed721579576537") }
+func init() { flat.RegisterWeapon(keys.RangeGauge, newFlat, "9776a70daf1a9433") }
 
 var newFlat = common.FlatStruggle("range-gauge")

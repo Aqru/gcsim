@@ -9,7 +9,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.FleuveCendreFerryman, newFlat, "7a929ae63a06faaa") }
+func init() { flat.RegisterWeapon(keys.FleuveCendreFerryman, newFlat, "9897246cfcf640e3") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	r := float64(c.Refine)
@@ -19,6 +19,6 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			h.Stats[attributes.CR] += cr
 		}
 	})
-	common.FlatOnUse(s, c, flat.StatMod{Key: s.Key("fleuvecendreferryman-er"), Dur: 5 * 60, Hitlag: true, Stat: attributes.ER, Val: 0.12 + 0.04*r}, action.ActionSkill)
+	common.FlatBuffOnUse(s, c, flat.StatMod{Key: s.Key("fleuvecendreferryman-er"), Dur: 5 * 60, Hitlag: true, Stat: attributes.ER, Val: 0.12 + 0.04*r}, action.ActionSkill)
 	return nil
 }

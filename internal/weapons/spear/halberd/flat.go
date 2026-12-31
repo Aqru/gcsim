@@ -7,7 +7,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.Halberd, newFlat, "0e2f09140687e115") }
+func init() { flat.RegisterWeapon(keys.Halberd, newFlat, "91fa76ccde2aa74b") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	icd, window := s.Key("halberd-icd"), s.Key("halberd-window")

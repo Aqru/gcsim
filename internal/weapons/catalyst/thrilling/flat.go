@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.ThrillingTalesOfDragonSlayers, newFlat, "ad4d937359457f2a") }
+func init() { flat.RegisterWeapon(keys.ThrillingTalesOfDragonSlayers, newFlat, "7df0364cf34ffe51") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	icd := s.Key(icdKey)

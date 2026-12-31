@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"go/ast"
 	"go/parser"
+	"go/scanner"
 	"go/token"
 	"io/fs"
 	"maps"
@@ -233,7 +234,9 @@ func sources(dir string) []string {
 	all, err := filepath.Glob(dir + "/*.go")
 	must(err)
 	return slices.DeleteFunc(all, func(f string) bool {
-		return strings.HasSuffix(f, "_test.go") || filepath.Base(f) == "flat.go" || strings.HasPrefix(filepath.Base(f), "flat_") // helpers of the ports
+		b := filepath.Base(f)
+		return strings.HasSuffix(b, "_test.go") || b == "flat.go" || strings.HasPrefix(b, "flat_") || // helpers of the ports
+			strings.HasPrefix(b, "imports.") // of pkg/simulation: every new character is in it
 	})
 }
 
@@ -242,7 +245,7 @@ func hash(dirs []string) string {
 	for _, root := range slices.Sorted(slices.Values(dirs)) {
 		one := func(d string) {
 			for _, f := range sources(d) {
-				s := read(f)
+				s := code(f)
 				fmt.Fprintf(h, "%s %d\n%s", filepath.ToSlash(f), len(s), s)
 			}
 		}
@@ -261,6 +264,22 @@ func hash(dirs []string) string {
 		}))
 	}
 	return fmt.Sprintf("%x", h.Sum(nil)[:8])
+}
+
+// code is the file without its comments, which no fight feels.
+func code(f string) string {
+	src := []byte(read(f))
+	var s scanner.Scanner
+	file := token.NewFileSet().AddFile(f, -1, len(src))
+	s.Init(file, src, nil, 0)
+	var b strings.Builder
+	for {
+		_, tok, lit := s.Scan()
+		if tok == token.EOF {
+			return b.String()
+		}
+		fmt.Fprintln(&b, tok, lit)
+	}
 }
 
 // read gives the file with the line ends of Linux, so that a checkout on Windows hashes the same.

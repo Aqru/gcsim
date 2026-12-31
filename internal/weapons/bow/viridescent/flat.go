@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.TheViridescentHunt, newFlat, "1cfff0165bb01e3d") }
+func init() { flat.RegisterWeapon(keys.TheViridescentHunt, newFlat, "31210cce4dfe87c2") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	icd, cd, ai := s.Key("viridescent-hunt-icd"), 900-c.Refine*60, common.FlatProc(s, c, "Viridescent", 0.3+float64(c.Refine)*0.1, 3)

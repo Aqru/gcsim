@@ -4,7 +4,6 @@ import (
 	"github.com/genshinsim/gcsim/pkg/core/action"
 	"github.com/genshinsim/gcsim/pkg/core/attacks"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
-	"github.com/genshinsim/gcsim/pkg/core/combat"
 	"github.com/genshinsim/gcsim/pkg/core/info"
 	"github.com/genshinsim/gcsim/pkg/flat"
 	"github.com/genshinsim/gcsim/pkg/reactable"
@@ -71,20 +70,6 @@ func FlatVsAura(name string, ele ...attributes.Element) flat.Setup {
 	return func(s *flat.Sim, c *flat.Char, _ int) func() {
 		FlatBonus(s, c, name, 0.09+float64(c.Refine)*0.03, func(*flat.Hit) bool { return s.AuraContains(ele...) })
 		return nil
-	}
-}
-
-// FlatProc is a hit of a weapon around the enemy.
-func FlatProc(s *flat.Sim, c *flat.Char, abil string, mult, radius float64) *flat.Info {
-	return &flat.Info{
-		ActorIndex: c.Index,
-		Abil:       abil,
-		AttackTag:  attacks.AttackTagWeaponSkill,
-		StrikeType: attacks.StrikeTypeDefault,
-		Element:    attributes.Physical,
-		Durability: 100,
-		Mult:       mult,
-		At:         s.Pattern(combat.NewCircleHitOnTarget(s.Target(), nil, radius)),
 	}
 }
 

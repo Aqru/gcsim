@@ -6,6 +6,8 @@
 //	flatcheck -teams teams.json.gz -seed <seed>
 //	flatcheck -teams teams.json.gz -seed <seed> -one 17     the first difference of one team
 //	flatcheck -teams teams.json.gz -seed <seed> -shrink 17  the same, after cutting the team down to what still differs
+//	flatcheck ... -all                                      fail if a port was in no fight
+//	flatcheck -ports > cmd/flatcheck/ports.json              after a new port, see ports.py
 //	flatcheck ... -cover cover.json                         add what was played to a file, -report cover.json says what is thin
 //
 // It fails if a fight differs, if a port is off because gcsim has changed since, or if fewer teams than -min were played.
@@ -307,7 +309,14 @@ func main() {
 	coverTo := flag.String("cover", "", "JSON file to add the coverage of this run to")
 	report := flag.String("report", "", "print what is thin in a coverage file, nothing else")
 	ask := flag.Bool("differs", false, "for -shrink: the config on stdin, true or false on stdout")
+	flag.BoolVar(&flat.PlayStale, "stale", false, "also play ports whose gcsim code has changed: the check before a new stamp")
+	all := flag.Bool("all", false, "fail if a port was in no fight")
+	ports := flag.Bool("ports", false, "print the list of the ports for teams.py, nothing else")
 	flag.Parse()
+	if *ports {
+		_, _ = os.Stdout.Write(portsJSON())
+		return
+	}
 	if *ask {
 		cfg, _ := io.ReadAll(os.Stdin)
 		fmt.Print(differs(string(cfg), *seed))
@@ -339,6 +348,9 @@ func main() {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(2)
 		}
+	}
+	if *all && cover == nil {
+		cover = &coverage{Refused: map[string]int{}, Seen: map[string]map[string]int{}}
 	}
 	if *one >= 0 {
 		v := play(cfgs[*one], *seed+int64(*one), true)
@@ -391,9 +403,17 @@ func main() {
 			fmt.Println(refused[k], k)
 		}
 	}
-	if err := cover.write(*coverTo); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(2)
+	if *coverTo != "" {
+		if err := cover.write(*coverTo); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(2)
+		}
+	}
+	if *all {
+		for _, p := range cover.unplayed() {
+			bad++
+			fmt.Println("in no fight:", p)
+		}
 	}
 	fmt.Printf("%d teams, %d on the flat engine, %d bad\n", len(cfgs), played, bad)
 	if bad > 0 || played < *least {

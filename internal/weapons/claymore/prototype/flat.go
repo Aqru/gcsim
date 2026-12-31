@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.PrototypeArchaic, newFlat, "6985804371c53571") }
+func init() { flat.RegisterWeapon(keys.PrototypeArchaic, newFlat, "f903430d6e913051") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	icd, ai := s.Key("prototype-archaic-icd"), common.FlatProc(s, c, "Prototype Archaic Proc", 1.8+float64(c.Refine)*0.6, 3)

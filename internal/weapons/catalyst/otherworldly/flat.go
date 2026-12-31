@@ -6,4 +6,4 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.OtherworldlyStory, common.FlatParticleHeal, "ca8ec4abeee24b4f") }
+func init() { flat.RegisterWeapon(keys.OtherworldlyStory, common.FlatParticleHeal, "4274b470e091d9f2") }

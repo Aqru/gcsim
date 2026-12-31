@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.MappaMare, newFlat, "0cb2059e93ca16f8") }
+func init() { flat.RegisterWeapon(keys.MappaMare, newFlat, "4bac109440bd9305") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	stacks := flat.Keep(s, new(int))

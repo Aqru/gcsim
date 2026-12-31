@@ -6,6 +6,6 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.AetherCryo, newFlat, "fe908666579e2cf2") }
+func init() { flat.RegisterChar(keys.AetherCryo, newFlat, "75ba30ab264263e6") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() { return cryo.NewFlat(s, c, 0) }
