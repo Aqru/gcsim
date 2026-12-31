@@ -29,6 +29,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		a1, spent int
 		cast      int // frame of the last burst
 		c4, c6    bool
+		look      attributes.Stats
 		atk       float64
 		slashing  bool // a slash reads its attack speed right now
 		cur       SlashType
@@ -240,6 +241,13 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			case LeftSlash, FinalSlash:
 				return 17
 			}
+		case action.PlungeAttackState:
+			switch cur {
+			case SaichiSlash:
+				return 11
+			case LeftSlash, FinalSlash:
+				return 10
+			}
 		}
 		return 0
 	}
@@ -308,6 +316,33 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			OnRemoved: removed,
 			Segmented: !first,
 		}
+	}
+	// the plunge under the burst of Xianyun
+	low, high := c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionDash], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[c.TalentAttack()]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionDash], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[c.TalentAttack()]},
+		Touch:   collision[c.TalentAttack()],
+		TouchAt: collisionHitmark,
+		TouchY:  1,
+	})
+	lowB, highB := c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionDash], Radius: lowPlungeRadiusB, Poise: lowPlungePoiseDMGB, Mult: lowPlunge[c.TalentAttack()]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionDash], Radius: highPlungeRadiusB, Poise: highPlungePoiseDMGB, Mult: highPlunge[c.TalentAttack()]},
+		Touch:   collision[c.TalentAttack()],
+		TouchAt: collisionHitmark,
+		TouchY:  1,
+	})
+	c.LowPlunge = func(p flat.Params) flat.Anim {
+		if inBurst() > 0 {
+			return lowB(p)
+		}
+		return low(p)
+	}
+	c.HighPlunge = func(p flat.Params) flat.Anim {
+		if inBurst() > 0 {
+			return highB(p)
+		}
+		return high(p)
 	}
 
 	// skill
@@ -401,6 +436,8 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		if p["prestack"] != 0 && s.State() == action.NormalAttackState && c.NormalCounter == 1 {
 			gain(1)
 		}
+		look := flat.Info{ActorIndex: c.Index}
+		c.Snapshot(&look, &st.look) // of no use, but it forgets the buffs that are over
 		st.atk = defconv[c.TalentBurst()] * (c.NonExtraStat(attributes.BaseDEF)*(1+c.NonExtraStat(attributes.DEFP)) + c.NonExtraStat(attributes.DEF))
 		c.AddStatMod(atk)
 		c.AddStatMod(speed)

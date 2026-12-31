@@ -21,8 +21,9 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.N0Xingqiu = 29
 	cons, asc := c.Cons, c.Base.Ascension
 	st := flat.Keep(s, &struct {
-		icd  [info.MaxChars]int
-		snap attributes.Stats
+		n     int
+		icd   [4][info.MaxChars]int // of the last bursts
+		snaps [4]attributes.Stats
 	}{})
 	var (
 		a1      = s.Key("dori-a1")
@@ -183,20 +184,20 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	}
 	reset := attacks.ICDGroupResetTimer[attacks.ICDGroupDoriBurst]
 	half := func() float64 { return 0.5 }
-	connect := flat.Fn(func(int) {
+	connect := flat.Fn(func(i int) {
 		if !inside {
 			return
 		}
-		s.QueueAttackWithSnap(&aiBurst, &st.snap, c.Base.Level, 0)
+		s.QueueAttackWithSnap(&aiBurst, &st.snaps[i], c.Base.Level, 0)
 		x := s.ActiveChar()
 		s.DrainExternal(x.Index, 0)
-		if s.F > st.icd[x.Index]+reset {
+		if s.F > st.icd[i][x.Index]+reset {
 			dur := 25.0
 			if s.SelfAuras() == 0 {
 				dur = 20
 			}
 			s.ApplySelfInfusion(attributes.Electro, dur, 9.5*60)
-			st.icd[x.Index] = s.F
+			st.icd[i][x.Index] = s.F
 		}
 		if cons < 4 {
 			return
@@ -208,26 +209,28 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			x.AddStatMod(flat.StatMod{Key: c4ER, Dur: 48, Hitlag: true, Stat: attributes.ER, Val: 0.3})
 		}
 	})
-	comfort := flat.Fn(func(int) {
+	comfort := flat.Fn(func(i int) {
 		if !inside {
 			return
 		}
 		if cons >= 2 {
 			s.QueueAttack(&aiC2, 0, 10)
 		}
-		s.Heal(c.Index, s.Active(), bursthealpp[c.TalentBurst()]*c.MaxHP()+bursthealflat[c.TalentBurst()], st.snap[attributes.Heal])
+		s.Heal(c.Index, s.Active(), bursthealpp[c.TalentBurst()]*c.MaxHP()+bursthealflat[c.TalentBurst()], st.snaps[i][attributes.Heal])
 		s.ActiveChar().AddEnergy(burstenergy[c.TalentBurst()])
 	})
 	c.Burst = func(flat.Params) flat.Anim {
-		c.Snapshot(&aiBurst, &st.snap)
-		for i := range st.icd {
-			st.icd[i] = math.MinInt32
+		st.n = (st.n + 1) % len(st.snaps)
+		x := st.n
+		c.Snapshot(&aiBurst, &st.snaps[x])
+		for i := range st.icd[x] {
+			st.icd[x][i] = math.MinInt32
 		}
 		for i := range 32 {
-			s.After(connect, 0, 24*i+burstHitmark)
+			s.After(connect, x, 24*i+burstHitmark)
 		}
 		for i := range 6 {
-			s.After(comfort, 0, 120*i+11)
+			s.After(comfort, x, 120*i+11)
 		}
 		c.ConsumeEnergy(4)
 		c.SetCDWithDelay(action.ActionBurst, 1200, 1)
