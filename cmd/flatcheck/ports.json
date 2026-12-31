@@ -1034,6 +1034,20 @@
    "luminecryo"
   ]
  },
+ "characters/traveler/dendro/aether": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "aetherdendro"
+  ]
+ },
+ "characters/traveler/dendro/lumine": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "luminedendro"
+  ]
+ },
  "characters/traveler/electro/aether": {
   "kind": "char",
   "class": "sword",

@@ -39,6 +39,6 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			buff(h)
 		}
 	})
-	s.OnReact(buff, flat.LunarCharged, flat.LunarBloom, flat.LunarCrystallize)
+	s.OnReact(buff, flat.LunarCharged, flat.LunarBloom, flat.OtherLunarBloom, flat.LunarCrystallize)
 	return nil
 }

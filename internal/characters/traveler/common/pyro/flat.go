@@ -26,7 +26,7 @@ func NewFlat(s *flat.Sim, c *flat.Char, gender int) func() {
 		c2Key      = s.Key(c2StatusKey)
 		c4Key      = s.Key("travelerpyro-c4")
 		c6Key      = s.Key(c6AttackModKey)
-		withPyro   = []flat.React{flat.Burning, flat.Vaporize, flat.Melt, flat.Overload, flat.Burgeon, flat.SwirlPyro, flat.CrystallizePyro}
+		withPyro   = []flat.React{flat.Burning, flat.OtherBurning, flat.Vaporize, flat.Melt, flat.Overload, flat.Burgeon, flat.SwirlPyro, flat.CrystallizePyro}
 		onReaction = func(f func(*flat.Hit)) {
 			s.OnReact(f, withPyro...)
 			s.OnReact(func(h *flat.Hit) {

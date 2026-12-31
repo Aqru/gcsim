@@ -87,8 +87,11 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			has := map[attributes.Element]bool{}
 			for _, x := range s.Ref.Player.Chars() {
 				has[x.Base.Element] = true
-				if x.Base.Key == keys.Lynette {
+				switch x.Base.Key {
+				case keys.Lynette:
 					flat.Refuse("mavuika's charged attack beside lynette's box")
+				case keys.AetherDendro, keys.LumineDendro:
+					flat.Refuse("mavuika's charged attack beside the lamp of the dendro traveler")
 				}
 			}
 			if has[attributes.Dendro] && has[attributes.Hydro] {
