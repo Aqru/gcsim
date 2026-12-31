@@ -166,6 +166,20 @@ func (s *Sim) PickUp(ele attributes.Element, anyEle bool) bool {
 	return false
 }
 
+// PickUpAll takes every shard within some meters of the player that can be picked up now.
+func (s *Sim) PickUpAll(within float64) {
+	s.oldShards()
+	for i := 0; i < len(s.shards); {
+		x := s.shards[i]
+		if x.away > within || s.F < x.born+shardPickup {
+			i++
+			continue
+		}
+		s.shards = append(s.shards[:i], s.shards[i+1:]...)
+		s.shardShield(&x)
+	}
+}
+
 func (s *Sim) shardShield(x *shard) {
 	t := crystallize.NewShield(x.char, x.ele, x.born, s.Chars[x.char].Base.Level, x.em, 0)
 	s.AddShield(Shield{

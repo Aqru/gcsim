@@ -425,6 +425,13 @@
    "chevreuse"
   ]
  },
+ "characters/chiori": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "chiori"
+  ]
+ },
  "characters/chongyun": {
   "kind": "char",
   "class": "claymore",
@@ -577,6 +584,13 @@
   "class": "sword",
   "names": [
    "jean"
+  ]
+ },
+ "characters/kachina": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "kachina"
   ]
  },
  "characters/kaeya": {
@@ -871,6 +885,13 @@
   "class": "spear",
   "names": [
    "xiangling"
+  ]
+ },
+ "characters/xilonen": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "xilonen"
   ]
  },
  "characters/xingqiu": {

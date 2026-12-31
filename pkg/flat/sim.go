@@ -63,7 +63,7 @@ type Sim struct {
 	conduct      bool            // superconduct is stellar
 	homes        map[string]bool // directories of the ports on the team
 	starts       []func()
-	draws        []func() // see OnStart
+	draws        []func()       // see OnStart
 	starting     bool           // see StartsNormal
 	shared       map[string]any // see Shared
 	stellarSwirl bool           // so is cryo swirl
@@ -270,7 +270,7 @@ func (s *Sim) OnStart(f func()) { s.draws = append(s.draws, f) }
 // Segmented tells OnStateChange that the action only goes on with the one before.
 func (s *Sim) Segmented() bool { return s.anim.Segmented }
 
-func (s *Sim) OnParticle(f func())             { s.OnParticles(func(float64) { f() }) }
+func (s *Sim) OnParticle(f func()) { s.OnParticles(func(float64) { f() }) }
 
 // OnParticles is OnParticle that tells how many there are, not always a whole number.
 func (s *Sim) OnParticles(f func(num float64)) { s.on.particle = append(s.on.particle, f) }
@@ -540,6 +540,15 @@ func (s *Sim) UtilityDash(c *Char) {
 
 func (s *Sim) Stam() float64       { return s.stam }
 func (s *Sim) UseStam(amt float64) { s.useStam(amt) }
+
+// PauseStam stops the regeneration of stamina until ResumeStam or the next use of it.
+func (s *Sim) PauseStam() (was int) {
+	was = s.lastStam
+	s.lastStam = never
+	return was
+}
+
+func (s *Sim) ResumeStam(was int) { s.lastStam = was }
 
 // RestoreStam gives stamina back.
 func (s *Sim) RestoreStam(v float64) { s.stam = min(s.stam+v, 240) }
