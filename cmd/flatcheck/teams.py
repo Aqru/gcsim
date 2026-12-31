@@ -77,6 +77,7 @@ def act(c):
     if x<.12 and c=="kazuha": return R.choice(["skill, high_plunge","skill[hold=1], high_plunge","skill, high_plunge[collision=1]","skill[hold=1], high_plunge[collision=1]"])
     if .75<=x<.87 and c=="ayaka" and R.random()<.93: x=.6
     if .75<=x<.87 and c in('sayu','razor','freminet','chongyun','navia','noelle','dori','diluc','dehya','gaming','xinyan','beidou','kaveh','eula'): x=.6
+    if .75<=x<.87 and c in ('aino',): x=.6 # no charged attack in gcsim
     if c=="anastasya" and .5<=x<.94: return R.choice(["skill[hold=1], attack:5","skill[hold=1], burst, attack:5, attack:5","skill, burst","attack:5","dash","attack[travel=%d]"%R.randint(1,30),"burst","dash, jump","skill[hold=1], skill"]+(["aim","aim[hold=0]","aim[weakspot=1]","skill[unseal=%d]"%R.randint(1,4)] if R.random()<.15 else []))
     if c=="ayato" and x<.27: return R.choice(["skill","skill"+R.choice(HOLD[c])])+R.choice(["",", attack:%d"%R.randint(3,15)])
     if c=="clorinde" and x<.35: return "skill, "+R.choice(["attack:3, skill, attack:3, skill, attack:3, skill","burst, skill, attack:2, skill","attack:%d, skill, attack:%d, skill"%(R.randint(1,6),R.randint(1,3)),"skill, attack:4","dash, attack:5, skill","attack:3"])
@@ -187,6 +188,7 @@ OWN=dict(
  clorinde=["normal"],lyney=["propSurplusStacks"],aloy=["coil"],citlali=["stellar-blade","opal-fire","c6-stacks","nightsoul.state","nightsoul.points","nightsoul.duration"],
  mualani=["momentum","nightsoul.state","nightsoul.points","nightsoul.duration"],
  danica=["will","form","purge-ready"],neuvillette=["droplets","droplets-c6"],odette=["a1-stacks-self","a1-stacks-other"])
+BLOOM+=["aino"]
 BLOOM="nilou barbara xingqiu kokomi mona yelan candace furina neuvillette collei kaveh kirara nahida tighnari yaoyao alhaitham baizhu emilie kinich".split()
 TRAVEL="ningguang aloy sigewinne citlali lyney ifa chasca faruzan gorou klee amber collei sethos diona ganyu kokomi yumemizukimizuki ororon kujousara tighnari yanfei yelan fischl vodyanitsa".split()
 TRAVEL+=["yoimiya","venti","tartaglia","wanderer"]

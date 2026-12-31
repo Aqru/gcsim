@@ -341,6 +341,13 @@
    "wandererstroupe"
   ]
  },
+ "characters/aino": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "aino"
+  ]
+ },
  "characters/albedo": {
   "kind": "char",
   "class": "sword",
