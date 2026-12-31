@@ -97,6 +97,7 @@ type state struct {
 	utility  *Char // see UtilityDash
 	scratch  attributes.Stats
 	lures    []*Lure
+	decoys   []*Decoy
 	self     [attributes.Physical + 1]selfAura
 	dashCD   int
 	dashLock bool

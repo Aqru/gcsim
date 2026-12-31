@@ -320,7 +320,7 @@ func (s *Sim) NoGadgets(who string) {
 	for _, x := range s.Ref.Player.Chars() {
 		has[x.Base.Element] = true
 		switch x.Base.Key {
-		case keys.Xiangling, keys.Neuvillette, keys.Odette, keys.Sandrone:
+		case keys.Xiangling, keys.Neuvillette, keys.Odette, keys.Sandrone, keys.Lynette:
 			Refuse("%v beside %v", who, x.Base.Key)
 		}
 	}

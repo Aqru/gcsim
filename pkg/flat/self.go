@@ -178,3 +178,49 @@ func (s *Sim) Absorb(at *Pattern, ele ...attributes.Element) attributes.Element 
 	}
 	return attributes.NoElement
 }
+
+// Decoy is a thing on the ground that attacks hit, as Lynette's box. It has no aura and takes no damage.
+type Decoy struct {
+	Body  *info.Circle
+	Hit   func(ele attributes.Element) // with an element that got through the icd of the decoy
+	s     *Sim
+	on    bool
+	born  int
+	place int32 // in the order in which gadgets tick
+	icd   icds
+}
+
+// AddDecoy is called while the team is built.
+func (s *Sim) AddDecoy(d Decoy) *Decoy {
+	d.s = s
+	p := Keep(s, &d)
+	s.decoys = append(s.decoys, p)
+	return p
+}
+
+// Put sets a new one, Remove takes it away.
+func (d *Decoy) Put()        { d.on, d.born, d.place, d.icd.n = true, d.s.F, d.s.newGadget(), 0 }
+func (d *Decoy) Remove()     { d.on = false }
+func (d *Decoy) Born() int   { return d.born }
+func (d *Decoy) Alive() bool { return d.on }
+
+// OnTick runs fn when the decoy ticks.
+func (d *Decoy) OnTick(fn Fn, arg, delay int) { d.s.gq.addAs(d.place, d.s.F, fn, arg, delay) }
+
+// Ticks is how many ticks it has behind it. The enemy and the older gadgets act before its tick of the frame.
+func (d *Decoy) Ticks() int {
+	n, s := d.s.F-d.born, d.s
+	if s.ticked < s.F || s.gq.cur != 0 && s.gq.cur <= d.place {
+		n--
+	}
+	return n
+}
+
+func (s *Sim) hitDecoys(h *Hit, ele attributes.Element, dur float64) {
+	for _, d := range s.decoys {
+		if d.on && (h.At.circle != nil && d.Body.IntersectCircle(*h.At.circle) || h.At.rect != nil && d.Body.IntersectRectangle(*h.At.rect)) &&
+			dur*d.icd.willApply(s, h.ICDTag, h.ICDGroup, h.ActorIndex) > 0 {
+			d.Hit(ele)
+		}
+	}
+}

@@ -87,6 +87,9 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			has := map[attributes.Element]bool{}
 			for _, x := range s.Ref.Player.Chars() {
 				has[x.Base.Element] = true
+				if x.Base.Key == keys.Lynette {
+					flat.Refuse("mavuika's charged attack beside lynette's box")
+				}
 			}
 			if has[attributes.Dendro] && has[attributes.Hydro] {
 				flat.Refuse("mavuika's charged attack among dendro cores")
