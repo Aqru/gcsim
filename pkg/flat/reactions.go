@@ -596,7 +596,18 @@ type seed struct {
 	hitbox *info.Circle
 	born   int
 	char   int
+	self   bool // the explosion reaches the player
 }
+
+// arg is the one of the explosion for the character who sets it off.
+func (c *seed) arg(char int) int {
+	if c.self {
+		return char | coreSelf
+	}
+	return char
+}
+
+const coreSelf = 1 << 8
 
 func (s *Sim) reactionPatterns() {
 	t := s.Target()
@@ -607,11 +618,6 @@ func (s *Sim) reactionPatterns() {
 	s.around5.miss = true
 	s.self1, _ = s.Player().AttackWillLand(p1)
 	s.self5 = s.Pattern(combat.NewCircleHitOnTarget(s.Player(), nil, 5))
-	// a core lies 0.5 behind the edge of the enemy, its explosion is 5 wide
-	r := t.Shape().(*info.Circle).Radius() + 0.5
-	if d := t.Pos().Sub(s.Player().Pos()).Magnitude(); d+r > 5 {
-		Refuse("the enemy is too far")
-	}
 }
 
 func (s *Sim) addCore(char int) {
@@ -619,17 +625,18 @@ func (s *Sim) addCore(char int) {
 	r := t.Radius() + 0.5
 	p := info.CalcRandomPointFromCenter(t.Pos(), r, r, s.Rand)
 	if len(s.cores) == maxCores {
-		s.After(s.fnBloom, s.cores[0].char, 1)
+		s.After(s.fnBloom, s.cores[0].arg(s.cores[0].char), 1)
 		s.removeCore(0)
 	}
-	s.cores = append(s.cores, seed{info.NewCircle(p, 2, info.DefaultDirection(), 360), s.F, char})
+	self, _ := s.Player().AttackWillLand(info.AttackPattern{Shape: info.NewCircle(p, 5, info.DefaultDirection(), 360)})
+	s.cores = append(s.cores, seed{info.NewCircle(p, 2, info.DefaultDirection(), 360), s.F, char, self})
 }
 
 func (s *Sim) removeCore(i int) { s.cores = append(s.cores[:i], s.cores[i+1:]...) }
 
 func (s *Sim) expireCores() {
 	for len(s.cores) > 0 && s.cores[0].born+coreLife <= s.F {
-		s.After(s.fnBloom, s.cores[0].char, 1)
+		s.After(s.fnBloom, s.cores[0].arg(s.cores[0].char), 1)
 		s.removeCore(0)
 	}
 }
@@ -647,7 +654,7 @@ func (s *Sim) hitCores(h *Hit) {
 	for i := 0; i < len(s.cores); {
 		c := s.cores[i].hitbox
 		if h.At.circle != nil && c.IntersectCircle(*h.At.circle) || h.At.rect != nil && c.IntersectRectangle(*h.At.rect) {
-			s.After(fn, h.ActorIndex, delay)
+			s.After(fn, s.cores[i].arg(h.ActorIndex), delay)
 			s.removeCore(i)
 			s.emit(r, h)
 			continue
@@ -673,16 +680,16 @@ func (s *Sim) coreHit(char int, tag attacks.AttackTag, icd attacks.ICDTag, abil 
 	s.hitPlayer(&ai, self)
 }
 
-func (s *Sim) bloom(char int) {
-	s.coreHit(char, attacks.AttackTagBloom, attacks.ICDTagBloomDamage, info.ReactionTypeBloom, 2, true)
+func (s *Sim) bloom(arg int) {
+	s.coreHit(arg&^coreSelf, attacks.AttackTagBloom, attacks.ICDTagBloomDamage, info.ReactionTypeBloom, 2, arg&coreSelf != 0)
 }
 
-func (s *Sim) hyperbloom(char int) {
-	s.coreHit(char, attacks.AttackTagHyperbloom, attacks.ICDTagHyperbloomDamage, info.ReactionTypeHyperbloom, 3, s.self1)
+func (s *Sim) hyperbloom(arg int) {
+	s.coreHit(arg&^coreSelf, attacks.AttackTagHyperbloom, attacks.ICDTagHyperbloomDamage, info.ReactionTypeHyperbloom, 3, s.self1)
 }
 
-func (s *Sim) burgeon(char int) {
-	s.coreHit(char, attacks.AttackTagBurgeon, attacks.ICDTagBurgeonDamage, info.ReactionTypeBurgeon, 3, true)
+func (s *Sim) burgeon(arg int) {
+	s.coreHit(arg&^coreSelf, attacks.AttackTagBurgeon, attacks.ICDTagBurgeonDamage, info.ReactionTypeBurgeon, 3, arg&coreSelf != 0)
 }
 
 // hitPlayer is the part of a reaction that hits the active character.
