@@ -11,6 +11,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/core/action"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/info"
+	"github.com/genshinsim/gcsim/pkg/core/keys"
 	"github.com/genshinsim/gcsim/pkg/gcs/ast"
 )
 
@@ -310,5 +311,20 @@ func (s *Sim) resonance() {
 		default:
 			Refuse("%v resonance", ele)
 		}
+	}
+}
+
+// NoGadgets refuses a team that may leave gadgets on the field, for those whose attacks look for them.
+func (s *Sim) NoGadgets(who string) {
+	has := map[attributes.Element]bool{}
+	for _, x := range s.Ref.Player.Chars() {
+		has[x.Base.Element] = true
+		switch x.Base.Key {
+		case keys.Xiangling, keys.Neuvillette, keys.Odette, keys.Sandrone:
+			Refuse("%v beside %v", who, x.Base.Key)
+		}
+	}
+	if has[attributes.Geo] || has[attributes.Dendro] && has[attributes.Hydro] {
+		Refuse("%v among gadgets", who)
 	}
 }
