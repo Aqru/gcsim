@@ -71,6 +71,9 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	// the enemy does not move, so where the bike meets it is always the same
 	ref := c.Ref.Character.(*char)
 	c.Check = func(a action.Action, p flat.Params) {
+		if a == action.ActionLowPlunge { // her bike throws her up
+			flat.Refuse("mavuika %v", a)
+		}
 		for k, v := range p {
 			switch {
 			case a == action.ActionSkill && k == "hold":
