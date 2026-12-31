@@ -64,6 +64,7 @@ type Sim struct {
 	conduct      bool            // superconduct is stellar
 	homes        map[string]bool // directories of the ports on the team
 	starts       []func()
+	draws        []func()       // see OnStart
 	starting     bool           // see StartsNormal
 	shared       map[string]any // see Shared
 	stellarSwirl bool           // so is cryo swirl
@@ -164,11 +165,13 @@ type handlers struct {
 	debt      []func(char int, change float64)
 	burst     []func(*Hit)
 	consume   []func(char int, points float64)
+	generate  []func(char int, points float64)
 	broken    []func(*Shield)
 	worn      []func()
 	killed    []func(h *Hit)
 	contrib   []func(h *Hit)
 	vortex    []func()
+	release   []func(char int)
 	detonate  []func()
 	exec      []func(char int, a action.Action)
 	use       [action.EndActionType][]func()
@@ -235,6 +238,19 @@ func (s *Sim) OtherSwirled() attributes.Element { return s.otherSwirl }
 
 // OnReady runs after the init of everybody, before the first fight: OnInitialize of gcsim.
 func (s *Sim) OnReady(f func()) { s.starts = append(s.starts, f) }
+
+// OnStart runs at the start of every fight, for the random draws gcsim makes in Init.
+func (s *Sim) OnStart(f func()) { s.draws = append(s.draws, f) }
+
+// OnAimRelease runs when somebody shoots while the animation of the aim goes on.
+func (s *Sim) OnAimRelease(f func(char int)) { s.on.release = append(s.on.release, f) }
+
+// AimRelease tells about it.
+func (s *Sim) AimRelease(char int) {
+	for _, f := range s.on.release {
+		f(char)
+	}
+}
 
 // ToDeath tells that the enemy has HP to lose, damage mode of gcsim.
 func (s *Sim) ToDeath() bool { return s.enemy.mortal }
@@ -378,11 +394,14 @@ type Char struct {
 	KeepsNormals func() bool
 	// FreeCharge allows a charged attack without a normal one before it
 	FreeCharge bool
+	// OwnPlunge tells that the plunges are for the character's own flights: thrown up by a stellar vortex it fails as on the ground
+	OwnPlunge bool
 	// N0Xingqiu and N0Yelan are the character's AnimationStartDelay
 	N0Xingqiu, N0Yelan int
 	ParticleDelay      int
 	fnDash             Fn
 	dashLen, dashJump  int
+	ns                 *Nightsoul
 
 	talents [3]int
 	params  Params // of the character, until somebody asks for them
@@ -545,6 +564,10 @@ func (s *Sim) UtilityDash(c *Char) {
 func (s *Sim) Stam() float64       { return s.stam }
 func (s *Sim) UseStam(amt float64) { s.useStam(amt) }
 
+// LastStamUse is the frame after which stamina comes back in a while.
+func (s *Sim) LastStamUse() int     { return s.lastStam }
+func (s *Sim) SetLastStamUse(f int) { s.lastStam = f }
+
 // RestoreStam gives stamina back.
 func (s *Sim) RestoreStam(v float64) { s.stam = min(s.stam+v, 240) }
 
@@ -679,6 +702,15 @@ func (c *Char) AddEnergy(e float64) {
 	}
 }
 
+// SpendEnergy takes a part of the energy for a burst.
+func (c *Char) SpendEnergy(amt float64) {
+	pre := c.Energy
+	c.Energy = max(c.Energy-amt, 0)
+	for _, f := range c.S.on.drained {
+		f(c, pre, amt)
+	}
+}
+
 func (c *Char) ConsumeEnergy(delay int) {
 	if delay == 0 {
 		c.S.drain(c.Index)
@@ -689,11 +721,7 @@ func (c *Char) ConsumeEnergy(delay int) {
 
 func (s *Sim) drain(i int) {
 	c := s.Chars[i]
-	pre := c.Energy
-	c.Energy = max(c.Energy-c.EnergyMax, 0)
-	for _, f := range s.on.drained {
-		f(c, pre, c.EnergyMax)
-	}
+	c.SpendEnergy(c.EnergyMax)
 }
 
 // health

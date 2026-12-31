@@ -687,7 +687,7 @@ func (c *compiler) execute(v *ast.CallExpr, sc *scope) stmtFn {
 		Refuse("%v of %v", a, c.s.Chars[char].Base.Key)
 	}
 	c.s.jumps = c.s.jumps || a == action.ActionJump
-	c.s.plunges = c.s.plunges || a == action.ActionLowPlunge || a == action.ActionHighPlunge
+	c.s.plunges = c.s.plunges || (a == action.ActionLowPlunge || a == action.ActionHighPlunge) && !c.s.Chars[char].OwnPlunge
 	if a == action.ActionWalk {
 		for k := range params {
 			if k != "f" {
@@ -1051,6 +1051,16 @@ func (c *Char) fact(path []string) numFn {
 			return func(s *Sim) number { return truth(s.active == c.Index) }
 		}
 		return nil
+	}
+	if len(path) == 2 && path[0] == "nightsoul" && c.ns != nil {
+		switch path[1] {
+		case "state":
+			return func(*Sim) number { return truth(c.ns.HasBlessing()) }
+		case "points":
+			return func(*Sim) number { return toFloat(c.ns.points) }
+		case "duration":
+			return func(*Sim) number { return whole(c.ns.Duration()) }
+		}
 	}
 	a := action.StringToAction(path[0])
 	if len(path) == 2 && path[1] == "ready" {

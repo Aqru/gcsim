@@ -273,7 +273,7 @@ func (s *Sim) canAct(char int, a action.Action, p Params) bool {
 		if x := s.Chars[char]; x.Sealed && x != c {
 			return x.SealBreaker != nil && s.canAct(s.active, action.ActionSkill, x.SealBreaker)
 		}
-		return char == s.active || s.swapCD == 0
+		return (c.Blocked == nil || !c.Blocked(a)) && (char == s.active || s.swapCD == 0)
 	}
 	if c.ReadyWith != nil {
 		if ready, known := c.ReadyWith(a, p); known {
@@ -349,13 +349,14 @@ func (s *Sim) do(char int, a action.Action, p Params) bool {
 			}
 		}
 	}
-	if s.airborne { // nobody who can be thrown up can plunge, see New
+	if s.airborne && (!s.Chars[s.active].OwnPlunge || a != action.ActionLowPlunge && a != action.ActionHighPlunge) { // for the plunges of others see New
 		s.err = player.ErrInvalidAirborneAction
 		return false
 	}
 	if a == action.ActionSwap && char == s.active {
 		return true
 	}
+	s.airborne = false
 	s.exec(char, a, p)
 	if s.err != nil {
 		return false

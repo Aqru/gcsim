@@ -19,6 +19,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 60
 	c.NormalHits = normalHitNum
 	c.N0Xingqiu = 10
+	c.OwnPlunge = true
 	cons, asc := c.Cons, c.Base.Ascension
 	st := flat.Keep(s, &struct {
 		a1, q         attributes.Element

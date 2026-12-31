@@ -260,6 +260,9 @@ func (s *Sim) Run(seed int64) (float64, error) {
 		s.free = append(s.free, int32(i))
 	}
 	s.Rand.Seed(seed)
+	for _, f := range s.draws {
+		f()
+	}
 	if !s.frame() && s.script(s) != flowStop {
 		if s.enemy.mortal { // such a fight ends with the script
 			s.frame()

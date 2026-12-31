@@ -33,6 +33,7 @@ type nightsoulState struct {
 // NewNightsoul is called once, while the team is built.
 func (c *Char) NewNightsoul() *Nightsoul {
 	n := &Nightsoul{c: c, key: c.S.Key(nightsoulBlessing)}
+	c.ns = n
 	n.exitAt = -1
 	n.Exit = n.ExitBlessing
 	Keep(c.S, &n.nightsoulState)
@@ -96,8 +97,12 @@ func (n *Nightsoul) clamp() {
 }
 
 func (n *Nightsoul) Generate(x float64) {
+	pre := n.points
 	n.points += x
 	n.clamp()
+	for _, f := range n.c.S.on.generate {
+		f(n.c.Index, n.points-pre)
+	}
 }
 
 func (n *Nightsoul) Consume(x float64) {
@@ -120,6 +125,22 @@ func (s *Sim) OnNightsoulBurst(f func(h *Hit)) { s.on.burst = append(s.on.burst,
 // OnNightsoulConsume runs when a character spends points.
 func (s *Sim) OnNightsoulConsume(f func(char int, points float64)) {
 	s.on.consume = append(s.on.consume, f)
+}
+
+// OnNightsoulGenerate runs when a character gets points, not when a blessing starts with some.
+func (s *Sim) OnNightsoulGenerate(f func(char int, points float64)) {
+	s.on.generate = append(s.on.generate, f)
+}
+
+// NightsoulPoints are those of the whole team.
+func (s *Sim) NightsoulPoints() float64 {
+	v := 0.0
+	for _, c := range s.Chars {
+		if c.ns != nil {
+			v += c.ns.points
+		}
+	}
+	return v
 }
 
 func (s *Sim) nightsoulBurst() {
