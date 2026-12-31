@@ -3,10 +3,7 @@ package klee
 import (
 	"github.com/genshinsim/gcsim/internal/frames"
 	"github.com/genshinsim/gcsim/pkg/core/action"
-	"github.com/genshinsim/gcsim/pkg/core/attacks"
-	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/combat"
-	"github.com/genshinsim/gcsim/pkg/core/info"
 )
 
 var chargeFrames []int
@@ -33,18 +30,7 @@ func (c *char) ChargeAttack(p map[string]int) (action.Info, error) {
 		travel = 10
 	}
 
-	ai := info.AttackInfo{
-		ActorIndex: c.Index(),
-		Abil:       "Charge",
-		AttackTag:  attacks.AttackTagExtra,
-		ICDTag:     attacks.ICDTagNone,
-		ICDGroup:   attacks.ICDGroupDefault,
-		StrikeType: attacks.StrikeTypeBlunt,
-		PoiseDMG:   180,
-		Element:    attributes.Pyro,
-		Durability: 25,
-		Mult:       charge[c.TalentLvlAttack()],
-	}
+	ai := c.chargeAttackInfo()
 
 	windup := 0
 	switch c.Core.Player.CurrentState() {
@@ -59,9 +45,9 @@ func (c *char) ChargeAttack(p map[string]int) (action.Info, error) {
 	c.Core.Tasks.Add(func() {
 		// apply and clear spark
 		snap := c.Snapshot(&ai)
-		if c.StatusIsActive(a1SparkKey) {
-			snap.Stats[attributes.DmgP] += .50
-			c.DeleteStatus(a1SparkKey)
+		if c.hasSpark() {
+			c.applyBoomBoom(&ai, &snap)
+			c.consumeSpark()
 		}
 
 		c.Core.QueueAttackWithSnap(
