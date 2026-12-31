@@ -174,6 +174,21 @@ func (s *Sim) shardShield(x *shard) {
 	})
 }
 
+// PullShard draws in the oldest shard within some meters that can be picked up when it arrives.
+func (s *Sim) PullShard(within float64) {
+	s.oldShards()
+	for i := range s.shards {
+		x := &s.shards[i]
+		at := s.F + int(math.Ceil(x.away/0.4))
+		if x.away > within || at < x.born+shardPickup {
+			continue
+		}
+		s.pulled = append(s.pulled, *x)
+		s.After(s.fnPull, len(s.pulled)-1, at-s.F)
+		return
+	}
+}
+
 // PullShards draws in the shards within 12m that arrive before the frame, 0.4m per frame.
 func (s *Sim) PullShards(before int) {
 	s.oldShards()
