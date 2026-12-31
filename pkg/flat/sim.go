@@ -14,6 +14,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/core/attacks"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/info"
+	"github.com/genshinsim/gcsim/pkg/core/keys"
 	"github.com/genshinsim/gcsim/pkg/core/player"
 	"github.com/genshinsim/gcsim/pkg/core/player/character"
 )
@@ -173,12 +174,14 @@ type handlers struct {
 	debt      []func(char int, change float64)
 	burst     []func(*Hit)
 	consume   []func(char int, points float64)
+	generate  []func(char int, points float64)
 	broken    []func(*Shield)
 	worn      []func()
 	killed    []func(h *Hit)
 	contrib   []func(h *Hit)
 	harmony   []func(h *Hit)
 	vortex    []func()
+	release   []func(char int)
 	detonate  []func()
 	exec      []func(char int, a action.Action)
 	built     []func()
@@ -251,6 +254,16 @@ func (s *Sim) OtherSwirled() attributes.Element { return s.otherSwirl }
 
 // OnReady runs after the init of everybody, before the first fight: OnInitialize of gcsim.
 func (s *Sim) OnReady(f func()) { s.starts = append(s.starts, f) }
+
+// OnAimRelease runs when somebody shoots while the animation of the aim goes on.
+func (s *Sim) OnAimRelease(f func(char int)) { s.on.release = append(s.on.release, f) }
+
+// AimRelease tells about it.
+func (s *Sim) AimRelease(char int) {
+	for _, f := range s.on.release {
+		f(char)
+	}
+}
 
 // ToDeath tells that the enemy has HP to lose, damage mode of gcsim.
 func (s *Sim) ToDeath() bool { return s.enemy.mortal }
@@ -434,6 +447,7 @@ type Char struct {
 	fnDash            Fn
 	dashLen, dashJump int
 	falls             bool // see Plunges
+	ns                *Nightsoul
 
 	talents [3]int
 	params  Params // of the character, until somebody asks for them
@@ -451,9 +465,9 @@ type Char struct {
 type charState struct {
 	Energy        float64
 	NormalCounter int
-	hp            float64 // ratio
-	debt          float64 // bond of life
-	frozen        int
+	hp            float64                           // ratio
+	debt          float64                           // bond of life
+	frozen, lag   int                               // hitlag: the frames left and those behind
 	cd            [action.ActionAttack + 1]cooldown // who has one for attacks blocks them, see Blocked
 	infusion      infusion
 	dashCD        int
@@ -504,6 +518,18 @@ func (c *Char) TalentAttack() int { return c.talents[0] }
 func (c *Char) TalentSkill() int  { return c.talents[1] }
 func (c *Char) TalentBurst() int  { return c.talents[2] }
 
+// InitTalentSkill is TalentSkill for what gcsim reads in Init: only the Init of Skirk gives her passive to the team.
+func (c *Char) InitTalentSkill() int {
+	if c.Ref.Tags[keys.SkirkPassive] > 0 {
+		for _, x := range c.S.Ref.Player.Chars()[c.Index:] {
+			if x.Base.Key == keys.Skirk && x.Index() != c.Index {
+				return c.talents[1] - 1
+			}
+		}
+	}
+	return c.talents[1]
+}
+
 func (c *Char) QueueTask(fn Fn, arg, delay int) {
 	if delay == 0 {
 		fn(arg)
@@ -511,6 +537,9 @@ func (c *Char) QueueTask(fn Fn, arg, delay int) {
 	}
 	c.queue.add(c.S.F, fn, arg, delay)
 }
+
+// TimePassed is the time of the character: that of the fight without the frames of hitlag.
+func (c *Char) TimePassed() int { return c.S.F - c.lag }
 
 func (s *Sim) Active() int       { return s.active }
 func (s *Sim) ActiveChar() *Char { return s.Chars[s.active] }
@@ -590,6 +619,10 @@ func (s *Sim) PauseStam() (was int) {
 }
 
 func (s *Sim) ResumeStam(was int) { s.lastStam = was }
+
+// LastStamUse is the frame after which stamina comes back in a while.
+func (s *Sim) LastStamUse() int     { return s.lastStam }
+func (s *Sim) SetLastStamUse(f int) { s.lastStam = f }
 
 // RestoreStam gives stamina back.
 func (s *Sim) RestoreStam(v float64) { s.stam = min(s.stam+v, 240) }
@@ -730,6 +763,15 @@ func (c *Char) ConsumeEnergyPartial(delay int, amt float64) {
 	c.S.After(c.S.fnDrainPart, c.Index|int(amt)<<4, delay)
 }
 
+// SpendEnergy takes a part of the energy for a burst.
+func (c *Char) SpendEnergy(amt float64) {
+	pre := c.Energy
+	c.Energy = max(c.Energy-amt, 0)
+	for _, f := range c.S.on.drained {
+		f(c, pre, amt)
+	}
+}
+
 func (c *Char) ConsumeEnergy(delay int) {
 	if delay == 0 {
 		c.S.drain(c.Index)
@@ -738,15 +780,7 @@ func (c *Char) ConsumeEnergy(delay int) {
 	c.S.After(c.S.fnDrain, c.Index, delay)
 }
 
-func (s *Sim) drain(i int) { s.Chars[i].drain(s.Chars[i].EnergyMax) }
-
-func (c *Char) drain(amt float64) {
-	pre := c.Energy
-	c.Energy = max(c.Energy-amt, 0)
-	for _, f := range c.S.on.drained {
-		f(c, pre, amt)
-	}
-}
+func (s *Sim) drain(i int) { s.Chars[i].SpendEnergy(s.Chars[i].EnergyMax) }
 
 // health
 

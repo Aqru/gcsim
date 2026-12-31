@@ -1118,6 +1118,16 @@ func (c *Char) fact(path []string) numFn {
 		}
 		return nil
 	}
+	if len(path) == 2 && path[0] == "nightsoul" && c.ns != nil {
+		switch path[1] {
+		case "state":
+			return func(*Sim) number { return truth(c.ns.HasBlessing()) }
+		case "points":
+			return func(*Sim) number { return toFloat(c.ns.points) }
+		case "duration":
+			return func(*Sim) number { return whole(c.ns.Duration()) }
+		}
+	}
 	a := action.StringToAction(path[0])
 	if len(path) == 2 && path[1] == "ready" {
 		switch a {

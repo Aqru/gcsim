@@ -26,6 +26,10 @@ HOLD["emilie"]=["[travel=0]","[travel=12]"]
 HOLD["ayato"]=["[illusion_delay=%d]"%x for x in (1,60,350,500)]
 HOLD["sigewinne"]=["[hold=1]","[hold=2]","[hold=2]"]
 HOLD["aloy"]=["[bomblets=6]","[bomblets=4]","[bomblets=8,bomb_delay=30]","[travel=20,bomblets=5]","[bomblets=0]","[bomb_delay=60]"]
+HOLD=dict(
+ dahlia=["[short_hold=1]"],
+ skirk=["[hold=1]","[hold=1]","[hold=30]","[hold=300]"],
+ sayu=["[short_hold=1]","[hold=1]","[hold=30]","[hold=200]","[hold=600]"],razor=["[hold=1]"],klee=["[bounce=3]","[bounce=2,mine=4]","[mine=0]","[mine_delay=60]","[release=0]","[bounce=0,mine=8,mine_delay=400]"],shikanoinheizou=["[hold=1]"],yunjin=["[hold=1]","[hold=1]","[hold=2]","[perfect=1]"],beidou=["[counter=1]","[counter=2]"],candace=["[hold=1]","[hold=1]","[perfect=1]"],amber=["[hold=1]","[hold=60]"],lanyan=["[hold=1]","[hold=30]","[hold=300]"],charlotte=["[hold=1]","[hold=1]","[hold=200]"],lynette=["[hold=1]","[hold=60]","[hold=200]"],kirara=["[short_hold=1]","[hold=100]","[hold=700]","[hold=1]"],mika=["[hold=1]"],lisa=["[hold=1]","[hold=1]","[hold=2]"],navia=["[hold=1]","[hold=30]","[hold=90]","[hold=300]"],illuga=["[hold=1]"],escoffier=["[travel=1]","[travel=20]"],anastasya=["[hold=1]"],mitya=["[hold=1]"],yumemizukimizuki=["[travel=5]","[skip_ticks=2]","[travel=130,skip_ticks=1]"],luminecryo=["[travel=3]"],aethercryo=["[travel=20]"],rosaria=["[nobehind=1]"],jean=["[hold=1]","[hold=60]","[hold=90]"],tighnari=["[travel=12]"],mavuika=["[hold=1]"],diona=["[hold=1]","[hold=1]","[travel=15]"],dori=["[travel=20]"],shenhe=["[hold=1]"],zhongli=["[hold=1]","[hold=1]","[hold_nostele=1]"],mona=["[hold=1]"],ororon=["[travel=5]"],chevreuse=["[hold=1]","[hold=1]","[hold=40]"],kazuha=["[hold=1]","[glide_cancel=1]","[hold=1,glide_cancel=1]"],odette=["[hold=1]"],sandrone=["[travel=3]"],alyosha=["[hold=1]"],nahida=["[hold=1]","[hold=60]","[hold=300]"],bennett=["[hold=1]","[hold=2]","[hold_c4=1]"])
 UPGRADES=dict(hexerei="albedo klee razor fischl mona sucrose nicole durin".split(),revelation="cyno diona yumemizukimizuki qiqi wriothesley yaemiko".split())
 def params(c):
     o=[]
@@ -43,7 +47,8 @@ def params(c):
     return " +params=[%s]"%",".join(o) if o else ""
 def char(c):
     L=R.choice([1,20,40,50,60,70,80,90]); M=R.choice([m for m in(20,40,50,60,70,80,90) if m>=L][:2])
-    o=[f"{c} char lvl={L}/{M} cons={R.choice([0,1,2,3,4,5,6,6])} talent={R.randint(1,10)},{R.randint(1,10)},{R.randint(1,10)}{R.choice(['']*6+[' start_hp%%=%d'%R.choice([1,20,35,50,70])])}{params(c)};",
+    if c=="dahlia" and M<70 and R.random()<.95: L,M=R.choice([(60,70),(70,70),(80,90)]) # below ascension 4 he is refused
+    o=[f"{c} char lvl={L}/{M} cons={R.choice([0,1,2,3,4,5,6,6])} talent={R.randint(1,10)},{R.randint(1,10)},{R.randint(1,10)}{R.choice(['']*6+[' start_hp%%=%d'%R.choice([1,20,35,50,70]),' start_hp=1'])}{params(c)};",
        f'{c} add weapon="{R.choice(W[C[c]])}" refine={R.randint(1,5)} lvl={R.choice(["1/20","20/40","50/60","70/70","80/90"]+["90/90"]*5)};'.replace('serpentspine"','serpentspine" +params=[stacks=%d]'%R.randint(0,5)).replace('sacrificialjade"','sacrificialjade" +params=[stacks=%d]'%R.randint(0,1)).replace('sapwoodblade"','sapwoodblade"'+R.choice(['',' +params=[pickup_delay=%d]'%R.choice([0,1,60])])).replace('swordofdescension"','swordofdescension"'+R.choice(['',' +params=[passive=1]',' +params=[passive=1]'])).replace('exaiphanesblade"','exaiphanesblade"'+R.choice(['',' +params=[elements=%d]'%R.randint(0,9)])).replace('narzissenkreuz"','narzissenkreuz"'+R.choice(['',' +params=[arkhe=%d]'%R.randint(0,1)])).replace('goldenmelody"','goldenmelody" +params=[buff_type=%d]'%R.randint(0,3)).replace('alleyhunter"','alleyhunter" +params=[stacks=%d]'%R.randint(0,12)).replace('"predator"','"predator" +params=[passive=%d]'%R.randint(0,1)).replace('magicsword"','magicsword" +params=[melusines=%d]'%R.randint(0,8)).replace('forestregalia"','forestregalia" +params=[pickup_delay=%d]'%R.choice([0,1,120])).replace('"moonpiercer"','"moonpiercer" +params=[pickup_delay=%d]'%R.choice([0,60]))]
     if R.random()<.7: o.append(f'{c} add set="{R.choice(S)}" count=4;')
     elif R.random()<.8: o+= [f'{c} add set="{x}" count=2;' for x in R.sample(S,2)]
@@ -98,6 +103,18 @@ def act(c):
     if c=="chiori" and x<.4: return R.choice(["skill, skill","skill[hold=1], skill","skill, attack:4","skill[hold=1], low_plunge","skill[hold=1], low_plunge","burst","skill, dash","attack:3, charge"])
     if c=="xilonen" and x<.4: return R.choice(["skill, attack:4","skill, attack:4, attack:4","skill, attack:4, attack:4","skill, attack:2, dash, attack:4","skill, dash, jump, attack:3","attack:5","skill, attack:4, attack:4, attack:4, attack:4, attack:4, attack:4, attack:4","skill, attack:2, burst, attack:2","skill, attack:3, skill, attack:2","skill, attack:4, charge" if R.random()<.05 else "attack:2, charge"])
     if c=="kachina" and x<.35: return R.choice(["skill[hold=1], attack:4, attack:4","skill[hold=1], attack:2, skill[recast=1], attack:2","skill, skill[recast=1], attack:4","skill, burst","burst, skill","skill[hold=1], burst","skill[recast=1], attack:3","attack:2, charge"])
+    if c=="skirk" and .5<=x<.94: return R.choice(["skill, attack:%d"%R.randint(1,6),"skill, attack:5, attack:5","skill, burst, attack:5, attack:5","skill, attack:%d, charge"%R.randint(1,4),"skill, dash, attack:3, dash","charge","burst, attack:3","attack:%d, charge"%R.randint(1,4),"attack:5"]) if R.random()<.5 else R.choice(["attack:5, attack:5","charge","dash","attack:%d, charge"%R.randint(1,4)])
+    if c=="ifa" and .27<=x<.97 and R.random()<.8:
+        shot=lambda: R.choice(["attack:%d"%R.randint(1,6),"charge","charge, charge","charge, charge, charge, charge","charge[travel=%d]"%R.randint(1,20),"attack[travel=%d]"%R.randint(1,20),"dash"]); low="low_plunge"+R.choice(["","[collision=1]"])
+        return R.choice(["skill, "+", ".join(shot() for _ in range(R.randint(1,6))),"skill, "+shot()+", skill, "+low,"skill, "+shot()+", "+R.choice(["skill[hold=1]","skill[hold=1,collision=1]"])+", "+shot(),"skill, burst, "+shot(),"skill, dash:6, "+low,"skill, charge:15, "+low,"burst, "+shot(),"skill, "+shot()+", burst, skill","skill, walk","attack:%d, charge"%R.randint(1,3)])
+    if c=="varesa" and .27<=x<.97 and R.random()<.85:
+        high="high_plunge"+R.choice(["","","[collision=1]"]); go=lambda: R.choice(["charge","attack","charge"])+", "+high
+        return R.choice(["skill, "+go(),"skill, "+go()+", skill, "+go(),"skill, "+go()+", skill, "+go()+", burst","skill, "+go()+", skill, "+go()+", skill, "+go()+", burst, attack:3","skill, burst, "+go(),"burst, "+go()+", burst","burst, skill, "+go()+", burst, "+go(),"attack:%d, "%R.randint(1,5)+"charge, "+high,"charge","attack:%d"%R.randint(1,6),"burst, attack:%d"%R.randint(1,6),"charge, "+high+", dash","skill, "+go()+", attack:4"]+(["high_plunge","low_plunge"] if R.random()<.02 else []))
+    if c=="iansan" and .27<=x<.97 and R.random()<.6:
+        return R.choice(["skill, charge","skill, attack","skill, charge, burst","burst, skill, charge","skill, dash, jump, charge","burst, attack:3, dash, jump","skill, attack:%d, charge"%R.randint(2,4),"skill, burst, dash, dash, dash","burst","skill, dash:6","attack:%d, charge"%R.randint(1,3)])
+    if c=="chasca" and .27<=x<.97 and R.random()<.8:
+        aim=lambda: "aim"+R.choice(["","","","[bullets=%d]"%R.randint(1,6),"[weakspot=1]","[hold=0]"]); low="low_plunge"+R.choice(["","[collision=1]"])
+        return R.choice(["skill, "+", ".join(aim() for _ in range(R.randint(1,6))),"skill, attack:%d, "%R.randint(1,4)+aim(),"skill, "+aim()+", dash, "+aim()+", dash, attack","skill, burst, "+aim()+", skill, "+low,"skill, "+aim()+", skill, "+low,"skill, dash:6, "+low,"skill, attack:%d, skill, attack:2"%R.randint(1,20),"burst, "+low,aim()+", attack:3","skill, "+", ".join([aim()]*6)+", "+low,"skill, delay","burst, skill"]).replace("delay",R.choice(["attack","walk"]))
     if x<.27: return "skill"+(R.choice(HOLD[c]) if c in HOLD and R.random()<.4 else "")
     if x<.33 and c=="ningguang": return R.choice(["dash, attack","attack:3, charge","attack:2, charge","burst[travel=%d]"%R.randint(1,30),"burst[jade=3,screen=2]","burst, charge","skill, burst"])
     if x<.5: return "burst"+("[travel=%d]"%R.randint(1,30) if c=="durin" and R.random()<.3 else "")
@@ -124,9 +141,16 @@ def kinich():
     sk=lambda: "skill"+R.choice(["","","","[hold=%d]"%R.choice([1,2,40,200,400]),"[travel=%d]"%R.randint(0,40)])
     end=R.choice(["","",f"if .kinich.nightsoul.points > {R.randint(5,19)} {{ break; }}","if .kinich.burst.ready { kinich burst; }",R.choice(TEAM)+" attack;"])
     return f"if .kinich.skill.ready && !.kinich.nightsoul.state {{ kinich {sk()}; }} while .kinich.nightsoul.state {{ kinich attack[direction={R.choice([1,-1])}]"+R.choice(["",", dash",", attack",", jump"])+f"; if .kinich.nightsoul.points == 20 {{ kinich {sk()}; }} {end} }}"
+GUARD=dict( # what a script asks before an action that is an error at the wrong moment
+ skirk=dict(skill="!(.skirk.status.seven-phase-flash > 0)"),
+ ifa=dict(jump="!.ifa.nightsoul.state",low_plunge=".ifa.status.ifa-plunge-available > 0"),
+ iansan=dict(charge=".iansan.normal > 1 || .iansan.status.fast-skill > 0"),
+ chasca=dict(jump="!.chasca.nightsoul.state",low_plunge=".chasca.status.chasca-plunge-available > 0"),
+)
 def line(c):
     if c=="kinich" and R.random()<.5: return kinich()
     a=[act(c) for _ in range(R.randint(1,4))]
+    if c in GUARD and R.random()<.98: a=[p for x in a for p in x.split(", ")]
     if c=="yumemizukimizuki": a=["walk" if x.startswith("walk") else x for x in a]
     # a burst that is not ready stops the fight until the energy comes: rare, but there
     s=" ".join(f"{flies(c,x)}{{ {c} {x}; }}" if "jump, " in x and "_plunge" in x and c in FLY and flies(c,x) else f"{stance(x)}{{ {c} {x}; }}" if c=="tartaglia" and stance(x) else f"if .wanderer.status.windfavored-state > 0 {{ {c} {x}; }}" if c=="wanderer" and "plunge" in x and R.random()<.99 else f"if .mitya.status.mitya-skill-recast {{ {c} {x}; }}" if x.startswith("skill[recast") and R.random()<.97 else f"if !(.sethos.status.sethos-burst > 0) {{ {c} {x}; }}" if c=="sethos" and x[:3]=="aim" and R.random()<.97 else f"if .{c}.burst.ready {{ {c} {x}; }}" if x[:5]=="burst" and R.random()<.95 else f"{c} {x};" for x in a)
@@ -153,13 +177,18 @@ OWN=dict(
  faruzan=["hurricane-count"],shikanoinheizou=["declension"],vodyanitsa=["lead-vocal","chorus"],nicole=["projections"],escoffier=["c2-count","c4-count","c6-count"],wriothesley=["gracious-rebuke","gracious-rebuke-unveiling"],mitya=["beacons","core"],durin=["a4-stacks"],luminecryo=["frostglow","icepoint"],aethercryo=["frostglow","icepoint"],
  alhaitham=["mirrors","c2-stacks"],
  kinich=["nightsoul.state","nightsoul.points","nightsoul.duration","blind_spot"],
+ chasca=["bullet1","bullet3","bullet6","nightsoul.state","nightsoul.points","nightsoul.duration"],
+ ifa=["nightsoul.state","nightsoul.points","nightsoul.duration"],
+ varesa=["nightsoul.state","nightsoul.points","nightsoul.duration"],
+ iansan=["nightsoul.state","nightsoul.points","nightsoul.duration"],
+ skirk=["serpents_subtlety","void_rifts","a4_stacks","c6_stacks"],
  navia=["shrapnel"],zhongli=["shielded"],mona=["astral-glow","c6-stacks"],fischl=["oz","oz-source"],yanfei=["seal-count"],chevreuse=["overcharged-ball"],mavuika=["nightsoul.state","nightsoul.points","fightingspirit"],
  columbina=["gravity","a1-stacks"],
  clorinde=["normal"],lyney=["propSurplusStacks"],aloy=["coil"],citlali=["stellar-blade","opal-fire","c6-stacks","nightsoul.state","nightsoul.points","nightsoul.duration"],
  mualani=["momentum","nightsoul.state","nightsoul.points","nightsoul.duration"],
  danica=["will","form","purge-ready"],neuvillette=["droplets","droplets-c6"],odette=["a1-stacks-self","a1-stacks-other"])
 BLOOM="nilou barbara xingqiu kokomi mona yelan candace furina neuvillette collei kaveh kirara nahida tighnari yaoyao alhaitham baizhu emilie kinich".split()
-TRAVEL="ningguang aloy sigewinne citlali lyney faruzan gorou klee amber collei sethos diona ganyu kokomi yumemizukimizuki ororon kujousara tighnari yanfei yelan fischl vodyanitsa".split()
+TRAVEL="ningguang aloy sigewinne citlali lyney ifa chasca faruzan gorou klee amber collei sethos diona ganyu kokomi yumemizukimizuki ororon kujousara tighnari yanfei yelan fischl vodyanitsa".split()
 TRAVEL+=["yoimiya","venti","tartaglia","wanderer"]
 OWN["wanderer"]=["skydweller-points"]
 OWN["xianyun"]=["adeptal-assistance"]

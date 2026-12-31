@@ -67,7 +67,7 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 	s.fnReady = s.ready
 	s.fnDim = s.dim
 	s.fnDrain = s.drain
-	s.fnDrainPart = func(x int) { s.Chars[x&15].drain(float64(x >> 4)) }
+	s.fnDrainPart = func(x int) { s.Chars[x&15].SpendEnergy(float64(x >> 4)) }
 	s.fnWane = s.wane
 	s.fnECTick = s.ecTicker
 	s.fnCore = s.addCore

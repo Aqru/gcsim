@@ -11,9 +11,6 @@ import (
 func init() { flat.RegisterWeapon(keys.FlowerWreathedFeathers, newFlat, "25868a3fb6a132bc") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
-	if c.Base.Key == keys.Chasca {
-		flat.Refuse("flower-wreathed feathers on Chasca: her volley flies in the aim animation")
-	}
 	st := flat.Keep(s, &struct {
 		stacks, aim, leave int
 		aiming             bool
@@ -51,6 +48,11 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		if st.leave != s.F || st.aim < 0 {
 			st.aim = s.F
 			c.QueueTask(add, s.F, stackInterval)
+		}
+	})
+	s.OnAimRelease(func(char int) {
+		if char == c.Index {
+			st.aim = -1
 		}
 	})
 	return nil

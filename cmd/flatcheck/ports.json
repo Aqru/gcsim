@@ -446,6 +446,13 @@
    "charlotte"
   ]
  },
+ "characters/chasca": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "chasca"
+  ]
+ },
  "characters/chevreuse": {
   "kind": "char",
   "class": "spear",
@@ -500,6 +507,13 @@
   "class": "spear",
   "names": [
    "cyno"
+  ]
+ },
+ "characters/dahlia": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "dahlia"
   ]
  },
  "characters/danica": {
@@ -633,6 +647,20 @@
   "class": "spear",
   "names": [
    "hutao"
+  ]
+ },
+ "characters/iansan": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "iansan"
+  ]
+ },
+ "characters/ifa": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "ifa"
   ]
  },
  "characters/illuga": {
@@ -943,6 +971,13 @@
    "sigewinne"
   ]
  },
+ "characters/skirk": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "skirk"
+  ]
+ },
  "characters/sucrose": {
   "kind": "char",
   "class": "catalyst",
@@ -983,6 +1018,13 @@
   "class": "sword",
   "names": [
    "luminecryo"
+  ]
+ },
+ "characters/varesa": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "varesa"
   ]
  },
  "characters/venti": {
