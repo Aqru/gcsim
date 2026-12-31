@@ -234,6 +234,6 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			}
 			c.AddStatus(a1, 180, true)
 			c.ReduceCD(action.ActionSkill, 60)
-		}, flat.Overload, flat.ElectroCharged, flat.Superconduct, flat.StellarConduct, flat.Quicken, flat.Aggravate, flat.Hyperbloom, flat.CrystallizeElectro, flat.SwirlElectro)
+		}, flat.Overload, flat.ElectroCharged, flat.LunarCharged, flat.Superconduct, flat.StellarConduct, flat.Quicken, flat.Aggravate, flat.Hyperbloom, flat.CrystallizeElectro, flat.SwirlElectro)
 	}
 }

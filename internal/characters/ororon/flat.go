@@ -294,7 +294,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 					c.DeleteStatus(a1)
 				}
 			})
-			s.OnReact(soulAttack, flat.ElectroCharged)
+			s.OnReact(soulAttack, flat.ElectroCharged, flat.LunarCharged)
 			s.OnEnemyDamage(func(h *flat.Hit) {
 				if h.ActorIndex != c.Index && h.ExtraTag == attacks.AttackTagNightsoul {
 					soulAttack(h)

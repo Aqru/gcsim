@@ -40,7 +40,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	}
 	on(attributes.Geo, flat.CrystallizeElectro)
 	on(attributes.Anemo, flat.SwirlElectro)
-	on(attributes.Hydro, flat.ElectroCharged)
+	on(attributes.Hydro, flat.ElectroCharged, flat.LunarCharged)
 	on(attributes.Pyro, flat.Overload)
 	on(attributes.Cryo, flat.Superconduct, flat.StellarConduct)
 	on(attributes.Dendro, flat.Quicken, flat.Aggravate, flat.Hyperbloom)

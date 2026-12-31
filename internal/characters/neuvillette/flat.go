@@ -131,8 +131,11 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			name string
 		}{
 			{flat.Bloom, "neuvillette-a1-bloom"},
+			{flat.LunarBloom, "neuvillette-a1-lunarbloom"},
 			{flat.CrystallizeHydro, "neuvillette-a1-crystallize-hydro"},
 			{flat.ElectroCharged, "neuvillette-a1-electro-charged"},
+			{flat.LunarCharged, "neuvillette-a1-lunar-charged"},
+			{flat.LunarCrystallize, "neuvillette-a1-lunar-crystallize"},
 			{flat.Freeze, "neuvillette-a1-frozen"},
 			{flat.SwirlHydro, "neuvillette-a1-swirl-hydro"},
 			{flat.Vaporize, "neuvillette-a1-vaporize"},

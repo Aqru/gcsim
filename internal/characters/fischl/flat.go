@@ -284,7 +284,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			}
 			x.AddStatus(a4ICD, 0.5*60, true)
 			s.QueueAttackWithSnap(&aiA4, &st.snap, lvl, 4)
-		}, flat.Overload, flat.ElectroCharged, flat.Superconduct, flat.StellarConduct, flat.SwirlElectro, flat.CrystallizeElectro, flat.Hyperbloom, flat.Quicken, flat.Aggravate)
+		}, flat.Overload, flat.ElectroCharged, flat.LunarCharged, flat.Superconduct, flat.StellarConduct, flat.SwirlElectro, flat.CrystallizeElectro, flat.Hyperbloom, flat.Quicken, flat.Aggravate)
 	}
 
 	return func() {
@@ -316,7 +316,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 				}
 			}
 			s.OnReact(give(hexAtk, attributes.ATKP, 0.225), flat.Overload)
-			s.OnReact(give(hexEM, attributes.EM, 90), flat.ElectroCharged)
+			s.OnReact(give(hexEM, attributes.EM, 90), flat.ElectroCharged, flat.LunarCharged)
 		}
 		if cons < 6 {
 			return

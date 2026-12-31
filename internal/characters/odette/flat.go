@@ -357,7 +357,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 				h.BaseDmgBonus += min(c.TotalAtk()/100.0*0.007, 0.14)
 			}
 		})
-		s.OnContribution(func(h *flat.Hit) { h.BaseDmgBonus += min(c.TotalAtk()/100.0*0.007, 0.14) })
+		s.OnStellarContribution(func(h *flat.Hit) { h.BaseDmgBonus += min(c.TotalAtk()/100.0*0.007, 0.14) })
 		of := func(i int) *int {
 			if i == c.Index {
 				return &st.self
@@ -426,7 +426,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 					raise(h)
 				}
 			})
-			s.OnContribution(raise)
+			s.OnStellarContribution(raise)
 		}
 	}
 }

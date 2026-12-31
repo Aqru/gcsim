@@ -683,7 +683,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 				h.BaseDmgBonus += base()
 			}
 		})
-		s.OnContribution(func(h *flat.Hit) { h.BaseDmgBonus += base() })
+		s.OnStellarContribution(func(h *flat.Hit) { h.BaseDmgBonus += base() })
 		if cons >= 2 {
 			for _, x := range s.Chars {
 				x.AddAttackMod(s.Key(c2LoveKey+"-buff"), -1, false, func(h *flat.Hit) {
@@ -697,7 +697,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 					h.Elevation += 0.05
 				}
 			})
-			s.OnContribution(func(h *flat.Hit) {
+			s.OnStellarContribution(func(h *flat.Hit) {
 				h.Elevation += 0.05
 				if c.StatusIsActive(c2Love) {
 					h.Stats[attributes.CD] += 0.5
@@ -724,7 +724,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 					raise(h)
 				}
 			})
-			s.OnContribution(raise)
+			s.OnStellarContribution(raise)
 		}
 	}
 }

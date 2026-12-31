@@ -283,10 +283,20 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			})
 		}
 		if cons >= 2 {
-			s.OnShielded(func(x *flat.Shield) {
-				if x.Type == shield.Crystallize && s.StatusDuration(glory) > 0 && st.longer < 3 {
+			extend := func() {
+				if s.StatusDuration(glory) > 0 && st.longer < 3 {
 					st.longer++
 					s.StatusExtend(glory, 60)
+				}
+			}
+			s.OnReact(func(h *flat.Hit) {
+				if h.ActorIndex == s.Active() {
+					extend()
+				}
+			}, flat.LunarCrystallize)
+			s.OnShielded(func(x *flat.Shield) {
+				if x.Type == shield.Crystallize {
+					extend()
 				}
 			})
 		}

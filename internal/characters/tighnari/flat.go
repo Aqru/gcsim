@@ -270,7 +270,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 				if h.ActorIndex == c.Index && h.AttackTag == attacks.AttackTagElementalBurst {
 					give(120)
 				}
-			}, flat.Burning, flat.Bloom, flat.Quicken, flat.Spread)
+			}, flat.Burning, flat.Bloom, flat.LunarBloom, flat.Quicken, flat.Spread)
 		}
 	}
 }

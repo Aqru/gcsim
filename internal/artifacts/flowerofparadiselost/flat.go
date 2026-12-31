@@ -39,6 +39,6 @@ func newFlat(s *flat.Sim, c *flat.Char, count int) func() {
 		}
 		st.n = min(st.n+1, 4)
 		c.AddReactBonusMod(buff, 10*60, true, more)
-	}, flat.Bloom, flat.Hyperbloom, flat.Burgeon)
+	}, flat.Bloom, flat.LunarBloom, flat.Hyperbloom, flat.Burgeon)
 	return nil
 }

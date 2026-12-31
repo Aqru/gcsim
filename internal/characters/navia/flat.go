@@ -279,6 +279,13 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			}
 			c.AddStatMod(flat.StatMod{Key: s.Key("navia-a4"), Dur: -1, Stat: attributes.ATKP, Val: 0.2 * float64(min(n, 2))})
 		}
+		icd := s.Key(lcrShrapnelICDKey)
+		s.OnReact(func(*flat.Hit) {
+			if !c.StatusIsActive(icd) {
+				c.AddStatus(icd, 60, true)
+				gain()
+			}
+		}, flat.LunarCrystallize)
 		s.OnShielded(func(x *flat.Shield) {
 			if x.Type == shield.Crystallize {
 				gain()

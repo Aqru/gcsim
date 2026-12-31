@@ -14,6 +14,6 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		if h.ActorIndex == c.Index && s.Active() == c.Index {
 			c.AddStatMod(atk)
 		}
-	}, flat.Overload, flat.Superconduct, flat.StellarConduct, flat.ElectroCharged, flat.Quicken, flat.Aggravate, flat.Hyperbloom, flat.SwirlElectro)
+	}, flat.Overload, flat.Superconduct, flat.StellarConduct, flat.ElectroCharged, flat.LunarCharged, flat.Quicken, flat.Aggravate, flat.Hyperbloom, flat.SwirlElectro)
 	return nil
 }

@@ -13,7 +13,6 @@ func newFlat(s *flat.Sim, c *flat.Char, count int) func() {
 		if count >= 2 {
 			c.AddStatMod(flat.StatMod{Key: s.Key(setKey2), Dur: -1, Stat: attributes.ER, Val: 0.2})
 		}
-		// 4 pieces also raise lunar reactions, which no accepted team has
 		if count < 4 {
 			return
 		}
@@ -33,5 +32,18 @@ func newFlat(s *flat.Sim, c *flat.Char, count int) func() {
 				x.AddStatMod(m)
 			}
 		})
+		k := s.Key(gleamingMoonDevotionReactKey)
+		for _, x := range s.Chars {
+			x.AddReactBonusMod(k, -1, false, func(ai *flat.Info) float64 {
+				if ai.AttackTag.IsLunar() {
+					for _, y := range s.Chars {
+						if y.StatModIsActive(m.Key) {
+							return 0.1
+						}
+					}
+				}
+				return 0
+			})
+		}
 	}
 }

@@ -3,6 +3,7 @@ package mona
 import (
 	"fmt"
 
+	"github.com/genshinsim/gcsim/internal/weapons/common"
 	"github.com/genshinsim/gcsim/pkg/core/action"
 	"github.com/genshinsim/gcsim/pkg/core/attacks"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
@@ -385,7 +386,8 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			for i := range s.Chars {
 				bonus[i] = func(ai *flat.Info) float64 {
 					switch {
-					case ai.AttackTag == attacks.AttackTagSwirlHydro, ai.AttackTag == attacks.AttackTagECDamage, vaporize(ai):
+					case ai.AttackTag == attacks.AttackTagSwirlHydro, ai.AttackTag == attacks.AttackTagECDamage, vaporize(ai),
+						common.FlatLunarCharged(ai.AttackTag), common.FlatLunarCrystallize(ai.AttackTag):
 					default:
 						return 0
 					}

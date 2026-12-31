@@ -20,6 +20,6 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		if pickup > 0 {
 			s.After(leaf, 0, pickup)
 		}
-	}, flat.Burning, flat.Quicken, flat.Aggravate, flat.Spread, flat.Bloom, flat.Hyperbloom, flat.Burgeon)
+	}, flat.Burning, flat.Quicken, flat.Aggravate, flat.Spread, flat.Bloom, flat.LunarBloom, flat.Hyperbloom, flat.Burgeon)
 	return nil
 }

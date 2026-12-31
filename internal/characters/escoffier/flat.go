@@ -246,7 +246,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 
 	return func() {
 		if c1On {
-			s.OnContribution(func(h *flat.Hit) {
+			s.OnStellarContribution(func(h *flat.Hit) {
 				if s.Chars[h.ActorIndex].AttackModIsActive(c1K) {
 					h.Stats[attributes.CD] += 0.60
 				}

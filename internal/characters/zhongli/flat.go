@@ -189,6 +189,15 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	aiTick.Durability = 25
 	aiTick.Mult = skillTick[c.TalentSkill()]
 	aiTick.At = s.Pattern(combat.NewBoxHitOnTarget(info.CalcOffsetPoint(pos, info.Point{Y: -4}, s.Player().Direction()), nil, 8, 8))
+	// a moondrift in reach of a stele strikes with it
+	var drifts []*flat.Pattern
+	if s.LunarCrystallizes() {
+		for _, at := range s.MoondriftPos() {
+			if at.Sub(pos).MagnitudeSquared() <= 8*8 {
+				drifts = append(drifts, s.Pattern(combat.NewBoxHitOnTarget(info.CalcOffsetPoint(at, info.Point{Y: -4}, s.Target().Direction()), nil, 8, 8)))
+			}
+		}
+	}
 	// nobody else builds constructs, so three at once never happen
 	expire := func() {
 		n := 0
@@ -211,7 +220,13 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			if x := &st.steles[i]; x.src == src {
 				ai := aiTick
 				ai.FlatDmg = x.flat
+				near := s.Moondrifts() > 0 // before this very hit makes some
 				s.QueueAttackWithSnap(&ai, &x.snap, lvl, 0, particle)
+				if near {
+					for _, ai.At = range drifts {
+						s.QueueAttackWithSnap(&ai, &x.snap, lvl, 0, particle)
+					}
+				}
 				s.After(resonance, src, 120)
 				return
 			}

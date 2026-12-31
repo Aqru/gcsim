@@ -231,7 +231,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 				if h.ActorIndex == c.Index {
 					c.AddStatMod(def)
 				}
-			}, flat.CrystallizeCryo, flat.CrystallizeElectro, flat.CrystallizePyro, flat.CrystallizeHydro)
+			}, flat.CrystallizeCryo, flat.CrystallizeElectro, flat.CrystallizePyro, flat.CrystallizeHydro, flat.LunarCrystallize)
 		}
 	}
 }

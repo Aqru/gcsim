@@ -334,5 +334,13 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 				s.AddDefMod(shred, 480, -0.3)
 			}
 		}, flat.Quicken, flat.Aggravate, flat.Spread)
+		for _, x := range s.Chars {
+			x.AddAttackMod(s.Key("nahida-c2-lunarbloom"), -1, false, func(h *flat.Hit) {
+				if h.AttackTag == attacks.AttackTagDirectLunarBloom && s.EnemyStatusIsActive(mark) {
+					h.Stats[attributes.CR] += 0.1
+					h.Stats[attributes.CD] += 0.2
+				}
+			})
+		}
 	}
 }

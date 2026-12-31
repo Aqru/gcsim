@@ -18,6 +18,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			c.AddEnergy(9 + r*3)
 			c.AddStatMod(m)
 		}
-	}, flat.ElectroCharged, flat.Bloom, flat.CrystallizeHydro, flat.CrystallizePyro, flat.CrystallizeElectro, flat.CrystallizeCryo)
+	}, flat.ElectroCharged, flat.Bloom, flat.CrystallizeHydro, flat.CrystallizePyro, flat.CrystallizeElectro, flat.CrystallizeCryo,
+		flat.LunarCharged, flat.LunarBloom, flat.LunarCrystallize)
 	return nil
 }

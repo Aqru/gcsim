@@ -246,5 +246,14 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		c.ConsumeEnergy(50)
 		return flat.AbilAnim(burstFrames, burstFrames[action.ActionSwap], action.BurstState)
 	}
-	return nil
+	if cons < 6 {
+		return nil
+	}
+	return func() {
+		s.OnContribution(func(h *flat.Hit) {
+			if h.AttackTag == attacks.AttackTagReactionLunarCharge && s.Chars[h.ActorIndex].AttackModIsActive(c6) {
+				h.Stats[attributes.CD] += 0.6
+			}
+		})
+	}
 }

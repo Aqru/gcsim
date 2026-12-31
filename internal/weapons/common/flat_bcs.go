@@ -6,7 +6,6 @@ import (
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/info"
 	"github.com/genshinsim/gcsim/pkg/flat"
-	"github.com/genshinsim/gcsim/pkg/reactable"
 )
 
 // AllElements are the bonuses of the seven elements.
@@ -17,6 +16,15 @@ var AllElements = []attributes.Stat{
 func FlatIsNormal(h *flat.Hit) bool { return h.AttackTag == attacks.AttackTagNormal }
 func FlatIsExtra(h *flat.Hit) bool  { return h.AttackTag == attacks.AttackTagExtra }
 func FlatIsBurst(h *flat.Hit) bool  { return h.AttackTag == attacks.AttackTagElementalBurst }
+
+// FlatLunarCharged and FlatLunarCrystallize are the hits of the reaction and what counts as them.
+func FlatLunarCharged(t attacks.AttackTag) bool {
+	return t == attacks.AttackTagReactionLunarCharge || t == attacks.AttackTagDirectLunarCharged
+}
+
+func FlatLunarCrystallize(t attacks.AttackTag) bool {
+	return t == attacks.AttackTagReactionLunarCrystallize || t == attacks.AttackTagDirectLunarCrystallize
+}
 
 func FlatIsNormalOrExtra(h *flat.Hit) bool { return FlatIsNormal(h) || FlatIsExtra(h) }
 
@@ -125,7 +133,7 @@ func FlatLeaf(name, buff string, stat attributes.Stat, val func(refine float64) 
 			if delay > 0 {
 				s.After(pick, 0, delay)
 			}
-		}, flat.Burning, flat.Quicken, flat.Aggravate, flat.Spread, flat.Bloom, flat.Hyperbloom, flat.Burgeon)
+		}, flat.Burning, flat.Quicken, flat.Aggravate, flat.Spread, flat.Bloom, flat.LunarBloom, flat.Hyperbloom, flat.Burgeon)
 		return nil
 	}
 }
@@ -249,13 +257,4 @@ func FlatKillHeal(s *flat.Sim, c *flat.Char, _ int) func() {
 		}
 	})
 	return nil
-}
-
-// FlatNoLunar refuses a team with lunar reactions, for weapons whose part in them is not ported.
-func FlatNoLunar(s *flat.Sim, name string) {
-	for _, k := range [...]string{reactable.LunarChargeEnableKey, reactable.LunarBloomEnableKey, reactable.LunarCrystallizeEnableKey} {
-		if _, on := s.Ref.Flags.Custom[k]; on {
-			flat.Refuse("%v with lunar reactions", name)
-		}
-	}
 }

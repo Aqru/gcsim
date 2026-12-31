@@ -240,7 +240,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 				if h.ActorIndex == c.Index {
 					c.AddStatMod(flat.StatMod{Key: c4, Dur: 600, Hitlag: true, Stat: attributes.ATKP, Val: 0.25})
 				}
-			}, flat.Overload, flat.ElectroCharged, flat.Superconduct, flat.StellarConduct, flat.SwirlElectro, flat.CrystallizeElectro, flat.Quicken, flat.Aggravate, flat.Hyperbloom)
+			}, flat.Overload, flat.ElectroCharged, flat.LunarCharged, flat.Superconduct, flat.StellarConduct, flat.SwirlElectro, flat.CrystallizeElectro, flat.Quicken, flat.Aggravate, flat.Hyperbloom)
 		}
 	}
 }

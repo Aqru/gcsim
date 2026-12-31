@@ -248,7 +248,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 
 	return func() {
 		on := func(f func(h *flat.Hit)) {
-			s.OnReact(f, flat.Burning, flat.Quicken, flat.Aggravate, flat.Spread, flat.Bloom, flat.Hyperbloom, flat.Burgeon)
+			s.OnReact(f, flat.Burning, flat.Quicken, flat.Aggravate, flat.Spread, flat.Bloom, flat.Hyperbloom, flat.Burgeon, flat.LunarBloom)
 		}
 		if asc >= 1 {
 			on(func(*flat.Hit) {

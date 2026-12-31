@@ -7,7 +7,6 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-// The other half starts with a lunar bloom, and a team that has it is refused.
 func init() { flat.RegisterWeapon(keys.NightweaversLookingGlass, newFlat, "7b4f74e74fada536") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
@@ -18,5 +17,32 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			c.AddStatMod(em)
 		}
 	})
-	return nil
+	moon := em
+	moon.Key, moon.Dur = s.Key(newMoonKey), 10*60
+	s.OnReact(func(*flat.Hit) { c.AddStatMod(moon) }, flat.LunarBloom)
+	return func() {
+		k := s.Key("nightweavers")
+		for _, x := range s.Chars {
+			x.AddReactBonusMod(k, -1, false, func(ai *flat.Info) float64 {
+				var times float64
+				switch ai.AttackTag {
+				case attacks.AttackTagBloom, attacks.AttackTagBountifulCore:
+					times = 3
+				case attacks.AttackTagHyperbloom, attacks.AttackTagBurgeon:
+					times = 2
+				case attacks.AttackTagDirectLunarBloom:
+					times = 1
+				default:
+					return 0
+				}
+				buff := 0.0
+				for _, h := range s.Chars {
+					if h.StatModIsActive(em.Key) && h.StatModIsActive(moon.Key) {
+						buff = max(buff, 0.3+float64(h.Refine)*0.1)
+					}
+				}
+				return buff * times
+			})
+		}
+	}
 }

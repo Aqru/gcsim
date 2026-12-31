@@ -17,24 +17,48 @@ func newFlat(s *flat.Sim, c *flat.Char, count int) func() {
 	if count < 4 {
 		return nil
 	}
-	// moondrifts come from lunar crystallize, and a team that has it is refused
-	st := flat.Keep(s, &struct{ last int }{})
+	st := flat.Keep(s, &struct {
+		last, src int
+		near      bool // a moondrift, as of the last tick
+	}{})
 	k := s.Key(buffKey)
-	boosted := func() bool { return s.ShieldOf(shield.Crystallize) != nil }
+	boosted := func() bool { return st.near || s.ShieldOf(shield.Crystallize) != nil }
 	m := flat.StatMod{Key: k, Dur: 10 * 60, Hitlag: true, Stat: attributes.GeoP, Fn: func() float64 {
 		if s.F <= st.last || s.Active() == c.Index && boosted() {
 			return 0.2 * 2.5
 		}
 		return 0.2
 	}}
+	var tick flat.Fn
+	tick = func(src int) {
+		if st.src != src || s.Active() != c.Index || !c.StatModIsActive(k) {
+			return
+		}
+		near := s.Moondrifts() > 0
+		if st.near && !near {
+			st.last = s.F + 60
+		}
+		st.near = near
+		s.After(tick, src, 60*2)
+	}
+	look := func() {
+		st.src = s.F
+		tick(s.F)
+	}
 	s.OnShieldBreak(func(x *flat.Shield) {
 		if x.Type == shield.Crystallize && s.Active() == c.Index {
 			st.last = s.F + 60
 		}
 	})
 	s.OnSwap(func(prev, next int) {
-		if next != c.Index && prev == c.Index && boosted() {
-			st.last = s.F + 60
+		switch c.Index {
+		case next:
+			look()
+		case prev:
+			if boosted() {
+				st.last = s.F + 60
+			}
+			st.near = false
 		}
 	})
 	s.OnUse(action.ActionSkill, func() {
@@ -42,9 +66,10 @@ func newFlat(s *flat.Sim, c *flat.Char, count int) func() {
 			return
 		}
 		if !c.StatModIsActive(k) {
-			st.last = 0
+			st.near, st.last = false, 0
 		}
 		c.AddStatMod(m)
+		look()
 	})
 	return nil
 }
