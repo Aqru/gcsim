@@ -845,6 +845,13 @@
    "vodyanitsa"
   ]
  },
+ "characters/wanderer": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "wanderer"
+  ]
+ },
  "characters/wriothesley": {
   "kind": "char",
   "class": "catalyst",

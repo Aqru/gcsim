@@ -65,6 +65,7 @@ def act(c):
     if x<.87 and c=="arlecchino" and R.random()<.6: return R.choice(["charge","charge[early_cancel=1], dash","attack:2, charge"])
     if c=="venti" and x<.15: return R.choice(["skill[hold=1], high_plunge","skill[hold=1], high_plunge","skill[hold=1]"])
     if c=="tartaglia" and (x<.27 or .5<=x<.87): return R.choice(["skill","skill","skill, attack:%d"%R.randint(1,6),"skill, attack:%d, charge"%R.randint(1,5),"skill, attack:3, charge[hitWeakPoint=1]","skill, attack:%d, charge, burst"%R.randint(1,5),"skill, attack:6, attack:6, burst","dash, skill","walk, skill","walk[f=7], skill, attack:2","attack:%d"%R.randint(1,6),"attack:%d, charge"%R.randint(1,5),"aim","aim","aim[weakspot=1]","aim[hold=0]","aim[travel=%d], skill"%R.randint(1,30),"aim[hold=0,travel=30], skill"])
+    if c=="wanderer" and R.random()<.6: return R.choice(["skill","skill","skill, attack:%d"%R.randint(1,6),"skill, attack:%d, charge"%R.randint(1,3),"skill, attack:3, dash, attack:3, dash, attack:3, dash, attack:3, dash, attack:3, dash, attack:3","skill, dash, dash, dash, charge, dash, dash, dash","attack:3, charge","charge, charge","dash, charge","jump, charge","jump, attack:2","dash, attack","dash, dash","burst","burst","burst, charge","skill, attack:3, burst","skill, low_plunge","low_plunge" if R.random()<.05 else "attack:2, skill, low_plunge[collision=1]","walk"])
     if x<.87 and c=="yoimiya" and R.random()<.4: return "aim"+R.choice(["[hold=2]","[hold=3]","[hold=4]","[hold=4,kindling_travel=%d]"%R.randint(0,50),"[hold=4,weakspot=1]"])
     if x<.87 and C[c]=="bow": return R.choice(["aim","aim[weakspot=1]","aim[hold=0]","aim[travel=%d]"%R.randint(1,30)]+(["aim[hold=2]","aim[wreath=20]","aim, aim, aim"] if c=="tighnari" else [])) if c!="yelan" else "aim"
     if x<.87 and c=="wriothesley": return "attack:5, charge"
@@ -80,7 +81,7 @@ def line(c):
     a=[act(c) for _ in range(R.randint(1,4))]
     if c=="yumemizukimizuki": a=["walk" if x.startswith("walk") else x for x in a]
     # a burst that is not ready stops the fight until the energy comes: rare, but there
-    s=" ".join(f"{stance(x)}{{ {c} {x}; }}" if c=="tartaglia" and stance(x) else f"if .mitya.status.mitya-skill-recast {{ {c} {x}; }}" if x.startswith("skill[recast") and R.random()<.97 else f"if !(.sethos.status.sethos-burst > 0) {{ {c} {x}; }}" if c=="sethos" and x[:3]=="aim" and R.random()<.97 else f"if .{c}.burst.ready {{ {c} {x}; }}" if x[:5]=="burst" and R.random()<.95 else f"{c} {x};" for x in a)
+    s=" ".join(f"{stance(x)}{{ {c} {x}; }}" if c=="tartaglia" and stance(x) else f"if .wanderer.status.windfavored-state > 0 {{ {c} {x}; }}" if c=="wanderer" and "plunge" in x and R.random()<.99 else f"if .mitya.status.mitya-skill-recast {{ {c} {x}; }}" if x.startswith("skill[recast") and R.random()<.97 else f"if !(.sethos.status.sethos-burst > 0) {{ {c} {x}; }}" if c=="sethos" and x[:3]=="aim" and R.random()<.97 else f"if .{c}.burst.ready {{ {c} {x}; }}" if x[:5]=="burst" and R.random()<.95 else f"{c} {x};" for x in a)
     x=R.random()
     if x<.25: return f"if .{c}.{R.choice(['skill','burst'])}.ready {{ {s} }}"
     if x<.33: return f"if .{c}.skill.ready && .{c}.burst.ready {{ {s} }} else {{ {line(c)} }}"
@@ -94,7 +95,8 @@ OWN=dict(faruzan=["hurricane-count"],shikanoinheizou=["declension"],vodyanitsa=[
  navia=["shrapnel"],zhongli=["shielded"],mona=["astral-glow","c6-stacks"],fischl=["oz","oz-source"],yanfei=["seal-count"],chevreuse=["overcharged-ball"],mavuika=["nightsoul.state","nightsoul.points","fightingspirit"],
  danica=["will","form","purge-ready"],neuvillette=["droplets","droplets-c6"],odette=["a1-stacks-self","a1-stacks-other"])
 TRAVEL="faruzan gorou klee amber collei sethos diona ganyu kokomi yumemizukimizuki ororon kujousara tighnari yanfei yelan fischl vodyanitsa".split()
-TRAVEL+=["yoimiya","venti","tartaglia"]
+TRAVEL+=["yoimiya","venti","tartaglia","wanderer"]
+OWN["wanderer"]=["skydweller-points"]
 def num(t,d=0):
     x=R.random(); c=R.choice(t)
     if c in OWN and R.random()<.3: return f".{c}.{R.choice(OWN[c])}"
