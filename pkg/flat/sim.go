@@ -163,6 +163,7 @@ type handlers struct {
 	consume   []func(char int, points float64)
 	broken    []func(*Shield)
 	worn      []func()
+	killed    []func(h *Hit)
 	contrib   []func(h *Hit)
 	vortex    []func()
 	detonate  []func()
@@ -257,6 +258,9 @@ func (s *Sim) OnHPDrain(f func(Drained))       { s.on.hpDrain = append(s.on.hpDr
 func (s *Sim) OnHeal(f func(Healed))           { s.on.heal = append(s.on.heal, f) }
 func (s *Sim) OnUse(a action.Action, f func()) { s.on.use[a] = append(s.on.use[a], f) }
 func (s *Sim) OnParticle(f func())             { s.on.particle = append(s.on.particle, f) }
+
+// OnKill runs after the hit that kills the enemy; the fight ends with the frame.
+func (s *Sim) OnKill(f func(h *Hit)) { s.on.killed = append(s.on.killed, f) }
 
 // OnEnergy runs after every change of energy except the cost of a burst.
 func (s *Sim) OnEnergy(f func(c *Char, pre, amt float64, isParticle bool)) {

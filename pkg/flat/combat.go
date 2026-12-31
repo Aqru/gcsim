@@ -325,6 +325,9 @@ func (s *Sim) land(i int) {
 		if e.hp <= 0 {
 			e.dead = true
 			h.Dmg = dmg
+			for _, f := range s.on.killed {
+				f(h)
+			}
 		}
 	}
 	if h.Durability > 0 && !h.Reacted && h.Element != attributes.Physical && !s.enemy.dead {

@@ -255,6 +255,17 @@ func FlatWavebreaker(s *flat.Sim, c *flat.Char, _ int) func() {
 	return nil
 }
 
+// FlatKillHeal is a weapon that heals its active holder after a kill.
+func FlatKillHeal(s *flat.Sim, c *flat.Char, _ int) func() {
+	part := 0.06 + float64(c.Refine)*0.02
+	s.OnKill(func(h *flat.Hit) {
+		if h.ActorIndex == c.Index && s.Active() == c.Index {
+			s.Heal(c.Index, c.Index, c.MaxHP()*part, 0)
+		}
+	})
+	return nil
+}
+
 // FlatNoLunar refuses a team with lunar reactions, for weapons whose part in them is not ported.
 func FlatNoLunar(s *flat.Sim, name string) {
 	for _, k := range [...]string{reactable.LunarChargeEnableKey, reactable.LunarBloomEnableKey, reactable.LunarCrystallizeEnableKey} {
