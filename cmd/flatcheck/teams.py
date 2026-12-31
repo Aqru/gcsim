@@ -188,8 +188,8 @@ OWN=dict(
  clorinde=["normal"],lyney=["propSurplusStacks"],aloy=["coil"],citlali=["stellar-blade","opal-fire","c6-stacks","nightsoul.state","nightsoul.points","nightsoul.duration"],
  mualani=["momentum","nightsoul.state","nightsoul.points","nightsoul.duration"],
  danica=["will","form","purge-ready"],neuvillette=["droplets","droplets-c6"],odette=["a1-stacks-self","a1-stacks-other"])
-BLOOM+=["aino"]
 BLOOM="nilou barbara xingqiu kokomi mona yelan candace furina neuvillette collei kaveh kirara nahida tighnari yaoyao alhaitham baizhu emilie kinich".split()
+BLOOM+=["aino"]
 TRAVEL="ningguang aloy sigewinne citlali lyney ifa chasca faruzan gorou klee amber collei sethos diona ganyu kokomi yumemizukimizuki ororon kujousara tighnari yanfei yelan fischl vodyanitsa".split()
 TRAVEL+=["yoimiya","venti","tartaglia","wanderer"]
 OWN["wanderer"]=["skydweller-points"]
