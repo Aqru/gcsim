@@ -42,18 +42,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		if a != action.ActionCharge {
 			return
 		}
-		// the charged attack also hits around every gadget near the enemy
-		has := map[attributes.Element]bool{}
-		for _, x := range s.Ref.Player.Chars() {
-			has[x.Base.Element] = true
-			switch x.Base.Key {
-			case keys.Xiangling, keys.Neuvillette, keys.Odette, keys.Sandrone:
-				flat.Refuse("ayaka's charged attack beside %v", x.Base.Key)
-			}
-		}
-		if has[attributes.Geo] || has[attributes.Dendro] && has[attributes.Hydro] {
-			flat.Refuse("ayaka's charged attack among gadgets")
-		}
+		s.NoGadgets("ayaka's charged attack") // it also hits around every gadget near the enemy
 	}
 
 	var onC1, onC4, onC6 flat.CB

@@ -17,6 +17,7 @@ import (
 func init() { flat.RegisterChar(keys.YumemizukiMizuki, newFlat, "5985f03356c65afc") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
+	rev := c.Switch("revelation")
 	c.EnergyMax = 60
 	c.NormalHits = normalHitNum
 	cons, asc := c.Cons, c.Base.Ascension
@@ -222,11 +223,13 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		c.Snapshot(&st.cloud, &st.snap)
 		st.src = s.F
 		c.QueueTask(cloud, s.F, cloudFirstHit)
-		shareEM(s.F)
+		if rev {
+			shareEM(s.F)
+		}
 		if cons >= 1 {
 			c.QueueTask(aim, s.F, skillHitmark+2)
 		}
-		if cons >= 2 {
+		if cons >= 2 && rev {
 			st.shredSrc = s.F
 			shred(s.F)
 		}
@@ -273,7 +276,9 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		heal := !dmg
 		if cons >= 4 {
 			dmg, heal = true, true
-			s.Heal(c.Index, lowest(), c.Stat(attributes.EM)*2.66, c.Stat(attributes.Heal))
+			if rev {
+				s.Heal(c.Index, lowest(), c.Stat(attributes.EM)*2.66, c.Stat(attributes.Heal))
+			}
 		}
 		if dmg {
 			explode(x)
@@ -376,31 +381,33 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			Mult:             10,
 			IgnoreDefPercent: 1,
 		}
-		s.OnReact(func(h *flat.Hit) {
-			if h.ActorIndex != c.Index || c.StatusIsActive(buffICD) || c.StatusIsActive(buff) {
-				return
-			}
-			c.AddStatus(buffICD, 150, true)
-			c.QueueTask(gain, 0, 15)
-		}, swirls...)
-		s.OnEnemyHit(func(h *flat.Hit) {
-			if h.AttackTag != attacks.AttackTagElementalArt || h.ActorIndex != c.Index || !c.StatusIsActive(buff) {
-				return
-			}
-			c.QueueTask(lose, 0, 15)
-			h.FlatDmg += c.Stat(attributes.EM) * 10
-			if c.StatusIsActive(radiance) {
-				s.QueueAttack(&aiStellar, 12, 12)
-			}
-		})
-		st.share = c.NonExtraStat(attributes.EM) * 0.1
-		for _, x := range s.Chars {
-			x.AddStatMod(flat.StatMod{Key: s.Key(revelationShareEMKey), Dur: -1, Stat: attributes.EM, Extra: true, Fn: func() float64 {
-				if c.StatusIsActive(drift) {
-					return st.share
+		if rev {
+			s.OnReact(func(h *flat.Hit) {
+				if h.ActorIndex != c.Index || c.StatusIsActive(buffICD) || c.StatusIsActive(buff) {
+					return
 				}
-				return 0
-			}})
+				c.AddStatus(buffICD, 150, true)
+				c.QueueTask(gain, 0, 15)
+			}, swirls...)
+			s.OnEnemyHit(func(h *flat.Hit) {
+				if h.AttackTag != attacks.AttackTagElementalArt || h.ActorIndex != c.Index || !c.StatusIsActive(buff) {
+					return
+				}
+				c.QueueTask(lose, 0, 15)
+				h.FlatDmg += c.Stat(attributes.EM) * 10
+				if c.StatusIsActive(radiance) {
+					s.QueueAttack(&aiStellar, 12, 12)
+				}
+			})
+			st.share = c.NonExtraStat(attributes.EM) * 0.1
+			for _, x := range s.Chars {
+				x.AddStatMod(flat.StatMod{Key: s.Key(revelationShareEMKey), Dur: -1, Stat: attributes.EM, Extra: true, Fn: func() float64 {
+					if c.StatusIsActive(drift) {
+						return st.share
+					}
+					return 0
+				}})
+			}
 		}
 
 		for _, x := range s.Chars {
@@ -545,6 +552,9 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 						h.Stats[attributes.CD] += c6StellarCD
 					}
 				})
+			}
+			if !rev {
+				return
 			}
 			var update flat.Fn
 			update = func(int) {

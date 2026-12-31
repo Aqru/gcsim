@@ -6,6 +6,7 @@ const liveCore = "56ddca44c19bf5f7"
 
 var live = map[string]bool{
 	"00654ef3f1d8d309": true,
+	"01a5a6192ac1e301": true,
 	"01c1b22c4f9fe819": true,
 	"027d34889c58dfa6": true,
 	"0694df19ed243578": true,
@@ -27,6 +28,7 @@ var live = map[string]bool{
 	"15ec6deec09c257f": true,
 	"17a610805ef85aa4": true,
 	"19dcfe5b8b193229": true,
+	"1ab6682088a0581b": true,
 	"1b3f2e9791e96361": true,
 	"1f12370fb93e855b": true,
 	"200c56750bbb8c1a": true,
@@ -34,6 +36,7 @@ var live = map[string]bool{
 	"220b4410a8b849ac": true,
 	"23939a166295b3c6": true,
 	"2538b66df8984ec6": true,
+	"259695dc8c6f5bc4": true,
 	"270101cc51a46835": true,
 	"2bb405a4e0e6329c": true,
 	"2efee46308a863fb": true,
@@ -71,6 +74,7 @@ var live = map[string]bool{
 	"5d6d929fc9e81faa": true,
 	"622cdc719b3f1bab": true,
 	"62627e90fb8cb71b": true,
+	"63ee79c81e204ea7": true,
 	"652068c54b03943f": true,
 	"65de79f651f19c6e": true,
 	"65fea7c9ac860ade": true,

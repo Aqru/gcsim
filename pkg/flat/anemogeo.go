@@ -1,6 +1,8 @@
 package flat
 
 import (
+	"math"
+
 	"github.com/genshinsim/gcsim/internal/template/crystallize"
 	"github.com/genshinsim/gcsim/pkg/core/action"
 	"github.com/genshinsim/gcsim/pkg/core/attacks"
@@ -94,6 +96,7 @@ type shard struct {
 	char int
 	ele  attributes.Element
 	em   float64
+	away float64 // from the player
 }
 
 func (s *Sim) tryCrystallize(h *Hit, ele attributes.Element, r React, ms ...aura) {
@@ -122,12 +125,12 @@ func (s *Sim) addShard(arg int) {
 	em := s.scratch[attributes.EM]
 	t := s.Target().Shape().(*info.Circle)
 	r := t.Radius() + 0.5
-	info.CalcRandomPointFromCenter(t.Pos(), r, r, s.Rand) // nobody asks where, but it takes from Rand
+	pos := info.CalcRandomPointFromCenter(t.Pos(), r, r, s.Rand)
 	s.oldShards()
 	if len(s.shards) == maxShards {
 		s.shards = append(s.shards[:0], s.shards[1:]...)
 	}
-	s.shards = append(s.shards, shard{s.F, c.Index, attributes.Element(arg >> 4), em})
+	s.shards = append(s.shards, shard{s.F, c.Index, attributes.Element(arg >> 4), em, pos.Distance(s.Player().Pos())})
 }
 
 func (s *Sim) oldShards() {
@@ -156,15 +159,45 @@ func (s *Sim) PickUp(ele attributes.Element, anyEle bool) bool {
 		if !anyEle && x.ele != ele || s.F < x.born+shardPickup {
 			continue
 		}
-		t := crystallize.NewShield(x.char, x.ele, x.born, s.Chars[x.char].Base.Level, x.em, 0)
 		s.shards = append(s.shards[:i], s.shards[i+1:]...)
-		s.AddShield(Shield{
-			Type: shield.Crystallize, Owner: x.char, Target: -1, Ele: t.Ele, HP: t.HP, Expires: s.F + 906,
-			Bonus: (40.0 / 9.0) * (x.em / (1400 + x.em)),
-		})
+		s.shardShield(&x)
 		return true
 	}
 	return false
+}
+
+func (s *Sim) shardShield(x *shard) {
+	t := crystallize.NewShield(x.char, x.ele, x.born, s.Chars[x.char].Base.Level, x.em, 0)
+	s.AddShield(Shield{
+		Type: shield.Crystallize, Owner: x.char, Target: -1, Ele: t.Ele, HP: t.HP, Expires: s.F + 906,
+		Bonus: (40.0 / 9.0) * (x.em / (1400 + x.em)),
+	})
+}
+
+// PullShards draws in the shards within 12m that arrive before the frame, 0.4m per frame.
+func (s *Sim) PullShards(before int) {
+	s.oldShards()
+	for i := range s.shards {
+		x := &s.shards[i]
+		at := s.F + int(math.Ceil(x.away/0.4))
+		if x.away > 12 || at >= before || at < x.born+shardPickup {
+			continue
+		}
+		s.pulled = append(s.pulled, *x)
+		s.After(s.fnPull, len(s.pulled)-1, at-s.F)
+	}
+}
+
+// pullIn gives the shield even if somebody else took the shard on its way, as gcsim does.
+func (s *Sim) pullIn(i int) {
+	x := s.pulled[i]
+	for j := range s.shards {
+		if s.shards[j].born == x.born {
+			s.shards = append(s.shards[:j], s.shards[j+1:]...)
+			break
+		}
+	}
+	s.shardShield(&x)
 }
 
 // Shield is gcsim's shield template.

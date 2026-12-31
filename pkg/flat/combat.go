@@ -151,7 +151,7 @@ func (s *Sim) apply(h *Hit) {
 	for _, f := range s.on.apply {
 		f(h)
 	}
-	dur := h.Durability
+	dur, ele := h.Durability, h.Element
 	hit := (h.At == nil || !h.At.miss) && !s.enemy.dead
 	if hit {
 		s.handle(h)
@@ -161,6 +161,9 @@ func (s *Sim) apply(h *Hit) {
 	}
 	if len(s.cores) > 0 && h.At != nil && dur >= zero {
 		s.hitCores(h)
+	}
+	if len(s.decoys) > 0 && h.At != nil && dur > 0 {
+		s.hitDecoys(h, ele, dur)
 	}
 	if !hit {
 		s.drop(h)

@@ -21,6 +21,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.NormalHits = normalHitNum
 	c.N0Xingqiu, c.N0Yelan = 12, 4
 	cons, asc := c.Cons, c.Base.Ascension
+	rev := c.Switch("revelation")
 	st := flat.Keep(s, &struct {
 		saved     int // the normal attack to go on with after a dash or a skill
 		a4        int
@@ -52,7 +53,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			flat.Refuse("wriothesley's charged attack below ascension 1")
 		}
 	}
-	radiance := func() bool { return c.StatusIsActive(field) }
+	radiance := func() bool { return rev && c.StatusIsActive(field) }
 	enhanced := func() bool { return c.StatusIsActive(skillK) && c.HPRatio() > 0.5 }
 	low := func() bool { return c.HPRatio() < 0.6 }
 	lusterReady := func() bool { return asc >= 1 && radiance() && low() }
@@ -92,7 +93,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		}
 	}
 	// c2 while the edict has all its stacks
-	edict := func() bool { return cons >= 2 && asc >= 4 && st.a4 >= 5 }
+	edict := func() bool { return rev && cons >= 2 && asc >= 4 && st.a4 >= 5 }
 	addC6 := func(x *attributes.Stats) {
 		if cons >= 6 {
 			x[attributes.CR] += 0.1
@@ -411,12 +412,14 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 				c.DeleteStatus(skillK)
 			}
 		})
-		c.AddReactBonusMod(s.Key(a1StellarKey), -1, false, func(ai *flat.Info) float64 {
-			if ai.AttackTag != attacks.AttackTagDirectStellarConduct {
-				return 0
-			}
-			return 0.3
-		})
+		if rev {
+			c.AddReactBonusMod(s.Key(a1StellarKey), -1, false, func(ai *flat.Info) float64 {
+				if ai.AttackTag != attacks.AttackTagDirectStellarConduct {
+					return 0
+				}
+				return 0.3
+			})
+		}
 		if asc >= 4 {
 			gain := func() {
 				if s.Active() == c.Index && st.a4 < 5 && c.StatusIsActive(skillK) {
@@ -452,6 +455,9 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 				x.AddStatMod(flat.StatMod{Key: c4K, Dur: 6 * 60, Hitlag: true, Stat: attributes.AtkSpd, Val: 0.1})
 			}
 		})
+		if !rev {
+			return
+		}
 		for _, x := range s.Chars {
 			amt := 0.1
 			if x == c {

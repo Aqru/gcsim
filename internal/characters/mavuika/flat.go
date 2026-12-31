@@ -71,6 +71,9 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	// the enemy does not move, so where the bike meets it is always the same
 	ref := c.Ref.Character.(*char)
 	c.Check = func(a action.Action, p flat.Params) {
+		if a == action.ActionLowPlunge { // her bike throws her up
+			flat.Refuse("mavuika %v", a)
+		}
 		for k, v := range p {
 			switch {
 			case a == action.ActionSkill && k == "hold":
@@ -84,6 +87,9 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			has := map[attributes.Element]bool{}
 			for _, x := range s.Ref.Player.Chars() {
 				has[x.Base.Element] = true
+				if x.Base.Key == keys.Lynette {
+					flat.Refuse("mavuika's charged attack beside lynette's box")
+				}
 			}
 			if has[attributes.Dendro] && has[attributes.Hydro] {
 				flat.Refuse("mavuika's charged attack among dendro cores")

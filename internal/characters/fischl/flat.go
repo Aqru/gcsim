@@ -15,6 +15,7 @@ import (
 func init() { flat.RegisterChar(keys.Fischl, newFlat, "a7469b44df46de37") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
+	c.Switch("hexerei") // in c.Ref.IsHexerei
 	c.EnergyMax = 60
 	c.NormalHits = normalHitNum
 	c.N0Xingqiu = 9

@@ -21,7 +21,11 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.N0Xingqiu, c.N0Yelan = 19, 19
 	c.SetNumCharges(action.ActionSkill, 2)
 	cons, asc := c.Cons, c.Base.Ascension
-	st := flat.Keep(s, &struct{ shrapnel, big int }{}) // big: the skill that goes on had three of them or more
+	st := flat.Keep(s, &struct {
+		shrapnel   int
+		big        int // the skill that goes on had three of them or more
+		held, wait int
+	}{})
 	var (
 		a1K      = s.Key(a1Key)
 		partICD  = s.Key(particleICDKey)
@@ -32,9 +36,9 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		c4K      = s.Key("navia-c4-shred")
 	)
 	c.Check = func(a action.Action, p flat.Params) {
-		for k, v := range p {
-			if a != action.ActionSkill || k != "hold" || v > 0 {
-				flat.Refuse("navia %v[%v]", a, k) // a hold pulls crystals in
+		for k := range p {
+			if a != action.ActionSkill || k != "hold" {
+				flat.Refuse("navia %v[%v]", a, k)
 			}
 		}
 	}
@@ -246,12 +250,22 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			st.shrapnel = max(n-3, 0)
 		}
 	})
-	after := func(next action.Action) int { return skillFrames[0][st.big][next] }
-	c.Skill = func(flat.Params) flat.Anim {
-		st.big = 0
-		c.SetCDWithDelay(action.ActionSkill, 9*60, skillPressCDStart)
-		c.QueueTask(fire, 0, skillPressCDStart)
-		return flat.Anim{Fn: after, Length: skillFrames[0][1][action.InvalidAction], CanQueue: skillFrames[0][0][action.ActionJump], State: action.SkillState}
+	after := func(next action.Action) int { return skillFrames[st.held][st.big][next] + st.wait }
+	pull := flat.Fn(s.PullShards)
+	c.Skill = func(p flat.Params) flat.Anim {
+		st.big, st.held, st.wait = 0, 0, 0
+		shot := skillPressCDStart
+		if hold := p["hold"]; hold > 0 {
+			st.held, st.wait = 1, min(hold, skillMaxHoldDuration)-1
+			shot = skillHoldCDStart + st.wait
+			for i := 12; i < shot; i += 30 {
+				s.After(pull, s.F+shot, i)
+			}
+		}
+		c.SetCDWithDelay(action.ActionSkill, 9*60, shot)
+		c.QueueTask(fire, 0, shot)
+		fr := skillFrames[st.held]
+		return flat.Anim{Fn: after, Length: fr[1][action.InvalidAction] + st.wait, CanQueue: fr[0][action.ActionJump] + st.wait, State: action.SkillState}
 	}
 
 	return func() {

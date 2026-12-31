@@ -20,7 +20,11 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.N0Xingqiu = 7
 	c.SetNumCharges(action.ActionSkill, 3)
 	cons, asc := c.Cons, c.Base.Ascension
-	const life = kitsuneDur + 10*60 - skillStart
+	rev := c.Switch("revelation")
+	life := kitsuneDur - skillStart
+	if rev {
+		life += 10 * 60
+	}
 	type totem struct{ id, src int }
 	st := flat.Keep(s, &struct {
 		k       [4]totem
@@ -125,7 +129,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		for _, x := range s.Chars {
 			x.AddStatMod(c4Mod)
 		}
-		if !c.StatusIsActive(c4ICD) {
+		if rev && !c.StatusIsActive(c4ICD) {
 			c.AddStatus(c4ICD, 5*60, true)
 			c.AddEnergy(8)
 		}
@@ -219,7 +223,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		}
 		if st.n == 3 {
 			popOldest()
-			if asc >= 1 {
+			if rev && asc >= 1 {
 				if c.StatusIsActive(field) {
 					s.QueueAttack(&aiA1Stellar, 64, 64)
 				} else {
@@ -263,6 +267,9 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 				c.ResetCD(action.ActionSkill)
 			}
 		}
+		for !rev && st.n > 0 {
+			popOldest()
+		}
 		c.ConsumeEnergy(2)
 		c.SetCD(action.ActionBurst, 22*60)
 		return flat.AbilAnim(burstFrames, burstFrames[action.ActionSwap], action.BurstState)
@@ -275,6 +282,9 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 					h.Stats[attributes.DmgP] += c.Stat(attributes.EM) * 0.0015
 				}
 			})
+		}
+		if !rev {
+			return
 		}
 		s.OnReact(func(*flat.Hit) { c.AddStatus(reveal, 8*60, true) }, flat.Superconduct, flat.StellarConduct)
 		if cons >= 1 {

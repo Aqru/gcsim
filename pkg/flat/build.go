@@ -11,6 +11,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/core/action"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/info"
+	"github.com/genshinsim/gcsim/pkg/core/keys"
 	"github.com/genshinsim/gcsim/pkg/gcs/ast"
 )
 
@@ -73,7 +74,7 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 	s.fnBurgeon = s.burgeon
 	s.fnBurn = s.burnTick
 	s.fnQuickBloom = s.quickenBloom
-	s.fnShard = s.addShard
+	s.fnShard, s.fnPull = s.addShard, s.pullIn
 	s.fnGeo = s.geoTick
 	s.superKey = s.Key("superconduct-phys-shred")
 	s.stellarInit()
@@ -203,6 +204,7 @@ func (s *Sim) keep() {
 	keepSlice(s, &s.cores)
 	keepSlice(s, &s.shields)
 	keepSlice(s, &s.shards)
+	keepSlice(s, &s.pulled)
 	keepSlice(s, &s.shieldMods.m)
 	keepSlice(s, &s.enemy.res.m)
 	keepSlice(s, &s.enemy.def.m)
@@ -228,7 +230,7 @@ var used = sync.Pool{New: func() any { return &Sim{Rand: rand.New(&rng{})} }}
 func blank() *Sim {
 	s := used.Get().(*Sim)
 	*s = Sim{
-		Rand: s.Rand, keys: s.keys, hits: s.hits, free: s.free[:0], cores: s.cores[:0], shields: s.shields[:0], shards: s.shards[:0], gq: queue{t: s.gq.t[:0]}, cq: queue{t: s.cq.t[:0]},
+		Rand: s.Rand, keys: s.keys, hits: s.hits, free: s.free[:0], cores: s.cores[:0], shields: s.shields[:0], shards: s.shards[:0], pulled: s.pulled[:0], gq: queue{t: s.gq.t[:0]}, cq: queue{t: s.cq.t[:0]},
 		ring:  ring{pool: s.ring.pool[:0], late: s.ring.late[:0]},
 		enemy: enemy{queue: queue{t: s.enemy.queue.t[:0]}},
 		reset: s.reset[:0],
@@ -309,5 +311,20 @@ func (s *Sim) resonance() {
 		default:
 			Refuse("%v resonance", ele)
 		}
+	}
+}
+
+// NoGadgets refuses a team that may leave gadgets on the field, for those whose attacks look for them.
+func (s *Sim) NoGadgets(who string) {
+	has := map[attributes.Element]bool{}
+	for _, x := range s.Ref.Player.Chars() {
+		has[x.Base.Element] = true
+		switch x.Base.Key {
+		case keys.Xiangling, keys.Neuvillette, keys.Odette, keys.Sandrone, keys.Lynette:
+			Refuse("%v beside %v", who, x.Base.Key)
+		}
+	}
+	if has[attributes.Geo] || has[attributes.Dendro] && has[attributes.Hydro] {
+		Refuse("%v among gadgets", who)
 	}
 }

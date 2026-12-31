@@ -1,6 +1,7 @@
 package flat
 
 import (
+	"errors"
 	"github.com/genshinsim/gcsim/internal/frames"
 	"github.com/genshinsim/gcsim/pkg/core/action"
 	"github.com/genshinsim/gcsim/pkg/core/attacks"
@@ -493,6 +494,8 @@ func (s *Sim) DashCD() {
 	}
 }
 
+var errGrounded = errors.New("a plunge can only be used while airborne")
+
 func (c *Char) defaultMoves() {
 	s := c.S
 	girl := [...]int{info.BodyBoy: 2, info.BodyGirl: 4, info.BodyMale: 3, info.BodyLady: 3, info.BodyLoli: 4}[c.Ref.CharBody]
@@ -501,6 +504,12 @@ func (c *Char) defaultMoves() {
 	dash[action.ActionJump] = girl
 	c.dashLen, c.dashJump = length, girl
 	c.fnDash = func(int) { s.useStam(c.stamCost(action.ActionDash)) }
+	// on the ground, where everybody is without Xianyun, a plunge is an error; scripts have one for when she is there
+	c.LowPlunge = func(Params) Anim {
+		s.Fail(errGrounded)
+		return Anim{}
+	}
+	c.HighPlunge = c.LowPlunge
 	c.Dash = func(Params) Anim {
 		s.DashCD()
 		c.DashStam()
