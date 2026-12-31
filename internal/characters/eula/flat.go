@@ -93,6 +93,14 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		c.AdvanceNormal()
 		return a
 	}
+	// the plunge under the burst of Xianyun
+	c.LowPlunge, c.HighPlunge = c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionDash], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[c.TalentAttack()]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionDash], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[c.TalentAttack()]},
+		Touch:   collision[c.TalentAttack()],
+		TouchAt: collisionHitmark,
+		TouchY:  1,
+	})
 
 	// skill
 	particle := func(icd flat.Key, dur int, num float64) flat.CB {

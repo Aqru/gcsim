@@ -435,9 +435,6 @@ func (s *Sim) exec(char int, a action.Action, p Params) {
 	if s.busy && s.anim.OnRemoved != nil {
 		s.anim.OnRemoved(n.State)
 	}
-	if s.OnAct != nil {
-		s.OnAct(s.active, a)
-	}
 	prev := s.animState
 	s.anim = n
 	s.busy = true
@@ -455,6 +452,9 @@ func (s *Sim) exec(char int, a action.Action, p Params) {
 	}
 	for _, f := range s.on.exec {
 		f(s.active, a)
+	}
+	if s.OnAct != nil {
+		s.OnAct(s.active, a)
 	}
 }
 

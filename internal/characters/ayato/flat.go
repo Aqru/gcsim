@@ -193,6 +193,25 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		s.QueueAttack(&aiCharge, chargeHitmark, chargeHitmark)
 		return flat.AbilAnim(chargeFrames, chargeHitmark, action.ChargeAttackState)
 	}
+	// the plunge under the burst of Xianyun
+	low, high := c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionDash], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[c.TalentAttack()]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionDash], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[c.TalentAttack()]},
+		Touch:   collision[c.TalentAttack()],
+		TouchAt: collisionHitmark,
+		TouchY:  1,
+	})
+	stay := func(name string, f func(flat.Params) flat.Anim) func(flat.Params) flat.Anim {
+		err := errors.New("cannot use " + name + " while in skill state")
+		return func(p flat.Params) flat.Anim {
+			if c.StatusIsActive(kanka) {
+				s.Fail(err)
+				return flat.Anim{}
+			}
+			return f(p)
+		}
+	}
+	c.LowPlunge, c.HighPlunge = stay("low_plunge", low), stay("high_plunge", high)
 
 	// skill
 	aiSkill := flat.Info{

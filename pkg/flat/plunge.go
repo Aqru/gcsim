@@ -19,7 +19,7 @@ type (
 		TouchY  float64
 		AtFeet  bool              // the landing is at the feet, not a meter ahead, as for all catalysts
 		Edit    func(ai *Info)    // of all three hits, while the team is built
-		Change  func(ai *Info) CB // of a copy, in the fight; the callback is for the landing
+		Change  func(ai *Info) CB // of a copy, in the fight; the hit on the way down has no Durability
 	}
 	Fall struct {
 		Frames              []int
@@ -84,8 +84,7 @@ func (c *Char) Plunges(x AirPlunge) (low, high func(Params) Anim) {
 			} else {
 				if p["collision"] > 0 {
 					t := touch
-					x.Change(&t)
-					s.QueueAttack(&t, x.TouchAt, x.TouchAt)
+					s.QueueAttack(&t, x.TouchAt, x.TouchAt, x.Change(&t))
 				}
 				a := ai
 				s.QueueAttack(&a, f.Hitmark, f.Hitmark, x.Change(&a))
@@ -128,3 +127,6 @@ func (c *Char) jumpFrames(a action.Action) int {
 	}
 	return 60
 }
+
+// Lands says that a plunge now is one after a jump that Xianyun has made higher.
+func (c *Char) Lands() bool { return c.S.airborne == player.AirborneXianyun }

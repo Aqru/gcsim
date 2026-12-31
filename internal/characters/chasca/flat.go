@@ -436,6 +436,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	aiFall.Mult = plunge[c.TalentAttack()]
 	aiFall.At = s.Pattern(combat.NewCircleHitOnTarget(s.Player(), nil, 1.5))
 	errPlunge := errors.New("only plunge after skill ends")
+	c.Flies = true // no plunge under the burst of Xianyun either
 	c.LowPlunge = func(p flat.Params) flat.Anim {
 		if !c.StatusIsActive(falling) {
 			s.Fail(errPlunge)
