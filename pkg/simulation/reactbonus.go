@@ -7,7 +7,7 @@ package simulation
 //
 // The value is in percent and is added to the character's reaction bonus
 // (ReactBonus), the same term artifact sets and passives use. Groups:
-// lunar, lunarcharged, lunarbloom, lunarcrystallize, stellar, stellarconduct, stellarswirl.
+// superconduct, lunar, lunarcharged, lunarbloom, lunarcrystallize, stellar, stellarconduct, stellarswirl.
 
 import (
 	"strings"
@@ -22,7 +22,8 @@ import (
 const reactBonusParamPrefix = "react_"
 
 var reactBonusGroups = map[string]func(attacks.AttackTag) bool{
-	"lunar": func(t attacks.AttackTag) bool { return t.IsLunar() },
+	"superconduct": func(t attacks.AttackTag) bool { return t == attacks.AttackTagSuperconductDamage },
+	"lunar":        func(t attacks.AttackTag) bool { return t.IsLunar() },
 	"lunarcharged": func(t attacks.AttackTag) bool {
 		return t == attacks.AttackTagReactionLunarCharge || t == attacks.AttackTagDirectLunarCharged
 	},

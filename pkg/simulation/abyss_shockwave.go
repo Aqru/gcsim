@@ -8,6 +8,9 @@ package simulation
 //
 // The effect belongs to the team, so the params go on any one character. abyss_shock is the damage of one wave,
 // abyss_shock_cd and abyss_shock_gap are frames, abyss_shock_on_<group> uses the groups of reactBonusGroups.
+//
+// abyss_shock_on_shielded=1 is the condition of 7.3 Crowning Moon: "While the active character is protected by a
+// Shield, when they deal DMG to opponents, their attacks will unleash a shockwave. This can trigger once every 3s."
 
 import (
 	"strings"
@@ -23,6 +26,7 @@ import (
 const (
 	shockParam       = "abyss_shock"
 	shockOnPrefix    = "abyss_shock_on_"
+	shockOnShielded  = "abyss_shock_on_shielded"
 	shockwaveRadius  = 6
 	shockwaveAbility = "Abyss Blessing Shockwave"
 )
@@ -37,6 +41,7 @@ func setupAbyssShockwave(c *core.Core, profiles []info.CharacterProfile) {
 }
 
 func addAbyssShockwave(c *core.Core, params map[string]int) {
+	onShielded := params[shockOnShielded] != 0
 	var triggers []func(attacks.AttackTag) bool
 	for k, v := range params {
 		if v == 0 || !strings.HasPrefix(k, shockOnPrefix) {
@@ -55,7 +60,8 @@ func addAbyssShockwave(c *core.Core, params map[string]int) {
 		if args[2].(float64) <= 0 {
 			return
 		}
-		hit := false
+		active := c.Player.Active()
+		hit := onShielded && atk.Info.ActorIndex == active && c.Player.Shields.CharacterIsShielded(active, active)
 		for _, m := range triggers {
 			hit = hit || m(atk.Info.AttackTag)
 		}

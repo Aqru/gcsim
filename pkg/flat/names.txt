@@ -1251,6 +1251,7 @@ abundance-amulet characters/traveler/electro/aether characters/traveler/electro/
 abyss-blessing-shockwave pkg
 abyss-card-cdr pkg
 abyss-card-dmg pkg
+abyss-swirl-dmg pkg
 abyss_cdr pkg
 abyss_dmg_burst pkg
 abyss_dmg_normal pkg
@@ -1259,7 +1260,10 @@ abyss_shock pkg
 abyss_shock_cd pkg
 abyss_shock_gap pkg
 abyss_shock_on_ pkg
+abyss_shock_on_shielded pkg
 abyss_shock_stacks pkg
+abyss_swirl pkg
+abyss_swirl_dur pkg
 abyssheraldfrostfall pkg
 abyssheraldwickedtorrents pkg
 abysslectorfathomlessflames pkg
