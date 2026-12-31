@@ -45,6 +45,9 @@ func (s *Sim) frame() bool {
 	if s.gq.next <= int32(s.F) {
 		s.gq.run(s.F)
 	}
+	if len(s.built) > 0 {
+		s.expireConstructs()
+	}
 
 	if s.stam < maxStam && s.F-s.lastStam > stamCDFrames {
 		s.stam = min(s.stam+25.0/60, maxStam)
@@ -99,6 +102,9 @@ func (s *Sim) quiet(n int) int {
 	}
 	for i := range s.shields {
 		next = min(next, int32(s.shields[i].Expires))
+	}
+	for i := range s.built {
+		next = min(next, int32(s.built[i].Expiry))
 	}
 	for _, c := range s.Chars {
 		if c.frozen > 0 {

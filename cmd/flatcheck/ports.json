@@ -481,6 +481,13 @@
    "escoffier"
   ]
  },
+ "characters/eula": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "eula"
+  ]
+ },
  "characters/faruzan": {
   "kind": "char",
   "class": "bow",

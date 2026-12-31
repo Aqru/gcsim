@@ -7,6 +7,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/core/attacks"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/combat"
+	"github.com/genshinsim/gcsim/pkg/core/construct"
 	"github.com/genshinsim/gcsim/pkg/core/info"
 	"github.com/genshinsim/gcsim/pkg/core/keys"
 	"github.com/genshinsim/gcsim/pkg/core/player/shield"
@@ -21,13 +22,12 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.N0Xingqiu = 9
 	cons, asc := c.Cons, c.Base.Ascension
 	type stele struct {
-		src, expiry int
-		flat        float64
-		snap        attributes.Stats
+		src  int // 0 for none
+		flat float64
+		snap attributes.Stats
 	}
 	st := flat.Keep(s, &struct {
 		shielded, a1 int
-		n            int // steles, the oldest first
 		steles       [2]stele
 	}{})
 	maxSteles := 1
@@ -189,45 +189,43 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	aiTick.Durability = 25
 	aiTick.Mult = skillTick[c.TalentSkill()]
 	aiTick.At = s.Pattern(combat.NewBoxHitOnTarget(info.CalcOffsetPoint(pos, info.Point{Y: -4}, s.Player().Direction()), nil, 8, 8))
-	// nobody else builds constructs, so three at once never happen
-	expire := func() {
-		n := 0
-		for i := range st.n {
-			if st.steles[i].expiry > s.F {
-				if i != n {
-					st.steles[n] = st.steles[i]
-				}
-				n++
+	site := s.NewSite(pos, s.Player().Direction())
+	find := func(src int) *stele {
+		for i := range st.steles {
+			if x := &st.steles[i]; x.src == src {
+				return x
 			}
 		}
-		st.n = n
+		return nil
 	}
-	s.Constructs = func() int { expire(); return st.n }
+	steles := func() int { return s.CountConstructs(construct.GeoConstructZhongliSkill) }
+	fallen := flat.Fn(func(src int) { find(src).src = 0 })
 	lvl := c.Base.Level
 	var resonance flat.Fn
 	resonance = func(src int) {
-		expire()
-		for i := range st.n {
-			if x := &st.steles[i]; x.src == src {
-				ai := aiTick
-				ai.FlatDmg = x.flat
+		x := find(src)
+		if x == nil {
+			return
+		}
+		ai := aiTick
+		ai.FlatDmg = x.flat
+		s.QueueAttackWithSnap(&ai, &x.snap, lvl, 0, particle)
+		for _, y := range s.Constructs() {
+			if y.Type != construct.GeoConstructZhongliSkill && y.At.Pos.Sub(pos).MagnitudeSquared() <= 64 {
+				ai.At = y.At.Around
 				s.QueueAttackWithSnap(&ai, &x.snap, lvl, 0, particle)
-				s.After(resonance, src, 120)
-				return
 			}
 		}
+		s.After(resonance, src, 120)
 	}
 	build := flat.Fn(func(dur int) {
 		ai := aiStele
 		ai.FlatDmg = a4(0.019)
 		s.QueueAttack(&ai, 0, 0, particle)
-		expire()
-		if st.n == maxSteles { // the newest one goes
-			st.n--
-		}
-		x := &st.steles[st.n]
-		st.n++
-		*x = stele{src: s.F, expiry: s.F + dur, flat: ai.FlatDmg}
+		// at the limit the newest one goes, which frees its place
+		s.Build(flat.Construct{Type: construct.GeoConstructZhongliSkill, Key: s.F, Expiry: s.F + dur, At: site, Over: fallen}, steles() == maxSteles)
+		x := find(0)
+		*x = stele{src: s.F, flat: ai.FlatDmg}
 		if dur < 120 {
 			return
 		}
@@ -256,7 +254,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		ai := aiHold
 		ai.FlatDmg = a4(0.019)
 		s.QueueAttack(&ai, 0, skillHoldHitmark)
-		if expire(); st.n < maxSteles {
+		if steles() < maxSteles {
 			s.After(build, dur, skillHoldHitmark)
 		}
 		s.After(jade, 0, skillHoldHitmark)

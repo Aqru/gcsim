@@ -204,6 +204,7 @@ func (s *Sim) keep() {
 	keepSlice(s, &s.cores)
 	keepSlice(s, &s.shields)
 	keepSlice(s, &s.shards)
+	keepSlice(s, &s.built)
 	keepSlice(s, &s.pulled)
 	keepSlice(s, &s.shieldMods.m)
 	keepSlice(s, &s.enemy.res.m)
@@ -230,7 +231,7 @@ var used = sync.Pool{New: func() any { return &Sim{Rand: rand.New(&rng{})} }}
 func blank() *Sim {
 	s := used.Get().(*Sim)
 	*s = Sim{
-		Rand: s.Rand, keys: s.keys, hits: s.hits, free: s.free[:0], cores: s.cores[:0], shields: s.shields[:0], shards: s.shards[:0], pulled: s.pulled[:0], gq: queue{t: s.gq.t[:0]}, cq: queue{t: s.cq.t[:0]},
+		Rand: s.Rand, keys: s.keys, hits: s.hits, free: s.free[:0], cores: s.cores[:0], shields: s.shields[:0], shards: s.shards[:0], built: s.built[:0], pulled: s.pulled[:0], gq: queue{t: s.gq.t[:0]}, cq: queue{t: s.cq.t[:0]},
 		ring:  ring{pool: s.ring.pool[:0], late: s.ring.late[:0]},
 		enemy: enemy{queue: queue{t: s.enemy.queue.t[:0]}},
 		reset: s.reset[:0],

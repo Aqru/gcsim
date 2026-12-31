@@ -78,8 +78,7 @@ type Sim struct {
 	vars   []number
 	ret    number // of the last function of the script
 	reset  []func()
-	// Constructs counts the geo constructs that stand now; who builds them sets it
-	Constructs func() int
+	built  []Construct // the oldest first
 
 	OnHit func(h *Hit) // for checks
 	tape  *tape
@@ -170,6 +169,7 @@ type handlers struct {
 	vortex    []func()
 	detonate  []func()
 	exec      []func(char int, a action.Action)
+	built     []func()
 	use       [action.EndActionType][]func()
 }
 
