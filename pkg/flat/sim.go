@@ -675,6 +675,7 @@ type Pattern struct {
 	self   bool // reaches the player
 	circle *info.Circle
 	rect   *info.Rectangle
+	core   int32 // the attack is on this dendro core alone, see OnCoreAlone
 }
 
 func (s *Sim) Pattern(p info.AttackPattern) *Pattern {

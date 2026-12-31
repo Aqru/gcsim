@@ -693,6 +693,23 @@ func (s *Sim) expireCores() {
 	}
 }
 
+// Cores calls f for every dendro core, a Seed of Deceit too, oldest first: these are the gadgets that attacks look for.
+// A core has the same id as long as it lives, never 0.
+func (s *Sim) Cores(f func(id int, body *info.Circle)) {
+	for i := range s.cores {
+		f(int(s.cores[i].place), s.cores[i].hitbox)
+	}
+}
+
+// NewestCore is the last of Cores, for OnCore.
+func (s *Sim) NewestCore() (id int, body *info.Circle) {
+	c := &s.cores[len(s.cores)-1]
+	return int(c.place), c.hitbox
+}
+
+// OnCoreAlone is the pattern of an attack on a single dendro core.
+func OnCoreAlone(id int) Pattern { return Pattern{miss: true, core: int32(id)} }
+
 // OnCore runs after a dendro core has appeared.
 func (s *Sim) OnCore(f func()) { s.on.core = append(s.on.core, f) }
 
@@ -752,7 +769,7 @@ func (s *Sim) hitCores(h *Hit) {
 			i++
 			continue
 		}
-		if h.At.circle != nil && c.IntersectCircle(*h.At.circle) || h.At.rect != nil && c.IntersectRectangle(*h.At.rect) {
+		if h.At.core != 0 && h.At.core == s.cores[i].place || h.At.circle != nil && c.IntersectCircle(*h.At.circle) || h.At.rect != nil && c.IntersectRectangle(*h.At.rect) {
 			s.After(fn, s.cores[i].arg(h.ActorIndex), delay)
 			s.removeCore(i)
 			s.emit(r, h)

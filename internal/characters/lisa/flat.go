@@ -23,6 +23,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	st := flat.Keep(s, &struct {
 		c6    int
 		casts int
+		arcs  int // how many the last tick had
 		snaps [4]attributes.Stats // of the last bursts: with a shorter cooldown two go on at once
 	}{})
 	var (
@@ -38,7 +39,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			}
 		}
 		if a == action.ActionBurst && cons >= 4 {
-			s.NoGadgets("lisa's burst") // it strikes them too
+			s.NoOddGadgets("lisa's burst")
 		}
 	}
 	c.Invalid = func(a action.Action) error {
@@ -193,6 +194,86 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			s.QueueAttackWithSnap(&aiTick, &st.snaps[cast], c.Base.Level, 0, shred)
 		}
 	})
+	if cons >= 4 { // it strikes up to two dendro cores too
+		const first = 1 << 8 // the first tick of a cast
+		area := info.NewCircle(s.Player().Pos(), 7, info.DefaultDirection(), 360)
+		var around [8]flat.Info
+		for i := range around {
+			around[i] = aiTick
+			around[i].At = s.Pattern(combat.NewCircleHitOnTarget(s.Target(), nil, 1))
+		}
+		struck := flat.Keep(s, new(int))
+		tick = func(x int) {
+			enemies := 0
+			if inBurst {
+				s.Rand.Perm(1)
+				enemies = 1
+			}
+			var cores []info.Point
+			s.Cores(func(_ int, body *info.Circle) {
+				if area.PointInShape(body.Pos()) {
+					cores = append(cores, body.Pos())
+				}
+			})
+			var order []int
+			if len(cores) > 0 {
+				order = s.Rand.Perm(len(cores))
+				order = order[:min(len(order), 3-enemies)]
+			}
+			n := 0
+			switch enemies + len(order) {
+			case 0:
+			case 1:
+				n = 1
+			case 2:
+				n = 2
+				if p := s.Rand.Float64(); p < 0.15 || x&first != 0 && p < 0.6 {
+					n = 1
+				}
+			default:
+				p := s.Rand.Float64()
+				one, two := 0.0, 0.0 // the chances of one arc and of no more than two
+				switch {
+				case x&first != 0:
+					one, two = 0.55, 1
+				case st.arcs == 1:
+					one, two = 0.2, 0.7
+				case st.arcs == 2:
+					one, two = 0.25, 0.75
+				case st.arcs == 3:
+					one, two = 0.5, 1
+				default:
+					one, two = -1, -1
+				}
+				switch {
+				case one < 0:
+				case p < one:
+					n = 1
+				case p < two:
+					n = 2
+				default:
+					n = 3
+				}
+			}
+			st.arcs = n
+			if n == 0 {
+				return
+			}
+			if enemies > 0 {
+				s.QueueAttackWithSnap(&aiTick, &st.snaps[x&^first], c.Base.Level, 0, shred)
+			}
+			for i := range min(n-enemies, len(order)) {
+				ai := &around[*struck%len(around)]
+				*struck++
+				s.MovePattern(ai.At, cores[order[i]])
+				s.QueueAttackWithSnap(ai, &st.snaps[x&^first], c.Base.Level, 0, shred)
+			}
+		}
+	}
+	firstTick := 0
+	if cons >= 4 {
+		firstTick = 1 << 8
+	}
 	status := flat.Fn(func(int) { s.StatusAdd(burstK, 119+900) })
 	c.Burst = func(flat.Params) flat.Anim {
 		s.QueueAttack(&aiZap, burstHitmark, burstHitmark)
@@ -200,6 +281,10 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		cast := st.casts % len(st.snaps)
 		s.After(snap, cast, burstHitmark-1)
 		for i := 0; i < 15*60; i += 30 {
+			if i == 0 {
+				s.After(tick, cast|firstTick, 119)
+				continue
+			}
 			s.After(tick, cast, i+119)
 		}
 		s.After(status, 0, burstHitmark)

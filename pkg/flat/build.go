@@ -344,18 +344,13 @@ func (s *Sim) resonance() {
 	}
 }
 
-// NoGadgets refuses a team that may leave gadgets on the field, for those whose attacks look for them.
-func (s *Sim) NoGadgets(who string) {
-	has := map[attributes.Element]bool{}
+// NoOddGadgets refuses a team with the things on the ground, other than dendro cores, that attacks look for: Lynette's box
+// and the lamp of the dendro Traveler. All others, as Guoba or the crystallize shards, are of the player and nobody aims at them.
+func (s *Sim) NoOddGadgets(who string) {
 	for _, x := range s.Ref.Player.Chars() {
-		has[x.Base.Element] = true
 		switch x.Base.Key {
-		case keys.Xiangling, keys.Neuvillette, keys.Odette, keys.Sandrone, keys.Lynette, keys.Lyney, keys.Sigewinne,
-			keys.AetherHydro, keys.LumineHydro, keys.AetherDendro, keys.LumineDendro:
+		case keys.Lynette, keys.AetherDendro, keys.LumineDendro:
 			Refuse("%v beside %v", who, x.Base.Key)
 		}
-	}
-	if has[attributes.Geo] || has[attributes.Dendro] && has[attributes.Hydro] {
-		Refuse("%v among gadgets", who)
 	}
 }
