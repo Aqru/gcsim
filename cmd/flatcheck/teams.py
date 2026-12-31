@@ -30,11 +30,18 @@ HOLD.update(
  dahlia=["[short_hold=1]"],
  skirk=["[hold=1]","[hold=1]","[hold=30]","[hold=300]"],
  sayu=["[short_hold=1]","[hold=1]","[hold=30]","[hold=200]","[hold=600]"],razor=["[hold=1]"],klee=["[bounce=3]","[bounce=2,mine=4]","[mine=0]","[mine_delay=60]","[release=0]","[bounce=0,mine=8,mine_delay=400]"],shikanoinheizou=["[hold=1]"],yunjin=["[hold=1]","[hold=1]","[hold=2]","[perfect=1]"],beidou=["[counter=1]","[counter=2]"],candace=["[hold=1]","[hold=1]","[perfect=1]"],amber=["[hold=1]","[hold=60]"],lanyan=["[hold=1]","[hold=30]","[hold=300]"],charlotte=["[hold=1]","[hold=1]","[hold=200]"],lynette=["[hold=1]","[hold=60]","[hold=200]"],kirara=["[short_hold=1]","[hold=100]","[hold=700]","[hold=1]"],mika=["[hold=1]"],lisa=["[hold=1]","[hold=1]","[hold=2]"],navia=["[hold=1]","[hold=30]","[hold=90]","[hold=300]"],illuga=["[hold=1]"],escoffier=["[travel=1]","[travel=20]"],anastasya=["[hold=1]"],mitya=["[hold=1]"],yumemizukimizuki=["[travel=5]","[skip_ticks=2]","[travel=130,skip_ticks=1]"],luminecryo=["[travel=3]"],aethercryo=["[travel=20]"],rosaria=["[nobehind=1]"],jean=["[hold=1]","[hold=60]","[hold=90]"],tighnari=["[travel=12]"],mavuika=["[hold=1]"],diona=["[hold=1]","[hold=1]","[travel=15]"],dori=["[travel=20]"],shenhe=["[hold=1]"],zhongli=["[hold=1]","[hold=1]","[hold_nostele=1]"],mona=["[hold=1]"],ororon=["[travel=5]"],chevreuse=["[hold=1]","[hold=1]","[hold=40]"],kazuha=["[hold=1]","[glide_cancel=1]","[hold=1,glide_cancel=1]"],odette=["[hold=1]"],sandrone=["[travel=3]"],alyosha=["[hold=1]"],nahida=["[hold=1]","[hold=60]","[hold=300]"],bennett=["[hold=1]","[hold=2]","[hold_c4=1]"])
+for twin in ("aether","lumine"):
+    HOLD[twin+"anemo"]=["[hold=1]","[hold=1]"]+["[hold_ticks=%d]"%x for x in range(1,7)]
+    HOLD[twin+"geo"]=["[short_hold=1]","[short_hold=1]","[no_meteorite=1]"]
+    HOLD[twin+"electro"]=["[hits=2]","[hits=3]","[hits=3]","[hits=3,max_amulets=1]","[hits=0]","[hits=3,amulet_delay=200]"]
+    HOLD[twin+"hydro"]=["[hold=1]","[hold=1]","[hold=1,hold_ticks=0]","[hold_ticks=1]","[hold_ticks=5]","[hold_ticks=12,travel=0]","[hold=1,travel=20]"]
+    HOLD[twin+"pyro"]=["[hold=1]"]
 UPGRADES=dict(hexerei="albedo klee razor fischl mona sucrose nicole durin".split(),revelation="cyno diona yumemizukimizuki qiqi wriothesley yaemiko".split())
 def params(c):
     o=[]
     up=[u+"=%d"%R.choice([0,0,0,1]) for u,cs in UPGRADES.items() if c in cs and R.random()<.5]
     if c=="lyney" and R.random()<.4: up.append(R.choice(["c2_stacks=%d"%R.randint(-1,4),"pyrotechnic_travel=%d"%R.choice([0,1,20,60])]))
+    if c[:6] in ("aether","lumine"): up+=[x+"=%d"%R.choice([0,0,1,2]) for x in ("base_atk_buff","skirk_story_buff","true_moon_story_buff") if R.random()<.15]
     if R.random()<.15: o.append("start_energy=%d"%R.choice([0,0,0,20,60,100,300]))
     if R.random()<.2: o+=["abyss_dmg_%s=%d"%(x,R.choice([10,20,35,75])) for x in R.sample(["normal","skill","burst"],R.randint(1,3))]
     if R.random()<.1: o.append("abyss_cdr=%d"%R.choice([10,15,30]))
@@ -63,9 +70,12 @@ def act(c):
     if R.random()<.06 and c in TRAVEL: return f"attack[travel={R.randint(0,20)}]"
     if c=="venti" and x<.15: return R.choice(["skill[hold=1], high_plunge","skill[hold=1], high_plunge","skill[hold=1]"])
     if c=="tartaglia" and (x<.27 or .5<=x<.87): return R.choice(["skill","skill","skill, attack:%d"%R.randint(1,6),"skill, attack:%d, charge"%R.randint(1,5),"skill, attack:3, charge[hitWeakPoint=1]","skill, attack:%d, charge, burst"%R.randint(1,5),"skill, attack:6, attack:6, burst","dash, skill","walk, skill","walk[f=7], skill, attack:2","attack:%d"%R.randint(1,6),"attack:%d, charge"%R.randint(1,5),"aim","aim","aim[weakspot=1]","aim[hold=0]","aim[travel=%d], skill"%R.randint(1,30),"aim[hold=0,travel=30], skill"])
+    if c in ("chiori","chasca","ifa","aetherpyro","aethercryo") and "xianyun" in TEAM and R.random()<.01: return "jump, "+R.choice(["low_plunge","high_plunge"]) # an error
     if c in FLY and R.random()<(.5 if c=="xiao" else .4 if "xianyun" in TEAM else 0):
         j="jump, "+R.choice(["low_plunge","high_plunge"])+R.choice(["","","[collision=1]"])
         if c=="xianyun" and R.random()<.7: return R.choice(["skill, high_plunge","skill, low_plunge","skill, skill, high_plunge","skill, skill, low_plunge","skill, skill, skill, high_plunge","skill, skill, skill, high_plunge","skill, skill, skill","skill","burst","burst","attack:%d, charge"%R.randint(1,4),"charge[travel=3]","skill, high_plunge, skill, skill, high_plunge","burst, "+", ".join(["skill, high_plunge"]*9),"burst, "+", ".join(["jump, "+R.choice(["low_plunge","high_plunge"])]*9)])
+        if c=="xilonen" and R.random()<.5: return R.choice(["skill, ","skill, dash, "])+R.choice([j.replace("low","high"),j.replace("low","high"),j.replace("low","high")+", attack:3",j])
+        if c in ("itto","cyno") and R.random()<.4: return j+", "+R.choice(["charge, charge, charge","burst","skill, "+j])
         if c!="xiao": return R.choice([j,j,j,"attack:%d, "%R.randint(1,3)+j,"dash, "+j,j+", "+R.choice(["attack:3","charge" if C[c]!="claymore" else "attack","skill","burst","dash","walk",j])])
         return R.choice([j,j,"burst, "+", ".join([j]*R.randint(1,4)),"burst, "+j+", attack:%d, charge, skill, jump, high_plunge, jump, attack"%R.randint(1,6),j+", "+j,"skill, skill, "+j,"attack:6, charge","jump, attack:2"])
     if c=="wanderer" and R.random()<.6: return R.choice(["skill","skill","skill, attack:%d"%R.randint(1,6),"skill, attack:%d, charge"%R.randint(1,3),"skill, attack:3, dash, attack:3, dash, attack:3, dash, attack:3, dash, attack:3, dash, attack:3","skill, dash, dash, dash, charge, dash, dash, dash","attack:3, charge","charge, charge","dash, charge","jump, charge","jump, attack:2","dash, attack","dash, dash","burst","burst","burst, charge","skill, attack:3, burst","skill, low_plunge","low_plunge" if R.random()<.05 else "attack:2, skill, low_plunge[collision=1]","skill, attack:2, skill, low_plunge, charge","walk"])
@@ -115,6 +125,8 @@ def act(c):
     if c=="chasca" and .27<=x<.97 and R.random()<.8:
         aim=lambda: "aim"+R.choice(["","","","[bullets=%d]"%R.randint(1,6),"[weakspot=1]","[hold=0]"]); low="low_plunge"+R.choice(["","[collision=1]"])
         return R.choice(["skill, "+", ".join(aim() for _ in range(R.randint(1,6))),"skill, attack:%d, "%R.randint(1,4)+aim(),"skill, "+aim()+", dash, "+aim()+", dash, attack","skill, burst, "+aim()+", skill, "+low,"skill, "+aim()+", skill, "+low,"skill, dash:6, "+low,"skill, attack:%d, skill, attack:2"%R.randint(1,20),"burst, "+low,aim()+", attack:3","skill, "+", ".join([aim()]*6)+", "+low,"skill, delay","burst, skill"]).replace("delay",R.choice(["attack","walk"]))
+    if c[6:]=="geo" and .27<=x<.4: return "burst[%s=%d]"%R.choice([("hits",0),("hits",2),("construct_limit",0),("construct_limit",2),("hits",1)])
+    if c[6:]=="hydro" and .5<=x<.94 and R.random()<.4: return R.choice(["skill[hold=1], dash[pickup_droplets=%d]"%R.randint(0,5),"dash[pickup_droplets=2]","dash[pickup_droplets=9], attack:3","skill[hold=1], attack:2, dash[pickup_droplets=1], burst"])
     if x<.27: return "skill"+(R.choice(HOLD[c]) if c in HOLD and R.random()<.4 else "")
     if x<.33 and c=="ningguang": return R.choice(["dash, attack","attack:3, charge","attack:2, charge","burst[travel=%d]"%R.randint(1,30),"burst[jade=3,screen=2]","burst, charge","skill, burst"])
     if x<.5: return "burst"+("[travel=%d]"%R.randint(1,30) if c=="durin" and R.random()<.3 else "")
@@ -193,8 +205,14 @@ TRAVEL+=["yoimiya","venti","tartaglia","wanderer"]
 OWN["wanderer"]=["skydweller-points"]
 OWN["xianyun"]=["adeptal-assistance"]
 TRAVEL+=["xianyun"]
+for twin in ("aether","lumine"):
+    OWN[twin+"geo"]=["tags.wall"]
+    OWN[twin+"electro"]=["tags.generated"]
+    OWN[twin+"pyro"]=["nightsoul.state","nightsoul.points","nightsoul.duration"]
 TEAM=[]
 FLY="xiao xianyun arlecchino ayaka barbara bennett candace charlotte chongyun dehya diluc dori escoffier freminet furina gaming shikanoinheizou hutao kaeya kaveh kazuha keqing klee lanyan lisa lynette navia noelle qiqi raidenshogun razor rosaria sucrose wriothesley xiangling xinyan yaemiko yanfei".split() # their plunges after a jump under the burst of Xianyun are ported
+FLY+=["luminepyro","luminecryo"]
+FLY+=["albedo","alhaitham","ayato","cyno","emilie","eula","itto","varesa","xilonen"]
 def num(t,d=0):
     x=R.random(); c=R.choice(t)
     if c in OWN and R.random()<.3: return f".{c}.{R.choice(OWN[c])}"
@@ -202,7 +220,7 @@ def num(t,d=0):
     if x<.5: return f".{c}.{R.choice(NUM)}"
     if x<.55: return R.choice([".stam",".keys.weapon.favoniuslance",".airborne",".status.bennettburst",".gadgets.crystallizeshard."+R.choice(["all","pyro","hydro","electro","cryo"]),"is_even(rand()*10)",'pick_up_crystallize("any")'])
     if x<.57 and MOON&set(t): return "."+R.choice(["dew","verdant-dew","moonridge-dew","status.lunarcharged-cloud","construct.count.lunar_crystallize","construct.duration.lunar_crystallize"])
-    if x<.57 and R.random()<.4: return ".construct."+R.choice(["count.","duration."])+R.choice("ningguang zhongli albedo itto kachina".split())
+    if x<.57 and R.random()<.4: return ".construct."+R.choice(["count.","duration."])+R.choice("ningguang zhongli albedo itto kachina traveler_skill traveler_burst".split())
     if x<.6: return R.choice(["rand()",".element.t0."+R.choice("pyro hydro electro dendro cryo quicken frozen".split())])
     if x<.68: return "f()"
     if x<.8: return f"val({num(t,d+1)}, {num(t,d+1)})"
@@ -283,7 +301,8 @@ def job():
         t=R.sample(NEW,R.randint(1,min(len(NEW),4))); t+=R.sample([x for x in C if x not in t],4-len(t)); R.shuffle(t)
     if "nilou" in t and R.random()<.7: # her cores need a team of hydro and dendro
         t=["nilou"]+R.sample([x for x in C if x in BLOOM and x!="nilou"],3); R.shuffle(t)
-    if "luminecryo" in t and "aethercryo" in t: t[t.index("aethercryo")]=R.choice([x for x in C if x not in t])
+    for x in t: # no twins of one element
+        if x[:6]=="aether" and "lumine"+x[6:] in t: t[t.index(x)]=R.choice([y for y in C if y not in t and y[:6]!="aether"])
     if known: t,known=R.choice(LIB)
     TEAM[:]=t
     res=" ".join(f"{e}={R.choice([.1,.1,-.2,.5,.8])}" for e in "pyro hydro electro dendro anemo geo cryo physical".split())

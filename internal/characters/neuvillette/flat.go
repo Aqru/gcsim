@@ -60,7 +60,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	near := s.DropletsInReach()
 	nearC6 := combat.NewCircleHitOnTarget(player, nil, 15).Shape.PointInShape
 	count := func(in func(info.Point) bool) int {
-		var at [2 * flat.MaxDroplets]int
+		var at [3 * flat.MaxDroplets]int
 		return len(s.Droplets(at[:0], in))
 	}
 	c.Fields = map[string]func() int{
@@ -73,7 +73,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		c.QueueTask(dropHeal, 0, 5)
 	}
 	find := func() int {
-		var buf [2 * flat.MaxDroplets]int
+		var buf [3 * flat.MaxDroplets]int
 		at := s.Droplets(buf[:0], near)
 		orbs := 0
 		for _, i := range s.Rand.Perm(len(at)) {
@@ -252,7 +252,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			return
 		}
 		if st.start+st.dur-s.F <= 60 {
-			var buf [2 * flat.MaxDroplets]int
+			var buf [3 * flat.MaxDroplets]int
 			if at := s.Droplets(buf[:0], nearC6); len(at) > 0 {
 				consume(at[0])
 				st.dur += 60

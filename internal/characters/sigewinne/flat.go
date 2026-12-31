@@ -349,7 +349,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		}
 	}
 	begin := flat.Fn(func(most int) {
-		var buf [2 * flat.MaxDroplets]int
+		var buf [3 * flat.MaxDroplets]int
 		at := s.Droplets(buf[:0], reach)
 		for _, i := range s.Rand.Perm(len(at)) {
 			take(at[i])
@@ -391,7 +391,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.Dash = func(p flat.Params) flat.Anim {
 		st.early = false
 		if n := p["pickup_droplets"]; n > 0 {
-			var buf [2 * flat.MaxDroplets]int
+			var buf [3 * flat.MaxDroplets]int
 			at := s.Droplets(buf[:0], reach)
 			for _, i := range s.Rand.Perm(min(n, len(at))) {
 				take(at[i])

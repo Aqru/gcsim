@@ -143,7 +143,8 @@ type state struct {
 	lunar      lunar
 	ticked     int // the last frame gadgets ticked in
 	gadgets    int32
-	droplets   [2 * MaxDroplets]droplet
+	bound      int // how many of built count for the limit, the first ones
+	droplets   [3 * MaxDroplets]droplet
 	dropletN   int
 	otherSwirl attributes.Element
 	hurtBy     attacks.AttackTag
