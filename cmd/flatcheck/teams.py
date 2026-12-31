@@ -34,6 +34,7 @@ HOLD.update(
  sayu=["[short_hold=1]","[hold=1]","[hold=30]","[hold=200]","[hold=600]"],razor=["[hold=1]"],klee=["[bounce=3]","[bounce=2,mine=4]","[mine=0]","[mine_delay=60]","[release=0]","[bounce=0,mine=8,mine_delay=400]"],shikanoinheizou=["[hold=1]"],yunjin=["[hold=1]","[hold=1]","[hold=2]","[perfect=1]"],beidou=["[counter=1]","[counter=2]"],candace=["[hold=1]","[hold=1]","[perfect=1]"],amber=["[hold=1]","[hold=60]"],lanyan=["[hold=1]","[hold=30]","[hold=300]"],charlotte=["[hold=1]","[hold=1]","[hold=200]"],lynette=["[hold=1]","[hold=60]","[hold=200]"],kirara=["[short_hold=1]","[hold=100]","[hold=700]","[hold=1]"],mika=["[hold=1]"],lisa=["[hold=1]","[hold=1]","[hold=2]"],navia=["[hold=1]","[hold=30]","[hold=90]","[hold=300]"],illuga=["[hold=1]"],escoffier=["[travel=1]","[travel=20]"],anastasya=["[hold=1]"],mitya=["[hold=1]"],yumemizukimizuki=["[travel=5]","[skip_ticks=2]","[travel=130,skip_ticks=1]"],luminecryo=["[travel=3]"],aethercryo=["[travel=20]"],rosaria=["[nobehind=1]"],jean=["[hold=1]","[hold=60]","[hold=90]"],tighnari=["[travel=12]"],mavuika=["[hold=1]"],diona=["[hold=1]","[hold=1]","[travel=15]"],dori=["[travel=20]"],shenhe=["[hold=1]"],zhongli=["[hold=1]","[hold=1]","[hold_nostele=1]"],mona=["[hold=1]"],ororon=["[travel=5]"],chevreuse=["[hold=1]","[hold=1]","[hold=40]"],kazuha=["[hold=1]","[glide_cancel=1]","[hold=1,glide_cancel=1]"],odette=["[hold=1]"],sandrone=["[travel=3]"],alyosha=["[hold=1]"],nahida=["[hold=1]","[hold=60]","[hold=300]"],bennett=["[hold=1]","[hold=2]","[hold_c4=1]"])
 UPGRADES=dict(hexerei="albedo klee razor fischl mona sucrose nicole durin".split(),revelation="cyno diona yumemizukimizuki qiqi wriothesley yaemiko".split())
 UPGRADES["hexerei"]+=["prune"]
+UPGRADES["hexerei"]+=["varka","lohen"]
 def params(c):
     o=[]
     up=[u+"=%d"%R.choice([0,0,0,1]) for u,cs in UPGRADES.items() if c in cs and R.random()<.5]
@@ -98,6 +99,10 @@ def act(c):
     if c=="wriothesley" and .5<=x<.94: return R.choice(["skill, attack:5","skill, attack:5, charge","attack:5, charge","attack:3, charge","attack:2, dash, attack:3","attack:3, skill, attack:3","attack:5, attack:5","attack, charge","burst"]+["charge"]*(R.random()<.05))
     if c=="mitya" and .5<=x<.87: return R.choice(["charge","attack:2, charge","charge, charge","attack:3","skill[hold=1], charge","skill[recast=1]","skill, skill[recast=1], charge","burst, charge" if R.random()<.2 else "charge"])
     if c=="flins" and .5<=x<.87: return R.choice(["skill, attack:5","skill, skill, burst","skill, attack:3, skill","skill, charge","skill, skill, attack:5, burst","attack:5","charge"])
+    if c=="varka" and .2<=x<.94 and R.random()<.7: return R.choice(["skill, attack:5, skill, charge, attack:5","skill, skill, charge, attack:5, skill","skill, charge, skill, attack:5, attack:5, charge, attack:5, skill","skill, attack:%d, skill"%R.randint(1,5),"skill, charge, charge, charge","skill, attack:5, attack:5, attack:5, attack:5, skill, charge","skill, burst, attack:3, skill, attack:3, charge","skill, walk, attack:2, dash, attack:2, skill","charge","attack:%d, charge"%R.randint(1,5)])
+    if c=="vesna" and .2<=x<.94 and R.random()<.7: return R.choice(["skill, skill, skill, attack:6, skill, attack:6, skill","skill, attack:6, skill, skill, skill","skill, attack:3, charge, skill, burst, skill, skill","skill, skill, skill, attack:4, attack:4","skill, attack:%d, skill"%R.randint(1,6),"skill","burst, skill","attack:%d, charge"%R.randint(1,5),"skill, "+", ".join(["attack:5, skill"]*7)])
+    if c=="lohen" and .2<=x<.94 and R.random()<.7: return R.choice(["skill, attack:5, attack:3, skill, burst","skill, attack:3, charge, attack:4, charge, skill","skill, burst, attack:5, skill","skill, attack:%d, charge"%R.randint(1,4),"attack:%d, charge"%R.randint(1,4),"skill, "+", ".join(["attack:5, attack:2, skill"]*R.randint(1,6)),"skill"])
+    if c=="valeriy" and .2<=x<.94 and R.random()<.7: return R.choice(["skill, charge","skill, burst, charge","skill, burst","burst","skill","attack:%d, charge"%R.randint(1,2),"skill, attack:%d, charge"%R.randint(1,2),"skill, charge","burst, skill, charge"])
     if c=="columbina" and .75<=x<.87: return R.choice(["charge","charge, charge, charge","attack:3, charge","skill, charge, charge"])
     if c=="lauma" and .4<=x<.9: return R.choice(["charge","charge, walk[f=%d]"%R.randint(1,300),"charge, jump, walk[f=60], attack","charge, attack:2","charge, charge","burst, skill[hold=1]","skill[hold=1], burst","burst, charge","skill[hold=1]","skill, attack:3","attack:3, attack:3","burst, attack:5"])
     if c=="nefer" and .1<=x<.9:
@@ -214,6 +219,9 @@ OWN["xianyun"]=["adeptal-assistance"]
 TRAVEL+=["xianyun"]
 TRAVEL+=["jahoda"]
 TRAVEL+=["linnea"]
+OWN["vesna"]=["sword-essence","sword-essence-parts","sword-level","disciplinary-action"]
+OWN["lohen"]=["joy","will-to-win","special-skills"]
+OWN["valeriy"]=["momentum"]
 TEAM=[]
 FLY="xiao xianyun arlecchino ayaka barbara bennett candace charlotte chongyun dehya diluc dori escoffier freminet furina gaming shikanoinheizou hutao kaeya kaveh kazuha keqing klee lanyan lisa lynette navia noelle qiqi raidenshogun razor rosaria sucrose wriothesley xiangling xinyan yaemiko yanfei".split() # their plunges after a jump under the burst of Xianyun are ported
 def num(t,d=0):

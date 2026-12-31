@@ -434,6 +434,8 @@ type Char struct {
 	Mixed   map[string]func() (v float64, whole bool) // now a whole number, now not
 	// TwinSkill: what shortens the cooldown of the skill does the same to that of SpecialSkill
 	TwinSkill bool
+	// AliasToo: what shortens the cooldown that Alias gives does the same to that of the action itself
+	AliasToo bool
 	// Alias, if set, says whose cooldown is meant when somebody asks for that of an action
 	Alias func(a action.Action) action.Action
 	// Invalid, if set, tells an action that gcsim gives an error for at this moment
@@ -896,6 +898,30 @@ func (c *Char) SetCDWithDelay(a action.Action, dur, delay int) {
 
 func (c *Char) SetCD(a action.Action, dur int) {
 	d := &c.cd[a]
+	d.queue[d.n] = c.cdLength(a, dur)
+	d.n++
+	if d.n == 1 {
+		c.startCD(a)
+	}
+	d.charges--
+	if d.charges < 0 {
+		panic(broken("unexpected charges less than 0"))
+	}
+}
+
+// DiscardCD puts a cooldown of dur in the place of the one that goes on, if there is one: behind those that wait.
+func (c *Char) DiscardCD(a action.Action, dur int) {
+	d := &c.cd[a]
+	if d.charges == 1+d.extra || d.n == 0 {
+		return
+	}
+	d.pop()
+	d.queue[d.n] = c.cdLength(a, dur)
+	d.n++
+	c.startCD(a)
+}
+
+func (c *Char) cdLength(a action.Action, dur int) int {
 	x := 1.0
 	old := false
 	if a == SpecialSkill {
@@ -911,18 +937,7 @@ func (c *Char) SetCD(a action.Action, dur int) {
 	if old {
 		c.cdmod.drop(c.S.F)
 	}
-	if a == action.ActionSpecialSkill {
-		a = SpecialSkill
-	}
-	d.queue[d.n] = int(float64(dur) * x)
-	d.n++
-	if d.n == 1 {
-		c.startCD(a)
-	}
-	d.charges--
-	if d.charges < 0 {
-		panic("flat: unexpected charges less than 0")
-	}
+	return int(float64(dur) * x)
 }
 
 func (c *Char) startCD(a action.Action) {
@@ -952,7 +967,11 @@ func (d *cooldown) pop() {
 }
 
 func (c *Char) ResetCD(a action.Action) {
-	c.resetCD(c.of(a))
+	b := c.of(a)
+	c.resetCD(b)
+	if b != a && c.AliasToo {
+		c.resetCD(a)
+	}
 	if a == action.ActionSkill && c.TwinSkill {
 		c.resetCD(SpecialSkill)
 	}
@@ -971,7 +990,11 @@ func (c *Char) resetCD(a action.Action) {
 }
 
 func (c *Char) ReduceCD(a action.Action, n int) {
-	c.reduceCD(c.of(a), n)
+	b := c.of(a)
+	c.reduceCD(b, n)
+	if b != a && c.AliasToo {
+		c.reduceCD(a, n)
+	}
 	if a == action.ActionSkill && c.TwinSkill {
 		c.reduceCD(SpecialSkill, n)
 	}
