@@ -39,6 +39,7 @@ def char(c):
     elif R.random()<.8: o+= [f'{c} add set="{x}" count=2;' for x in R.sample(S,2)]
     st=["atk=311","hp=4780"]
     for k,m in [("atk%",1),("cr",.8),("cd",1.6),("em",400),("er",1.5),("hp%",1.2),("def%",.6),("pyro%",.466),("hydro%",.466),("electro%",.466),("dendro%",.466),("phys%",.583),("cryo%",.466),("anemo%",.466),("geo%",.466),("heal",.359)]:
+        if k in ("em","hp%") and R.random()<.08: m*=4 # what is capped
         if R.random()<.55: st.append(f"{k}={R.random()*m:.3f}")
     o.append(f"{c} add stats {' '.join(st)};")
     return o
