@@ -348,7 +348,7 @@ func (s *Sim) do(char int, a action.Action, p Params) bool {
 			}
 		}
 	}
-	if s.airborne { // nobody who can be thrown up can plunge, see New
+	if s.airborne != player.Grounded && a != action.ActionLowPlunge && a != action.ActionHighPlunge {
 		s.err = player.ErrInvalidAirborneAction
 		return false
 	}
@@ -398,6 +398,9 @@ func (s *Sim) exec(char int, a action.Action, p Params) {
 			f()
 		}
 		n = c.act(a)(p)
+		if a == action.ActionLowPlunge || a == action.ActionHighPlunge {
+			s.airborne = player.Grounded
+		}
 		if s.err != nil {
 			return
 		}
@@ -513,7 +516,7 @@ func (c *Char) defaultMoves() {
 	dash[action.ActionJump] = girl
 	c.dashLen, c.dashJump = length, girl
 	c.fnDash = func(int) { s.useStam(c.stamCost(action.ActionDash)) }
-	// on the ground, where everybody is without Xianyun, a plunge is an error; scripts have one for when she is there
+	// on the ground a plunge is an error; scripts have one for when Xianyun is there, see Plunges
 	c.LowPlunge = func(Params) Anim {
 		s.Fail(errGrounded)
 		return Anim{}
@@ -538,18 +541,22 @@ func (c *Char) defaultMoves() {
 		}
 		return Anim{Fn: func(action.Action) int { return n }, Length: n, CanQueue: n, State: action.WalkState}
 	}
-	// a stellar vortex can throw a jumping character up, and then only a plunge is left
-	high := func(action.Action) int { return 60 }
+	// Xianyun or a stellar vortex can throw a jumping character up, and then only a plunge is left
+	high := c.jumpFrames
 	maybe := func(f []int) func(action.Action) int {
 		return func(a action.Action) int {
-			if s.airborne && s.jumpMod>>c.Index&1 != 0 {
-				return 60
+			if s.airborne == player.AirborneStellarSwirl && s.jumpMod>>c.Index&1 != 0 {
+				return high(a)
 			}
 			return f[a]
 		}
 	}
 	plainHigh, afterHigh := maybe(plain), maybe(after)
 	c.Jump = func(Params) Anim {
+		if s.lifts && c.Lifted() {
+			s.airborne = player.AirborneXianyun
+			return Anim{Fn: high, Length: 60, CanQueue: low, State: action.JumpState}
+		}
 		f := plain
 		if s.last.action == action.ActionDash {
 			f = after
@@ -558,7 +565,7 @@ func (c *Char) defaultMoves() {
 			return Anim{Frames: f, Length: 60, CanQueue: low, State: action.JumpState}
 		}
 		if s.StatusDuration(s.stK.thrown) > 0 {
-			s.airborne = true
+			s.airborne = player.AirborneStellarSwirl
 			s.StatusDelete(s.stK.thrown)
 			return Anim{Fn: high, Length: 60, CanQueue: low, State: action.JumpState}
 		}

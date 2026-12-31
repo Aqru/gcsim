@@ -166,6 +166,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		At:             s.Pattern(combat.NewCircleHitOnTarget(s.Player(), nil, 3.5)),
 	}
 	errPlunge := errors.New("high_plunge should be preceded by hold skill")
+	c.Flies = true
 	c.HighPlunge = func(flat.Params) flat.Anim {
 		if char, last := s.LastAction(); char != c.Index || last != action.ActionSkill || s.LastParams()["hold"] == 0 {
 			s.Fail(errPlunge)

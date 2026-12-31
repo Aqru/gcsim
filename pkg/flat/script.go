@@ -8,6 +8,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/core/action"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/keys"
+	"github.com/genshinsim/gcsim/pkg/core/player"
 	"github.com/genshinsim/gcsim/pkg/gcs/ast"
 	"github.com/genshinsim/gcsim/pkg/shortcut"
 )
@@ -400,7 +401,7 @@ func (c *compiler) sure(x ast.Expr, sc *scope) (number, bool) {
 		if v.Value[0] == "keys" || v.Value[0] == "action" {
 			return c.constant(v.Value)(nil), true
 		}
-		if c.nobody(v.Value) || len(v.Value) == 1 && v.Value[0] == "airborne" && !c.s.stellarSwirl { // only a vortex throws anybody up here
+		if c.nobody(v.Value) || len(v.Value) == 1 && v.Value[0] == "airborne" && !c.s.stellarSwirl && !c.s.lifts {
 			return number{}, true
 		}
 	case *ast.UnaryExpr:
@@ -686,15 +687,17 @@ func (c *compiler) execute(v *ast.CallExpr, sc *scope) stmtFn {
 	if a != action.ActionSwap && (int(a) >= len(stateOf) || c.s.Chars[char].act(a) == nil) {
 		Refuse("%v of %v", a, c.s.Chars[char].Base.Key)
 	}
-	c.s.jumps = c.s.jumps || a == action.ActionJump
-	c.s.plunges = c.s.plunges || a == action.ActionLowPlunge || a == action.ActionHighPlunge
 	if a == action.ActionWalk {
 		for k := range params {
 			if k != "f" {
 				Refuse("walk with %v", k)
 			}
 		}
-	} else if f := c.s.Chars[char].Check; f != nil {
+	} else if x := c.s.Chars[char]; c.s.lifts && !x.Flies && (a == action.ActionLowPlunge || a == action.ActionHighPlunge) {
+		Refuse("a plunge of %v beside Xianyun", x.Base.Key)
+	} else if x.falls && len(params) == 1 && params["collision"] != 0 && (a == action.ActionLowPlunge || a == action.ActionHighPlunge) {
+		// every plunge from the air knows it
+	} else if f := x.Check; f != nil {
 		f(a, params)
 	} else if len(params) > 0 {
 		Refuse("parameters of %v of %v", a, c.s.Chars[char].Base.Key)
@@ -936,7 +939,7 @@ func (c *compiler) numField(path []string) numFn {
 	}
 	if len(path) == 1 && path[0] == "airborne" {
 		return func(s *Sim) number {
-			if s.airborne {
+			if s.airborne != player.Grounded {
 				return number{ival: 1}
 			}
 			return number{}

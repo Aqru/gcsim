@@ -65,6 +65,11 @@ def act(c):
     if x<.87 and c=="arlecchino" and R.random()<.6: return R.choice(["charge","charge[early_cancel=1], dash","attack:2, charge"])
     if c=="venti" and x<.15: return R.choice(["skill[hold=1], high_plunge","skill[hold=1], high_plunge","skill[hold=1]"])
     if c=="tartaglia" and (x<.27 or .5<=x<.87): return R.choice(["skill","skill","skill, attack:%d"%R.randint(1,6),"skill, attack:%d, charge"%R.randint(1,5),"skill, attack:3, charge[hitWeakPoint=1]","skill, attack:%d, charge, burst"%R.randint(1,5),"skill, attack:6, attack:6, burst","dash, skill","walk, skill","walk[f=7], skill, attack:2","attack:%d"%R.randint(1,6),"attack:%d, charge"%R.randint(1,5),"aim","aim","aim[weakspot=1]","aim[hold=0]","aim[travel=%d], skill"%R.randint(1,30),"aim[hold=0,travel=30], skill"])
+    if c in FLY and R.random()<(.5 if c=="xiao" else .4 if "xianyun" in TEAM else 0):
+        j="jump, "+R.choice(["low_plunge","high_plunge"])+R.choice(["","","[collision=1]"])
+        if c=="xianyun" and R.random()<.7: return R.choice(["skill, high_plunge","skill, low_plunge","skill, skill, high_plunge","skill, skill, low_plunge","skill, skill, skill, high_plunge","skill, skill, skill, high_plunge","skill, skill, skill","skill","burst","burst","attack:%d, charge"%R.randint(1,4),"charge[travel=3]","skill, high_plunge, skill, skill, high_plunge"])
+        if c!="xiao": return R.choice([j,j,j,"attack:%d, "%R.randint(1,3)+j,"dash, "+j,j+", "+R.choice(["attack:3","charge","skill","burst","dash","walk",j])])
+        return R.choice([j,j,"burst, "+", ".join([j]*R.randint(1,4)),"burst, "+j+", attack:%d, charge, skill, jump, high_plunge, jump, attack"%R.randint(1,6),j+", "+j,"skill, skill, "+j,"attack:6, charge","jump, attack:2"])
     if c=="wanderer" and R.random()<.6: return R.choice(["skill","skill","skill, attack:%d"%R.randint(1,6),"skill, attack:%d, charge"%R.randint(1,3),"skill, attack:3, dash, attack:3, dash, attack:3, dash, attack:3, dash, attack:3, dash, attack:3","skill, dash, dash, dash, charge, dash, dash, dash","attack:3, charge","charge, charge","dash, charge","jump, charge","jump, attack:2","dash, attack","dash, dash","burst","burst","burst, charge","skill, attack:3, burst","skill, low_plunge","low_plunge" if R.random()<.05 else "attack:2, skill, low_plunge[collision=1]","walk"])
     if x<.87 and c=="yoimiya" and R.random()<.4: return "aim"+R.choice(["[hold=2]","[hold=3]","[hold=4]","[hold=4,kindling_travel=%d]"%R.randint(0,50),"[hold=4,weakspot=1]"])
     if x<.87 and C[c]=="bow": return R.choice(["aim","aim[weakspot=1]","aim[hold=0]","aim[travel=%d]"%R.randint(1,30)]+(["aim[hold=2]","aim[wreath=20]","aim, aim, aim"] if c=="tighnari" else [])) if c!="yelan" else "aim"
@@ -72,6 +77,9 @@ def act(c):
     if x<.87: return "charge"+R.choice(["","","[frames=%d]"%R.randint(20,400),"[beams=%d]"%R.randint(1,3)]) if c=="sandrone" else f"attack:{R.randint(1,3)}, charge" if (C[c] in("sword","spear") or c=="shikanoinheizou") and c!="furina" else "charge"
     if x<.94: return "dash"
     return R.choice(["jump","attack, dash","jump, attack","walk","walk[f=%d], attack"%R.randint(1,40),"attack:2, walk"])
+def flies(c,x): # a plunge on the ground ends the fight
+    if R.random()<.005 or x[:5]=="burst": return ""
+    return f"if .{c}.status.xianyun-airborne-buff > 0{' || .xiao.status.xiaoburst > 0' if c=='xiao' else ''} "
 def stance(x): # his bow and his blades have actions of their own
     if R.random()<.03: return ""
     if "aim" in x: return "if !(.tartaglia.status.tartagliamelee > 0) "
@@ -81,7 +89,7 @@ def line(c):
     a=[act(c) for _ in range(R.randint(1,4))]
     if c=="yumemizukimizuki": a=["walk" if x.startswith("walk") else x for x in a]
     # a burst that is not ready stops the fight until the energy comes: rare, but there
-    s=" ".join(f"{stance(x)}{{ {c} {x}; }}" if c=="tartaglia" and stance(x) else f"if .wanderer.status.windfavored-state > 0 {{ {c} {x}; }}" if c=="wanderer" and "plunge" in x and R.random()<.99 else f"if .mitya.status.mitya-skill-recast {{ {c} {x}; }}" if x.startswith("skill[recast") and R.random()<.97 else f"if !(.sethos.status.sethos-burst > 0) {{ {c} {x}; }}" if c=="sethos" and x[:3]=="aim" and R.random()<.97 else f"if .{c}.burst.ready {{ {c} {x}; }}" if x[:5]=="burst" and R.random()<.95 else f"{c} {x};" for x in a)
+    s=" ".join(f"{flies(c,x)}{{ {c} {x}; }}" if "jump, " in x and "_plunge" in x and c in FLY and flies(c,x) else f"{stance(x)}{{ {c} {x}; }}" if c=="tartaglia" and stance(x) else f"if .wanderer.status.windfavored-state > 0 {{ {c} {x}; }}" if c=="wanderer" and "plunge" in x and R.random()<.99 else f"if .mitya.status.mitya-skill-recast {{ {c} {x}; }}" if x.startswith("skill[recast") and R.random()<.97 else f"if !(.sethos.status.sethos-burst > 0) {{ {c} {x}; }}" if c=="sethos" and x[:3]=="aim" and R.random()<.97 else f"if .{c}.burst.ready {{ {c} {x}; }}" if x[:5]=="burst" and R.random()<.95 else f"{c} {x};" for x in a)
     x=R.random()
     if x<.25: return f"if .{c}.{R.choice(['skill','burst'])}.ready {{ {s} }}"
     if x<.33: return f"if .{c}.skill.ready && .{c}.burst.ready {{ {s} }} else {{ {line(c)} }}"
@@ -97,6 +105,10 @@ OWN=dict(faruzan=["hurricane-count"],shikanoinheizou=["declension"],vodyanitsa=[
 TRAVEL="faruzan gorou klee amber collei sethos diona ganyu kokomi yumemizukimizuki ororon kujousara tighnari yanfei yelan fischl vodyanitsa".split()
 TRAVEL+=["yoimiya","venti","tartaglia","wanderer"]
 OWN["wanderer"]=["skydweller-points"]
+OWN["xianyun"]=["adeptal-assistance"]
+TRAVEL+=["xianyun"]
+TEAM=[]
+FLY="xiao xianyun arlecchino ayaka barbara bennett candace charlotte chongyun dehya diluc dori escoffier freminet furina gaming shikanoinheizou hutao kaeya kaveh kazuha keqing klee lanyan lisa lynette navia noelle qiqi raidenshogun razor rosaria sucrose wriothesley xiangling xinyan yaemiko yanfei".split() # their plunges after a jump under the burst of Xianyun are ported
 def num(t,d=0):
     x=R.random(); c=R.choice(t)
     if c in OWN and R.random()<.3: return f".{c}.{R.choice(OWN[c])}"
@@ -181,6 +193,7 @@ def job():
         t=R.sample(NEW,R.randint(1,min(len(NEW),4))); t+=R.sample([x for x in C if x not in t],4-len(t)); R.shuffle(t)
     if "luminecryo" in t and "aethercryo" in t: t[t.index("aethercryo")]=R.choice([x for x in C if x not in t])
     if known: t,known=R.choice(LIB)
+    TEAM[:]=t
     res=" ".join(f"{e}={R.choice([.1,.1,-.2,.5,.8])}" for e in "pyro hydro electro dendro anemo geo cryo physical".split())
     o=[f"options iteration=1 {'damage_mode_duration=%d '%R.choice([30,60,90,120]) if kill and R.random()<.97 else '' if R.random()<.02 else 'duration=%d '%R.choice([30,60,90,90,120])}swap_delay={R.choice([1,4,12,12])};",
        f"target lvl={R.choice([80,95,100,103])} {res} radius={R.choice([.5]+[1,2,2,3]*4)} pos=0,{R.choice([3.5,6.0] if R.random()<.08 else [1.0,1.0,1.0,2.0,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.6])} particle_threshold={R.choice([50000,250000,1000000])} particle_drop_count={R.choice([1,1,1,2,.5])}{' hp=%d'%R.choice([200000,500000,1000000,2000000,4000000,999999999]) if kill else ''}{R.choice([""]*9+[" freeze_resist=1"," freeze_resist=.5"])};"]

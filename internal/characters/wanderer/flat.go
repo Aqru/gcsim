@@ -376,6 +376,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	aiFall.Abil, aiFall.Durability, aiFall.Mult = "Plunge Collision", 0, plunge[c.TalentAttack()]
 	aiFall.At = s.Pattern(combat.NewCircleHitOnTarget(s.Player(), nil, 1.5))
 	errPlunge := errors.New("only plunge after skill ends")
+	c.Flies = true
 	c.LowPlunge = func(p flat.Params) flat.Anim {
 		delay := checkEnd()
 		if !c.StatusIsActive(canFall) {

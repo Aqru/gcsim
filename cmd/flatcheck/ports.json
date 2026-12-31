@@ -866,6 +866,20 @@
    "xiangling"
   ]
  },
+ "characters/xianyun": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "xianyun"
+  ]
+ },
+ "characters/xiao": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "xiao"
+  ]
+ },
  "characters/xingqiu": {
   "kind": "char",
   "class": "sword",

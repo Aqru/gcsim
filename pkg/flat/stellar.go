@@ -251,11 +251,13 @@ func (s *Sim) detonate() {
 	s.StatusAdd(s.stK.thrown, 5*60)
 	if s.animState == action.JumpState { // the template of every character looks, the first to throw stops the rest
 		for i := range s.Chars {
-			if s.airborne {
+			if s.airborne != player.Grounded {
 				break
 			}
 			s.jumpMod |= 1 << i
-			s.airborne = s.F-s.StateStart() <= 10
+			if s.F-s.StateStart() <= 10 {
+				s.airborne = player.AirborneStellarSwirl
+			}
 		}
 	}
 	for _, f := range s.on.detonate {

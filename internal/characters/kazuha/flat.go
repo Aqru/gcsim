@@ -1,7 +1,6 @@
 package kazuha
 
 import (
-	"errors"
 	"fmt"
 
 	"github.com/genshinsim/gcsim/pkg/core/action"
@@ -43,6 +42,16 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			}
 		}
 	}
+
+	// the plunge under the burst of Xianyun
+	level := c.TalentAttack()
+	usualLow, usualHigh := c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionDash], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[level]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionDash], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[level]},
+		Touch:   collision[level],
+		TouchAt: collisionHitmark,
+		TouchY:  1,
+	})
 
 	// attack
 	var normals [normalHitNum][]flat.Info
@@ -216,12 +225,11 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	aiA1.Abil = "Soumon Swordsmanship (A1)"
 	aiA1.PoiseDMG = 20
 	aiA1.Mult = 2
-	errPlunge := errors.New("kazuha: high_plunge only after skill without glide cancel")
+	c.LowPlunge = usualLow
 	c.HighPlunge = func(p flat.Params) flat.Anim {
 		last := s.LastParams()
 		if _, a := s.LastAction(); a != action.ActionSkill || last["glide_cancel"] != 0 {
-			s.Fail(errPlunge)
-			return flat.Anim{}
+			return usualHigh(p)
 		}
 		hitmark, fr := plungePressHitmark, plungePressFrames
 		if last["hold"] != 0 {
