@@ -432,6 +432,13 @@
    "collei"
   ]
  },
+ "characters/columbina": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "columbina"
+  ]
+ },
  "characters/danica": {
   "kind": "char",
   "class": "claymore",
@@ -495,6 +502,13 @@
    "fischl"
   ]
  },
+ "characters/flins": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "flins"
+  ]
+ },
  "characters/freminet": {
   "kind": "char",
   "class": "claymore",
@@ -549,6 +563,13 @@
   "class": "spear",
   "names": [
    "illuga"
+  ]
+ },
+ "characters/ineffa": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "ineffa"
   ]
  },
  "characters/jean": {

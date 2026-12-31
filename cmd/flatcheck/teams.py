@@ -22,11 +22,11 @@ def params(c):
     if R.random()<.15: o.append("start_energy=%d"%R.choice([0,0,0,20,60,100,300]))
     if R.random()<.2: o+=["abyss_dmg_%s=%d"%(x,R.choice([10,20,35,75])) for x in R.sample(["normal","skill","burst"],R.randint(1,3))]
     if R.random()<.1: o.append("abyss_cdr=%d"%R.choice([10,15,30]))
-    if R.random()<.15: o+=["react_%s=%d"%(x,R.choice([20,50,200])) for x in R.sample(["superconduct","stellar","stellarconduct","stellarswirl","lunar"],R.randint(1,2))]
-    if R.random()<.1: o.append("abyss_shock=%d,abyss_shock_stacks=%d,abyss_shock_cd=%d,abyss_shock_gap=%d"%(R.choice([36171,65108]),R.choice([1,1,3,6]),R.choice([60,180,360]),R.choice([0,6]))+"".join(",abyss_shock_on_%s=1"%x for x in R.sample(["shielded","superconduct","stellarconduct","stellarswirl"],R.randint(1,3))))
+    if R.random()<.15: o+=["react_%s=%d"%(x,R.choice([20,50,200])) for x in R.sample(["superconduct","stellar","stellarconduct","stellarswirl","lunar","lunarcharged","lunarbloom","lunarcrystallize"],R.randint(1,2))]
+    if R.random()<.1: o.append("abyss_shock=%d,abyss_shock_stacks=%d,abyss_shock_cd=%d,abyss_shock_gap=%d"%(R.choice([36171,65108]),R.choice([1,1,3,6]),R.choice([60,180,360]),R.choice([0,6]))+"".join(",abyss_shock_on_%s=1"%x for x in R.sample(["shielded","superconduct","stellarconduct","stellarswirl","lunar","lunarcharged","lunarbloom","lunarcrystallize"],R.randint(1,3))))
     if R.random()<.1: o.append("abyss_swirl=75,abyss_swirl_dur=%d"%R.choice([120,240]))
     if R.random()<.07: o.append("theater_vaporize=25,theater_vaporize_sec=%d"%R.choice([3,6]))
-    if R.random()<.1: e=R.choice("pyro hydro electro cryo".split()); o.append("theater_crystal_%s=20,theater_crystal_%s_sec=%d,theater_crystal_%s_pick=%d"%(e,e,R.choice([5,10]),e,R.choice([0,3,8])))
+    if R.random()<.1: e=R.choice("pyro hydro electro cryo".split()); o.append("theater_crystal_%s=20,theater_crystal_%s_sec=%d,theater_crystal_%s_pick=%d"%(e,e,R.choice([5,10]),e,R.choice([0,3,8]))+(",theater_crystal_hydro_lunar=60" if e=="hydro" and R.random()<.5 else ""))
     o=(o if SEASON else [])+up
     return " +params=[%s]"%",".join(o) if o else ""
 def char(c):
@@ -54,6 +54,8 @@ def act(c):
     if c=="anastasya" and .5<=x<.94: return R.choice(["skill[hold=1], attack:5","skill[hold=1], burst, attack:5, attack:5","skill, burst","attack:5","dash","attack[travel=%d]"%R.randint(1,30),"burst","dash, jump","skill[hold=1], skill"]+(["aim","aim[hold=0]","aim[weakspot=1]","skill[unseal=%d]"%R.randint(1,4)] if R.random()<.15 else []))
     if c=="wriothesley" and .5<=x<.94: return R.choice(["skill, attack:5","skill, attack:5, charge","attack:5, charge","attack:3, charge","attack:2, dash, attack:3","attack:3, skill, attack:3","attack:5, attack:5","attack, charge","burst"]+["charge"]*(R.random()<.05))
     if c=="mitya" and .5<=x<.87: return R.choice(["charge","attack:2, charge","charge, charge","attack:3","skill[hold=1], charge","skill[recast=1]","skill, skill[recast=1], charge","burst, charge" if R.random()<.2 else "charge"])
+    if c=="flins" and .5<=x<.87: return R.choice(["skill, attack:5","skill, skill, burst","skill, attack:3, skill","skill, charge","skill, skill, attack:5, burst","attack:5","charge"])
+    if c=="columbina" and .75<=x<.87: return R.choice(["charge","charge, charge, charge","attack:3, charge","skill, charge, charge"])
     if c=="danica" and .75<=x<.87: return R.choice(["attack[hold=1]","attack[hold=1], attack:3","skill, attack:4","attack:4, skill"])
     if c=="amber" and .75<=x<.82: return R.choice(["aim[bunny=1]","aim[bunny=1,travel=3]","skill, aim[bunny=1]","skill, aim"])
     if c=="sethos" and .75<=x<.87: return "aim"+R.choice(["","","[hold=1]","[hold=0]","[weakspot=1]","[hold=1,weakspot=1]","[travel=%d]"%R.randint(1,30)])
@@ -81,9 +83,11 @@ def line(c):
     if x<.5 and c=="hutao": return f"if !(.hutao.status.paramita > 0) {{ {s} }}"
     return s
 ST=['a4-stacks', 'alley-flash-lockout', 'alyosha-a4', 'alyosha-burst', 'alyosha-c1', 'alyosha-c1-icd', 'alyosha-c6', 'alyosha-hunters-mark', 'alyosha-hunters-precision', 'alyosha-particle-icd', 'alyosha-ssc', 'archaic-2pc', 'archaic-4pc', 'bennett-c2', 'bennett-field', 'bennett-fire-weapon', 'bennett-hold-particle-icd', 'bennett-press-particle-icd', 'blackcliff-stack-1', 'blackcliff-stack-2', 'blackcliff-stack-3', 'blood-blossom', 'c6-count', 'center-of-attention', 'confirmation-of-purity', 'denial-of-darkness', 'dialoguesofthedesertsages-icd', 'durin-a1-black', 'durin-a1-hook-on-dmg', 'durin-burst-black', 'durin-burst-white', 'durin-c1', 'durin-c1-black-hook', 'durin-c1-white-hook', 'durin-c2-hook-on-dmg', 'durin-c4', 'durin-c6', 'durin-essential-transformation', 'durin-particle-icd', 'durin-skill', 'durin-skill-energy-icd', 'emblem-2pc', 'emblem-4pc', 'favonius-cd', 'freedom-dmg', 'freedom-sworn-cooldown', 'freedom-sworn-sigil-icd', 'furina-a1', 'furina-a4', 'furina-burst', 'furina-burst-damage-buff', 'furina-burst-heal-buff', 'furina-c2-hp', 'furina-c4', 'furina-c4-icd', 'furina-c6-icd', 'furina-c6-ousia-heal', 'furina-fanfare-debounce', 'furina-fanfare-on-heal', 'furina-fanfare-on-hp-drain', 'furina-skill', 'furina-skill-particle-icd', 'furnace-2pc', 'furnace-4pc', 'glad-2pc', 'glad-4pc', 'gleaming-moon-devotion-em', 'gleaming-moon-devotion-reaction', 'gleaming-moon-intent-cr', 'gleaming-moon-intent-reaction', 'golden-majesty', 'golden-majesty-icd', 'hutao-a1', 'hutao-a4', 'hutao-c4', 'hutao-c6', 'hutao-c6-icd', 'hutao-exit', 'mh-2pc', 'mh-4pc', 'nahida-a1', 'nahida-a4', 'nahida-c2', 'nahida-c2-def-shred-aggravate', 'nahida-c2-def-shred-quicken', 'nahida-c2-def-shred-spread', 'nahida-c2-lunarbloom', 'nahida-c2-reaction-dmg-buff', 'nahida-c4', 'nahida-c6', 'nahida-c6-icd', 'nahida-e', 'nahida-e-icd', 'nahida-e-particle-icd', 'nahida-q', 'nahida-q-within', 'nahida-tri-karma', 'nd-2pc', 'nd-4pc', 'nd-4pc-hydro', 'nd-burst', 'nd-charged', 'nd-normal', 'nd-plunge', 'nd-skill', 'nob-2pc', 'nob-4pc', 'paramita-ball-icd', 'pf-2pc', 'pf-4pc', 'pf-4pc-icd', 'raiden-a4', 'raiden-burst', 'raiden-burst-clear', 'raiden-c2-hook', 'raiden-c4', 'raiden-e', 'raiden-eye', 'raiden-particle-icd', 'raiden-particle-stacks', 'raiden-stacks', 'rainbow-serpent-bow', 'royal-icd', 'sacrificial-cd', 'silken-moon-2pc', 'silken-moon-4pc', 'skys-unveiling-2pc', 'skys-unveiling-4pc', 'song-of-the-vigil-atk', 'song-of-the-vigil-energy', 'song-of-the-vigil-energy-icd', 'spiritbreath-thorn-icd', 'sturdy-bone', 'surging-blade-icd', 'the-catch', 'toukaboushigure-cursed-parasol', 'toukaboushigure-icd', 'waveridingwhirl-buff', 'waveridingwhirl-icd', 'xiangling-a4', 'xiangling-c1', 'xiangling-c2', 'xiangling-c6', 'xiangling-particle-icd', 'xingqiu-a4', 'xingqiu-burst-icd', 'xingqiu-c2', 'xingqiu-c6', 'xingqiu-orbital', 'xingqiu-particle-icd', 'yelan-a1', 'yelan-a4', 'yelan-c4', 'yelan-particle-icd', 'yelan-skill-marked']
+MOON={"ineffa","columbina","flins","lauma","nefer","zibai","linnea","jahoda","aino"} # who make reactions lunar
 NUM=["normal","swap.ready","dash.ready","skill.ready","weapon","energy","energymax","hpratio","hp","hpmax","cons","onfield","bol","bolratio","skill.cd","burst.cd","skill.charge"]
 OWN=dict(faruzan=["hurricane-count"],shikanoinheizou=["declension"],vodyanitsa=["lead-vocal","chorus"],nicole=["projections"],escoffier=["c2-count","c4-count","c6-count"],wriothesley=["gracious-rebuke","gracious-rebuke-unveiling"],mitya=["beacons","core"],durin=["a4-stacks"],luminecryo=["frostglow","icepoint"],aethercryo=["frostglow","icepoint"],
  navia=["shrapnel"],zhongli=["shielded"],mona=["astral-glow","c6-stacks"],fischl=["oz","oz-source"],yanfei=["seal-count"],chevreuse=["overcharged-ball"],mavuika=["nightsoul.state","nightsoul.points","fightingspirit"],
+ columbina=["gravity","a1-stacks"],
  danica=["will","form","purge-ready"],neuvillette=["droplets","droplets-c6"],odette=["a1-stacks-self","a1-stacks-other"])
 TRAVEL="faruzan gorou klee amber collei sethos diona ganyu kokomi yumemizukimizuki ororon kujousara tighnari yanfei yelan fischl vodyanitsa".split()
 def num(t,d=0):
@@ -92,6 +96,7 @@ def num(t,d=0):
     if d>2 or x<.2: return str(R.choice([0,1,2,3,5,10,.5,2.5]))
     if x<.5: return f".{c}.{R.choice(NUM)}"
     if x<.55: return R.choice([".stam",".keys.weapon.favoniuslance",".airborne",".status.bennettburst",".gadgets.crystallizeshard."+R.choice(["all","pyro","hydro","electro","cryo"]),"is_even(rand()*10)",'pick_up_crystallize("any")'])
+    if x<.57 and MOON&set(t): return "."+R.choice(["dew","verdant-dew","moonridge-dew","status.lunarcharged-cloud","construct.count.lunar_crystallize","construct.duration.lunar_crystallize"])
     if x<.6: return R.choice(["rand()",".element.t0."+R.choice("pyro hydro electro dendro cryo quicken frozen".split())])
     if x<.68: return "f()"
     if x<.8: return f"val({num(t,d+1)}, {num(t,d+1)})"
@@ -138,6 +143,7 @@ fn execute_action(char_id number, action_id number, p map) {
 }"""
 def script(t):
     o=[f"active {R.choice(t)};"]
+    if MOON&set(t) and R.random()<.1: o.append(f"set_starting_verdant_dew({R.randint(0,3)});")
     if R.random()<.12:
         w=WRAP%R.choice(["",'if action_id == .action.dash || ( char_id == .keys.char.'+t[0]+' && action_id == .action.skill ) { pick_up_crystallize("any"); }'])
         return o+["while 1 {",w]+["  "+line(R.choice(t)) for i in range(R.randint(4,10))]+[f"  {R.choice(t)} attack;","}"]
