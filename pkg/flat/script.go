@@ -7,6 +7,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/conditional"
 	"github.com/genshinsim/gcsim/pkg/core/action"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
+	"github.com/genshinsim/gcsim/pkg/core/construct"
 	"github.com/genshinsim/gcsim/pkg/core/keys"
 	"github.com/genshinsim/gcsim/pkg/core/player"
 	"github.com/genshinsim/gcsim/pkg/gcs/ast"
@@ -969,6 +970,13 @@ func (c *compiler) numField(path []string) numFn {
 	}
 	if f := c.lunar(path); f != nil {
 		return f
+	}
+	if len(path) == 3 && path[0] == "construct" && (path[1] == "count" || path[1] == "duration") {
+		if t, ok := construct.ConstructNameToKey[path[2]]; ok && path[1] == "count" {
+			return func(s *Sim) number { return number{ival: int64(s.CountConstructs(t))} }
+		} else if ok {
+			return func(s *Sim) number { return number{ival: int64(s.constructTime(t))} }
+		}
 	}
 	if len(path) == 2 && path[0] == "status" && c.s.foreign(path[1]) { // of the field, not of a character
 		return func(*Sim) number { return number{} }

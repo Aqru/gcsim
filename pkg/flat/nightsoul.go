@@ -117,6 +117,13 @@ func (c *Char) Blessed() bool { return c.StatusIsActive(c.S.nightsoul) }
 // OnNightsoulBurst runs when the team triggers one.
 func (s *Sim) OnNightsoulBurst(f func(h *Hit)) { s.on.burst = append(s.on.burst, f) }
 
+// NightsoulBurst is one that a character makes with a hit.
+func (s *Sim) NightsoulBurst(h *Hit) {
+	for _, f := range s.on.burst {
+		f(h)
+	}
+}
+
 // OnNightsoulConsume runs when a character spends points.
 func (s *Sim) OnNightsoulConsume(f func(char int, points float64)) {
 	s.on.consume = append(s.on.consume, f)

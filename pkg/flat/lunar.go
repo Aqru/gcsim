@@ -232,6 +232,11 @@ func (s *Sim) lunarCrystallize(h *Hit) {
 	s.emit(LunarCrystallize, h)
 	if s.Moondrifts() == 0 {
 		l.driftEnd = s.F + driftLife
+		for range driftCount {
+			for _, f := range s.on.built {
+				f()
+			}
+		}
 	} else if l.count >= 3 && s.StatusDuration(s.moon.harmony) == 0 {
 		l.count -= 3
 		for _, f := range s.on.harmony {

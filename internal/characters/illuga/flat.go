@@ -184,11 +184,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		c.AddStatus(burstK, 20*60, true)
 		st.quills = 0
 		// one that appears later gives no songs: gcsim passes a pointer to it, which illuga does not recognize
-		n := s.Moondrifts()
-		if s.Constructs != nil {
-			n += s.Constructs()
-		}
-		st.songs = 21 + 5*min(n, 3)
+		st.songs = 21 + 5*min(s.AllConstructs(), 3)
 		burstHit()
 		if cons >= 4 {
 			st.c4Src = s.F
