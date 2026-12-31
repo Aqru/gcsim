@@ -922,6 +922,13 @@
    "ororon"
   ]
  },
+ "characters/prune": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "prune"
+  ]
+ },
  "characters/qiqi": {
   "kind": "char",
   "class": "sword",
