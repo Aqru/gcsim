@@ -782,6 +782,13 @@
    "lisa"
   ]
  },
+ "characters/lohen": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "lohen"
+  ]
+ },
  "characters/lynette": {
   "kind": "char",
   "class": "sword",
@@ -1020,6 +1027,13 @@
    "luminecryo"
   ]
  },
+ "characters/valeriy": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "valeriy"
+  ]
+ },
  "characters/varesa": {
   "kind": "char",
   "class": "catalyst",
@@ -1027,11 +1041,25 @@
    "varesa"
   ]
  },
+ "characters/varka": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "varka"
+  ]
+ },
  "characters/venti": {
   "kind": "char",
   "class": "bow",
   "names": [
    "venti"
+  ]
+ },
+ "characters/vesna": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "vesna"
   ]
  },
  "characters/vodyanitsa": {
