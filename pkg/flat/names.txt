@@ -3199,6 +3199,10 @@ kitaincrossspear pkg
 klee pkg
 klee-a4 characters/klee
 klee-a4-icd characters/klee
+klee-boom-badge-burst characters/klee
+klee-boom-badge-normal characters/klee
+klee-boom-badge-skill characters/klee
+klee-c1-atk characters/klee
 klee-c6 characters/klee
 klee-exit characters/klee
 kleec2 characters/klee
