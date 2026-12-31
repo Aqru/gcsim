@@ -112,6 +112,9 @@ func (s *Sim) quiet(n int) int {
 	}
 	if s.busy {
 		n = min(n, s.anim.Length-s.passed)
+		if s.anim.Queued != nil {
+			n = min(n, s.anim.QueuedAt-s.passed-1)
+		}
 		if s.swapTo >= 0 {
 			n = min(n, s.cfg.Settings.Delays.Swap-s.passed-1)
 		}
@@ -152,6 +155,10 @@ func (s *Sim) tickAnim() {
 	if s.swapTo >= 0 && s.passed >= s.cfg.Settings.Delays.Swap {
 		s.swap()
 	}
+	if f := s.anim.Queued; f != nil && s.passed >= s.anim.QueuedAt {
+		s.anim.Queued = nil
+		f()
+	}
 	if s.passed > s.anim.Length {
 		if s.anim.OnRemoved != nil {
 			s.anim.OnRemoved(action.Idle)
@@ -191,7 +198,9 @@ func (s *Sim) swap() {
 
 func (s *Sim) resetNormals() {
 	for _, c := range s.Chars {
-		c.NormalCounter = 0
+		if c.KeepsNormals == nil || !c.KeepsNormals() {
+			c.NormalCounter = 0
+		}
 	}
 }
 
@@ -393,11 +402,11 @@ func (s *Sim) exec(char int, a action.Action, p Params) {
 			return
 		}
 	}
-	if s.OnAct != nil {
-		s.OnAct(s.active, a)
-	}
 	if s.busy && s.anim.OnRemoved != nil {
 		s.anim.OnRemoved(n.State)
+	}
+	if s.OnAct != nil {
+		s.OnAct(s.active, a)
 	}
 	prev := s.animState
 	s.anim = n

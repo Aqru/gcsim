@@ -371,6 +371,8 @@ type Char struct {
 	Alias func(a action.Action) action.Action
 	// Invalid, if set, tells an action that gcsim gives an error for at this moment
 	Invalid func(next action.Action) error
+	// KeepsNormals, if set, tells that other actions do not start the normal attacks anew now
+	KeepsNormals func() bool
 	// FreeCharge allows a charged attack without a normal one before it
 	FreeCharge bool
 	// N0Xingqiu and N0Yelan are the character's AnimationStartDelay
@@ -438,6 +440,8 @@ type Anim struct {
 	State      action.AnimationState
 	Normalized func(next action.Action) bool
 	OnRemoved  func(next action.AnimationState)
+	Queued     func() // QueueAction of gcsim: runs QueuedAt frames of the animation later, unless it is replaced before
+	QueuedAt   int
 	free       bool // not paused by hitlag
 }
 

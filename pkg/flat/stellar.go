@@ -64,6 +64,9 @@ func (s *Sim) StellarBonus(mult float64, init, field int) {
 	s.rules.mult, s.rules.initStacks, s.rules.fieldStack = mult, init, field
 }
 
+// StellarSwirls tells whether cryo swirl is stellar; only when everybody is ready, see OnReady.
+func (s *Sim) StellarSwirls() bool { return s.stellarSwirl }
+
 // CarriesField says that a character brings the polestar field, see SetField: reactions make none.
 func (s *Sim) CarriesField() { s.rules.carried = true }
 
