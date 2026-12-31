@@ -14,6 +14,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/core/attacks"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/info"
+	"github.com/genshinsim/gcsim/pkg/core/player"
 	"github.com/genshinsim/gcsim/pkg/core/player/character"
 )
 
@@ -61,8 +62,8 @@ type Sim struct {
 	driftN       int
 	public       map[string]Key // see PublicStatus
 	fieldFn      [maxChars]func() float64
-	jumps        bool // the script has a jump
-	plunges      bool // or a plunge
+	lifts        bool // somebody makes jumps higher, see Lifts
+	lifted       Key
 	rules        stellarRules
 	conduct      bool            // superconduct is stellar
 	homes        map[string]bool // directories of the ports on the team
@@ -141,8 +142,8 @@ type state struct {
 	gadgets    int32
 	otherSwirl attributes.Element
 	hurtBy     attacks.AttackTag
-	airborne   bool // thrown up by a stellar vortex
-	jumpMod    int  // bits of characters whose jumps a vortex has changed
+	airborne   player.AirborneSource
+	jumpMod    int // bits of characters whose jumps a vortex has changed
 }
 
 type particle struct {
@@ -384,6 +385,10 @@ type Char struct {
 	LowPlunge, HighPlunge                               func(p Params) Anim // from the air only, see Fail
 	// Infuse, if set, may change the element of a snapshotted hit
 	Infuse func(ai *Info)
+	// InSnapshot, if set, may change a snapshotted hit and its stats, after Infuse
+	InSnapshot func(ai *Info, st *attributes.Stats)
+	// Flies says that every plunge is ported, that after a jump beside Xianyun too, see Plunges
+	Flies bool
 	// Check refuses the parameters of an action that are not known
 	Check func(a action.Action, p Params)
 	// Stam overrides the cost of an action
@@ -411,6 +416,7 @@ type Char struct {
 	ParticleDelay      int
 	fnDash             Fn
 	dashLen, dashJump  int
+	falls              bool // see Plunges
 
 	talents [3]int
 	params  Params // of the character, until somebody asks for them

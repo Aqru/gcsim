@@ -59,6 +59,16 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		}
 	}
 
+	// the plunge under the burst of Xianyun
+	level := c.TalentAttack()
+	c.LowPlunge, c.HighPlunge = c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionBurst], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[level]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionAttack], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[level]},
+		Touch:   collision[level],
+		TouchAt: collisionHitmark,
+		TouchY:  1,
+	})
+
 	// attack
 	var normals [normalHitNum][]flat.Info
 	for n := range attack {

@@ -21,8 +21,8 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	cons, asc := c.Cons, c.Base.Ascension
 	st := flat.Keep(s, &struct {
 		src, extended, a1Until, c6ICD int
-		heal, bonus            float64
-		snap                   attributes.Stats
+		heal, bonus                   float64
+		snap                          attributes.Stats
 	}{})
 	show, c2 := s.Key(barbSkillKey), s.Key("barbara-c2")
 	c.Check = func(a action.Action, p flat.Params) {
@@ -43,6 +43,15 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		c.Snapshot(&flat.Info{ActorIndex: c.Index}, &st.snap)
 		return st.snap[attributes.Heal]
 	}
+
+	// the plunge under the burst of Xianyun
+	level := c.TalentAttack()
+	c.LowPlunge, c.HighPlunge = c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionDash], Radius: lowPlungeRadius, Mult: lowPlunge[level]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionDash], Radius: highPlungeRadius, Mult: highPlunge[level]},
+		Touch:   collision[level],
+		TouchAt: collisionHitmark,
+	})
 
 	// attack
 	melody := func(times float64) flat.CB {

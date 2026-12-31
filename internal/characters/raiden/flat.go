@@ -72,6 +72,47 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		}
 	}
 
+	// the plunge under the burst of Xianyun
+	level := c.TalentAttack()
+	low, high := c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionSkill], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[level]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionAttack], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[level]},
+		Touch:   collision[level],
+		TouchAt: collisionHitmark,
+		TouchY:  1,
+	})
+	level = c.TalentBurst()
+	burstLow, burstHigh := c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFramesB, Hitmark: lowPlungeHitmarkB, CanQueue: lowPlungeFramesB[action.ActionAttack], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[level]},
+		High:    flat.Fall{Frames: highPlungeFramesB, Hitmark: highPlungeHitmarkB, CanQueue: highPlungeFramesB[action.ActionSkill], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[level]},
+		Touch:   collision[level],
+		TouchAt: collisionHitmarkB,
+		TouchY:  1,
+		Edit: func(ai *flat.Info) {
+			ai.Abil += " (Musou Isshin)"
+			ai.AttackTag = attacks.AttackTagElementalBurst
+			ai.Element, ai.IgnoreInfusion = attributes.Electro, true
+		},
+		Change: func(ai *flat.Info) flat.CB {
+			ai.Mult += resolveBonus[level] * st.consumed
+			return nil
+		},
+	})
+	c.LowPlunge = func(p flat.Params) flat.Anim {
+		if c.StatusIsActive(inBurst) {
+			st.animSrc = s.F
+			return burstLow(p)
+		}
+		return low(p)
+	}
+	c.HighPlunge = func(p flat.Params) flat.Anim {
+		if c.StatusIsActive(inBurst) {
+			st.animSrc = s.F
+			return burstHigh(p)
+		}
+		return high(p)
+	}
+
 	// attack
 	var normals, swords [normalHitNum][]flat.Info
 	for n := range attack {

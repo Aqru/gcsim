@@ -12,6 +12,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/info"
 	"github.com/genshinsim/gcsim/pkg/core/keys"
+	"github.com/genshinsim/gcsim/pkg/core/player"
 	"github.com/genshinsim/gcsim/pkg/gcs/ast"
 )
 
@@ -80,6 +81,7 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 	s.superKey = s.Key("superconduct-phys-shred")
 	s.stellarInit()
 	s.lunarInit()
+	s.lifted = s.Key(player.XianyunAirborneBuff)
 	s.nightsoul = s.Key(nightsoulBlessing)
 	s.reactionPatterns()
 	s.gq.next, s.cq.next = never, never
@@ -154,9 +156,6 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 		c.hp = 1
 	}
 	s.compile(script)
-	if s.stellarSwirl && s.jumps && s.plunges {
-		Refuse("a plunge of a character that a stellar vortex may have thrown up")
-	}
 	s.keep()
 	return s, nil
 }

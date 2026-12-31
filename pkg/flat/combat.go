@@ -139,6 +139,9 @@ func (c *Char) Snapshot(ai *Info, st *attributes.Stats) {
 	if c.Infuse != nil {
 		c.Infuse(ai)
 	}
+	if c.InSnapshot != nil {
+		c.InSnapshot(ai, st)
+	}
 }
 
 func (s *Sim) snapshot(h *Hit) {

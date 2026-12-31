@@ -72,6 +72,22 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		}
 	})
 
+	// the plunge under the burst of Xianyun
+	talent := c.TalentAttack()
+	c.LowPlunge, c.HighPlunge = c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionBurst], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[talent]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionAttack], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[talent]},
+		Touch:   collision[talent],
+		TouchAt: collisionHitmark,
+		TouchY:  1,
+		Change: func(ai *flat.Info) flat.CB {
+			if c.StatusIsActive(masked) {
+				ai.Element, ai.IgnoreInfusion = attributes.Pyro, true
+			}
+			return nil
+		},
+	})
+
 	// attack
 	var normals [normalHitNum][]flat.Info
 	var masks [normalHitNum][]*flat.Pattern

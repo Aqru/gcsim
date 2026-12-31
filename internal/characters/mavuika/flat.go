@@ -571,7 +571,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	// a jump of the bike in motion; the plunge after it is refused with all plunges of hers
 	jump := c.Jump
 	c.Jump = func(p flat.Params) flat.Anim {
-		if riding() && s.State() == action.WalkState {
+		if riding() && s.State() == action.WalkState && !c.Lifted() {
 			return flat.AbilAnim(bikeJumpFrames, bikeJumpFrames[action.ActionLowPlunge], action.JumpState)
 		}
 		return jump(p)
