@@ -159,7 +159,7 @@ if os.environ.get("SCRIPTS"):
     import re
     for x in json.load(open(os.environ["SCRIPTS"])):
         t=[c for c in C if re.search(r"\b%s\b"%c,x)]
-        if len(t)==4 and (not NEW or set(NEW)&set(t)): LIB.append((t,x))
+        if len(t)==4 and re.search(r"active (\w+)",x)[1] in t and (not NEW or set(NEW)&set(t)): LIB.append((t,x))
 def job():
     global SEASON
     SEASON=R.random()<.4 # effects of a season of the game, on anybody
