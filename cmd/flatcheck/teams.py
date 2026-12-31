@@ -79,6 +79,7 @@ def act(c):
     if .75<=x<.87 and c=="ayaka" and R.random()<.93: x=.6
     if .75<=x<.87 and c in('sayu','razor','freminet','chongyun','navia','noelle','dori','diluc','dehya','gaming','xinyan','beidou','kaveh','eula'): x=.6
     if c=="jahoda" and .5<=x<.65: return R.choice(["skill, skill","skill, burst","skill","skill, attack:3","attack:3, aim","skill, dash"])
+    if c=="linnea" and .5<=x<.87: return R.choice(["skill, skill, skill, skill, skill","skill, skill, skill, skill, skill, burst","skill, skill:%d"%R.randint(1,3),"skill, burst","skill","attack:%d"%R.randint(1,4),"skill, attack:2","burst, skill"]) # she has no aim in gcsim
     if .75<=x<.87 and c in ('aino',): x=.6 # no charged attack in gcsim
     if c=="anastasya" and .5<=x<.94: return R.choice(["skill[hold=1], attack:5","skill[hold=1], burst, attack:5, attack:5","skill, burst","attack:5","dash","attack[travel=%d]"%R.randint(1,30),"burst","dash, jump","skill[hold=1], skill"]+(["aim","aim[hold=0]","aim[weakspot=1]","skill[unseal=%d]"%R.randint(1,4)] if R.random()<.15 else []))
     if c=="ayato" and x<.27: return R.choice(["skill","skill"+R.choice(HOLD[c])])+R.choice(["",", attack:%d"%R.randint(3,15)])
@@ -198,6 +199,7 @@ OWN["wanderer"]=["skydweller-points"]
 OWN["xianyun"]=["adeptal-assistance"]
 TRAVEL+=["xianyun"]
 TRAVEL+=["jahoda"]
+TRAVEL+=["linnea"]
 TEAM=[]
 FLY="xiao xianyun arlecchino ayaka barbara bennett candace charlotte chongyun dehya diluc dori escoffier freminet furina gaming shikanoinheizou hutao kaeya kaveh kazuha keqing klee lanyan lisa lynette navia noelle qiqi raidenshogun razor rosaria sucrose wriothesley xiangling xinyan yaemiko yanfei".split() # their plunges after a jump under the burst of Xianyun are ported
 def num(t,d=0):

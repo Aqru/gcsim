@@ -789,6 +789,13 @@
    "layla"
   ]
  },
+ "characters/linnea": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "linnea"
+  ]
+ },
  "characters/lisa": {
   "kind": "char",
   "class": "catalyst",
