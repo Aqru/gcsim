@@ -768,6 +768,13 @@
    "lanyan"
   ]
  },
+ "characters/lauma": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "lauma"
+  ]
+ },
  "characters/layla": {
   "kind": "char",
   "class": "sword",

@@ -22,6 +22,7 @@ HOLD=dict(
  ningguang=["[noscreen=1]"],
  sayu=["[short_hold=1]","[hold=1]","[hold=30]","[hold=200]","[hold=600]"],razor=["[hold=1]"],klee=["[bounce=3]","[bounce=2,mine=4]","[mine=0]","[mine_delay=60]","[release=0]","[bounce=0,mine=8,mine_delay=400]"],shikanoinheizou=["[hold=1]"],yunjin=["[hold=1]","[hold=1]","[hold=2]","[perfect=1]"],beidou=["[counter=1]","[counter=2]"],candace=["[hold=1]","[hold=1]","[perfect=1]"],amber=["[hold=1]","[hold=60]"],lanyan=["[hold=1]","[hold=30]","[hold=300]"],charlotte=["[hold=1]","[hold=1]","[hold=200]"],lynette=["[hold=1]","[hold=60]","[hold=200]"],kirara=["[short_hold=1]","[hold=100]","[hold=700]","[hold=1]"],mika=["[hold=1]"],lisa=["[hold=1]","[hold=1]","[hold=2]"],navia=["[hold=1]","[hold=30]","[hold=90]","[hold=300]"],illuga=["[hold=1]"],escoffier=["[travel=1]","[travel=20]"],anastasya=["[hold=1]"],mitya=["[hold=1]"],yumemizukimizuki=["[travel=5]","[skip_ticks=2]","[travel=130,skip_ticks=1]"],luminecryo=["[travel=3]"],aethercryo=["[travel=20]"],rosaria=["[nobehind=1]"],jean=["[hold=1]","[hold=60]","[hold=90]"],tighnari=["[travel=12]"],mavuika=["[hold=1]"],diona=["[hold=1]","[hold=1]","[travel=15]"],dori=["[travel=20]"],shenhe=["[hold=1]"],zhongli=["[hold=1]","[hold=1]","[hold_nostele=1]"],mona=["[hold=1]"],ororon=["[travel=5]"],chevreuse=["[hold=1]","[hold=1]","[hold=40]"],kazuha=["[hold=1]","[glide_cancel=1]","[hold=1,glide_cancel=1]"],odette=["[hold=1]"],sandrone=["[travel=3]"],alyosha=["[hold=1]"],nahida=["[hold=1]","[hold=60]","[hold=300]"],bennett=["[hold=1]","[hold=2]","[hold_c4=1]"])
 HOLD["alhaitham"]=["[hold=1]"]
+HOLD["lauma"]=["[hold=1]"]
 HOLD["emilie"]=["[travel=0]","[travel=12]"]
 HOLD["ayato"]=["[illusion_delay=%d]"%x for x in (1,60,350,500)]
 HOLD["sigewinne"]=["[hold=1]","[hold=2]","[hold=2]"]
@@ -91,6 +92,7 @@ def act(c):
     if c=="mitya" and .5<=x<.87: return R.choice(["charge","attack:2, charge","charge, charge","attack:3","skill[hold=1], charge","skill[recast=1]","skill, skill[recast=1], charge","burst, charge" if R.random()<.2 else "charge"])
     if c=="flins" and .5<=x<.87: return R.choice(["skill, attack:5","skill, skill, burst","skill, attack:3, skill","skill, charge","skill, skill, attack:5, burst","attack:5","charge"])
     if c=="columbina" and .75<=x<.87: return R.choice(["charge","charge, charge, charge","attack:3, charge","skill, charge, charge"])
+    if c=="lauma" and .4<=x<.9: return R.choice(["charge","charge, walk[f=%d]"%R.randint(1,300),"charge, jump, walk[f=60], attack","charge, attack:2","charge, charge","burst, skill[hold=1]","skill[hold=1], burst","burst, charge","skill[hold=1]","skill, attack:3","attack:3, attack:3","burst, attack:5"])
     if c=="danica" and .75<=x<.87: return R.choice(["attack[hold=1]","attack[hold=1], attack:3","skill, attack:4","attack:4, skill"])
     if c=="alhaitham" and .5<=x<.87 and R.random()<.5: return R.choice(["skill, attack:5","skill[hold=1], low_plunge","skill[hold=1], low_plunge[short=1]","skill[hold=1], low_plunge, attack:4, charge","attack:3, charge","burst, attack:5, attack:5, attack:5"]+["low_plunge"]*(R.random()<.02))
     if c=="cyno" and .5<=x<.94: return R.choice(["burst, attack:5, skill, attack:4, charge","burst, attack:3, skill, dash, attack:2, skill","skill, attack:4, charge","skill, attack:5, attack:4, skill","skill, attack:3, skill, attack:4","attack:4, charge","burst, attack:5, attack:5, skill, attack:5, attack:5, skill, attack:5, attack:5","dash"])
@@ -145,6 +147,7 @@ GUARD=dict( # what a script asks before an action that is an error at the wrong 
  skirk=dict(skill="!(.skirk.status.seven-phase-flash > 0)"),
  ifa=dict(jump="!.ifa.nightsoul.state",low_plunge=".ifa.status.ifa-plunge-available > 0"),
  iansan=dict(charge=".iansan.normal > 1 || .iansan.status.fast-skill > 0"),
+ lauma=dict(dash="!(.lauma.status.lauma-spirit-envoy > 0)",jump="!(.lauma.status.lauma-spirit-envoy > 0)"),
  chasca=dict(jump="!.chasca.nightsoul.state",low_plunge=".chasca.status.chasca-plunge-available > 0"),
 )
 def line(c):
@@ -153,7 +156,7 @@ def line(c):
     if c in GUARD and R.random()<.98: a=[p for x in a for p in x.split(", ")]
     if c=="yumemizukimizuki": a=["walk" if x.startswith("walk") else x for x in a]
     # a burst that is not ready stops the fight until the energy comes: rare, but there
-    s=" ".join(f"{flies(c,x)}{{ {c} {x}; }}" if "jump, " in x and "_plunge" in x and c in FLY and flies(c,x) else f"{stance(x)}{{ {c} {x}; }}" if c=="tartaglia" and stance(x) else f"if .wanderer.status.windfavored-state > 0 {{ {c} {x}; }}" if c=="wanderer" and "plunge" in x and R.random()<.99 else f"if {GUARD[c][x.split('[')[0]]} {{ {c} {x}; }}" if x.split("[")[0] in GUARD.get(c,()) and R.random()<.995 else f"if !(.clorinde.status.clorinde-night-watch > 0) {{ {c} {x}; }}" if c=="clorinde" and "charge" in x and R.random()<.97 else f"if !(.mualani.nightsoul.state) {{ {c} {x}; }}" if c=="mualani" and "charge" in x and R.random()<.97 else f"if !(.ayato.status.soukaikanka > 0) {{ {c} {x}; }}" if c=="ayato" and "charge" in x and R.random()<.97 else f"if .mitya.status.mitya-skill-recast {{ {c} {x}; }}" if x.startswith("skill[recast") and R.random()<.97 else f"if !(.sethos.status.sethos-burst > 0) {{ {c} {x}; }}" if c=="sethos" and x[:3]=="aim" and R.random()<.97 else f"if .{c}.burst.ready {{ {c} {x}; }}" if x[:5]=="burst" and R.random()<.95 else f"{c} {x};" for x in a)
+    s=" ".join(f"{flies(c,x)}{{ {c} {x}; }}" if "jump, " in x and "_plunge" in x and c in FLY and flies(c,x) else f"{stance(x)}{{ {c} {x}; }}" if c=="tartaglia" and stance(x) else f"if .wanderer.status.windfavored-state > 0 {{ {c} {x}; }}" if c=="wanderer" and "plunge" in x and R.random()<.99 else f"if .dew > 0 {{ {c} {x}; }}" if c=="lauma" and "hold" in x and R.random()<.98 else f"if {GUARD[c][x.split('[')[0]]} {{ {c} {x}; }}" if x.split("[")[0] in GUARD.get(c,()) and R.random()<.995 else f"if !(.clorinde.status.clorinde-night-watch > 0) {{ {c} {x}; }}" if c=="clorinde" and "charge" in x and R.random()<.97 else f"if !(.mualani.nightsoul.state) {{ {c} {x}; }}" if c=="mualani" and "charge" in x and R.random()<.97 else f"if !(.ayato.status.soukaikanka > 0) {{ {c} {x}; }}" if c=="ayato" and "charge" in x and R.random()<.97 else f"if .mitya.status.mitya-skill-recast {{ {c} {x}; }}" if x.startswith("skill[recast") and R.random()<.97 else f"if !(.sethos.status.sethos-burst > 0) {{ {c} {x}; }}" if c=="sethos" and x[:3]=="aim" and R.random()<.97 else f"if .{c}.burst.ready {{ {c} {x}; }}" if x[:5]=="burst" and R.random()<.95 else f"{c} {x};" for x in a)
     if c=="kachina": # a ride has neither of these: they stop the fight; a skill that is not ready waits long
         s=" ".join(f"if {'!.kachina.mounted' if x in ('charge','dash') else '.kachina.twirly' if 'recast' in x else '!.kachina.twirly'} {{ kachina {x}; }}" if (x in ("charge","dash") or x[:5]=="skill") and R.random()<.97 else f"if .kachina.burst.ready {{ kachina {x}; }}" if x=="burst" and R.random()<.95 else f"kachina {x};" for x in ", ".join(a).split(", "))
     if c=="kinich": s=s.replace("kinich skill","if .kinich.skill.ready && (!.kinich.nightsoul.state || .kinich.nightsoul.points == 20) { kinich skill").replace("kinich charge;","if !.kinich.nightsoul.state { kinich charge; }"); s=re.sub(r"(points == 20\) \{ kinich skill[^;]*;)",r"\1 }",s)
@@ -283,6 +286,8 @@ def job():
         t=R.sample(NEW,R.randint(1,min(len(NEW),4))); t+=R.sample([x for x in C if x not in t],4-len(t)); R.shuffle(t)
     if "nilou" in t and R.random()<.7: # her cores need a team of hydro and dendro
         t=["nilou"]+R.sample([x for x in C if x in BLOOM and x!="nilou"],3); R.shuffle(t)
+    if {"lauma","nefer"}&set(NEW) and R.random()<.6: # they need hydro
+        t=[x for x in t if x in NEW]; t+=R.sample([x for x in C if x in BLOOM+["columbina"] and x not in t],4-len(t)); R.shuffle(t)
     if "luminecryo" in t and "aethercryo" in t: t[t.index("aethercryo")]=R.choice([x for x in C if x not in t])
     if known: t,known=R.choice(LIB)
     TEAM[:]=t
