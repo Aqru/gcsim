@@ -202,6 +202,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		}
 		st.n = n
 	}
+	s.Constructs = func() int { expire(); return st.n }
 	lvl := c.Base.Level
 	var resonance flat.Fn
 	resonance = func(src int) {

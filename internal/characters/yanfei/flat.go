@@ -217,6 +217,13 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	}
 
 	return func() {
+		if cons >= 2 {
+			c.AddAttackMod(s.Key("yanfei-c2"), -1, false, func(h *flat.Hit) {
+				if h.AttackTag == attacks.AttackTagExtra && s.EnemyHPRatio() < .5 {
+					h.Stats[attributes.CR] += 0.20
+				}
+			})
+		}
 		s.OnSwap(func(prev, _ int) {
 			if prev == c.Index {
 				st.seals = 0

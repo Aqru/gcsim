@@ -71,7 +71,7 @@ func (s *Sim) frame() bool {
 		s.lastEnergy = s.F + d
 		s.energyDrop(float64(en.Amount), d)
 	}
-	s.over = s.F == s.end
+	s.over = s.F >= s.end || s.enemy.dead
 	return s.over
 }
 
@@ -135,7 +135,7 @@ func (s *Sim) skip(n int) {
 }
 
 func (s *Sim) energyDrop(n float64, delay int) {
-	i := s.partN & 31
+	i := s.partN & (len(s.parts) - 1)
 	s.partN++
 	s.parts[i] = particle{n, attributes.NoElement}
 	s.After(s.fnParticle, i, delay)

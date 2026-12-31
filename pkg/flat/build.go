@@ -30,7 +30,7 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 	switch {
 	case coreSource != liveCore:
 		Refuse("the core of gcsim has changed since the port")
-	case st.DamageMode, st.IgnoreBurstEnergy, st.LateDecision, st.Duration == 0:
+	case st.IgnoreBurstEnergy, st.LateDecision:
 		Refuse("settings")
 	case cfg.HurtSettings.Active, cfg.EnergySettings.Active && cfg.EnergySettings.Once:
 		Refuse("hurt or energy once")
@@ -42,7 +42,16 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 	s = blank()
 	s.Ref, s.cfg = ref, cfg
 	s.stam = maxStam
-	s.end = int(st.Duration * 60)
+	switch {
+	case st.DamageMode && st.DamageModeDuration == 0:
+		s.end = 10 * 60 * 60
+	case st.DamageMode:
+		s.end = int(st.DamageModeDuration * 60)
+	case st.Duration == 0:
+		s.end = 90 * 60
+	default:
+		s.end = int(st.Duration * 60)
+	}
 	s.swapTo = -1
 	s.active = ref.Player.Active()
 	s.swapFr = frames.InitAbilSlice(st.Delays.Swap)
@@ -83,6 +92,12 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 	e.decay[auFrozen] = frozenDecay
 	e.freezeRes = cfg.Targets[0].FreezeResist
 	e.burnTick = -1
+	if t := &cfg.Targets[0]; st.DamageMode {
+		e.mortal, e.maxHP, e.hp = true, t.HP, t.HP
+		if t.ParticleDropThreshold > 0 {
+			e.dropEvery, e.drop = t.ParticleDropThreshold, particle{t.ParticleDropCount, t.ParticleElement}
+		}
+	}
 
 	var inits []func()
 	later := func(f func()) {
@@ -104,15 +119,16 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 	for i, p := range cfg.Characters {
 		c := s.Chars[i]
 		c.wparams = maps.Clone(p.Weapon.Params)
-		if len(p.Params) > 0 {
-			Refuse("parameters of %v", c.Base.Key)
-		}
+		c.params = maps.Clone(p.Params)
 		later(s.setup(chars[p.Base.Key], "character", p.Base.Key)(s, c, 0))
 		later(s.setup(weapons[p.Weapon.Key], "weapon", p.Weapon.Key)(s, c, 0))
 		if len(c.wparams) > 0 {
 			Refuse("parameters of the weapon of %v", c.Base.Key)
 		}
 		for _, k := range slices.Sorted(maps.Keys(p.Sets)) {
+			if len(p.SetParams[k]) > 0 {
+				Refuse("parameters of %v", k)
+			}
 			later(s.setup(sets[k], "set", k)(s, c, p.Sets[k]))
 		}
 	}
@@ -121,12 +137,16 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 	for _, f := range inits {
 		f()
 	}
+	for _, f := range s.starts {
+		f()
+	}
 	s.nightsoulBurst()
+	s.startEnergy(cfg.Characters)
+	s.fightParams(cfg.Characters)
 	for _, c := range s.Chars {
 		if c.Attack == nil || c.EnergyMax != c.Ref.EnergyMax || c.NormalHits != c.Ref.NormalHitNum {
 			Refuse("%v is not ported right", c.Base.Key)
 		}
-		c.Energy = c.EnergyMax
 		c.hp = 1
 	}
 	s.compile(script)
@@ -239,6 +259,10 @@ func (s *Sim) Run(seed int64) (float64, error) {
 	}
 	s.Rand.Seed(seed)
 	if !s.frame() && s.script(s) != flowStop {
+		if s.enemy.mortal { // such a fight ends with the script
+			s.frame()
+			return s.Total, s.err
+		}
 		for !s.step(never) {
 		}
 	}

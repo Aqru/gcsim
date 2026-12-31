@@ -71,3 +71,22 @@ func FlatGoldenMajesty(s *flat.Sim, c *flat.Char, _ int) func() {
 	})
 	return nil
 }
+
+// FlatEMToAtk is Wandering Evenstar and Makhaira Aquamarine: every 10s a part of the EM becomes ATK for everybody.
+func FlatEMToAtk(s *flat.Sim, c *flat.Char, name string) func() {
+	part := 0.18 + float64(c.Refine)*0.06
+	own, team := s.Key(name), s.Key(name+"-"+c.Base.Key.String())
+	var update flat.Fn
+	update = func(int) {
+		atk := part * c.NonExtraStat(attributes.EM)
+		c.AddStatMod(flat.StatMod{Key: own, Dur: 12 * 60, Hitlag: true, Stat: attributes.ATK, Extra: true, Val: atk})
+		for _, x := range s.Chars {
+			if x != c {
+				x.AddStatMod(flat.StatMod{Key: team, Dur: 12 * 60, Hitlag: true, Stat: attributes.ATK, Extra: true, Val: atk * 0.3})
+			}
+		}
+		c.QueueTask(update, 0, 10*60)
+	}
+	s.OnReady(func() { update(0) })
+	return nil
+}

@@ -60,12 +60,13 @@ type Sim struct {
 	rules        stellarRules
 	conduct      bool            // superconduct is stellar
 	homes        map[string]bool // directories of the ports on the team
-	starting     bool            // see StartsNormal
-	shared       map[string]any  // see Shared
-	stellarSwirl bool            // so is cryo swirl
-	self1        bool            // the first of them reaches the player
-	self5        *Pattern        // the swirl of what the player wears
-	worn         Hit             // stands for the hit that swirls it
+	starts       []func()
+	starting     bool           // see StartsNormal
+	shared       map[string]any // see Shared
+	stellarSwirl bool           // so is cryo swirl
+	self1        bool           // the first of them reaches the player
+	self5        *Pattern       // the swirl of what the player wears
+	worn         Hit            // stands for the hit that swirls it
 	free         []int32
 
 	err    error
@@ -75,6 +76,9 @@ type Sim struct {
 	vars   []number
 	ret    number // of the last function of the script
 	reset  []func()
+	// Constructs counts the geo constructs that stand now; who builds them sets it
+	Constructs func() int
+
 	OnHit  func(h *Hit) // for checks
 	tape   *tape
 	OnAct  func(char int, a action.Action) // for checks
@@ -116,19 +120,20 @@ type state struct {
 
 	status [maxKeys]int32
 
-	naChance  [maxChars]float64
-	naICD     int
-	parts     [32]particle
-	partN     int
-	resLast   int // electro resonance
-	playerICD icds
-	geoSrc    int // geo resonance
-	geoOn     bool
-	stellar   stellar
-	ticked    int // the last frame gadgets ticked in
-	gadgets   int32
-	airborne  bool // thrown up by a stellar vortex
-	jumpMod   int  // bits of characters whose jumps a vortex has changed
+	naChance   [maxChars]float64
+	naICD      int
+	parts      [64]particle
+	partN      int
+	resLast    int // electro resonance
+	playerICD  icds
+	geoSrc     int // geo resonance
+	geoOn      bool
+	stellar    stellar
+	ticked     int // the last frame gadgets ticked in
+	gadgets    int32
+	otherSwirl attributes.Element
+	airborne   bool // thrown up by a stellar vortex
+	jumpMod    int  // bits of characters whose jumps a vortex has changed
 }
 
 type particle struct {
@@ -217,6 +222,24 @@ func (s *Sim) OnReact(f func(h *Hit), r ...React) {
 		s.on.react[x] = append(s.on.react[x], f)
 	}
 }
+
+// OtherSwirled is the element of the OtherSwirl that is being told about.
+func (s *Sim) OtherSwirled() attributes.Element { return s.otherSwirl }
+
+// OnReady runs after the init of everybody, before the first fight: OnInitialize of gcsim.
+func (s *Sim) OnReady(f func()) { s.starts = append(s.starts, f) }
+
+// ToDeath tells that the enemy has HP to lose, damage mode of gcsim.
+func (s *Sim) ToDeath() bool { return s.enemy.mortal }
+
+// EnemyHPRatio is 1 for an enemy that cannot die.
+func (s *Sim) EnemyHPRatio() float64 {
+	if !s.enemy.mortal {
+		return 1
+	}
+	return s.enemy.hp / s.enemy.maxHP
+}
+
 func (s *Sim) OnEnemyHit(f func(h *Hit))     { s.on.hit = append(s.on.hit, f) }
 func (s *Sim) OnEnemyDamage(f func(h *Hit))  { s.on.damage = append(s.on.damage, f) }
 func (s *Sim) OnSwap(f func(prev, next int)) { s.on.swap = append(s.on.swap, f) }
@@ -342,6 +365,7 @@ type Char struct {
 	dashLen, dashJump  int
 
 	talents [3]int
+	params  Params // of the character, until somebody asks for them
 	wparams Params // of the weapon, until it is asked for them
 
 	charState
@@ -561,7 +585,7 @@ func (s *Sim) QueueParticle(num float64, ele attributes.Element, delay int) {
 		s.distribute(particle{num, ele})
 		return
 	}
-	i := s.partN & 31
+	i := s.partN & (len(s.parts) - 1)
 	s.partN++
 	s.parts[i] = particle{num, ele}
 	s.After(s.fnParticle, i, delay)
