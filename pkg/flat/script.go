@@ -1008,6 +1008,15 @@ func (c *compiler) numField(path []string) numFn {
 		if f := c.s.Chars[c.s.index(k)].Fields[strings.Join(path[1:], ".")]; f != nil {
 			return func(*Sim) number { return number{ival: int64(f())} }
 		}
+		if f := c.s.Chars[c.s.index(k)].Mixed[strings.Join(path[1:], ".")]; f != nil {
+			return func(*Sim) number {
+				v, whole := f()
+				if whole {
+					return number{ival: int64(v)}
+				}
+				return number{fval: v, isFloat: true}
+			}
+		}
 		if f := c.s.Chars[c.s.index(k)].fact(path[1:]); f != nil {
 			return f
 		}

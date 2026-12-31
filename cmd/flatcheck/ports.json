@@ -348,6 +348,13 @@
    "albedo"
   ]
  },
+ "characters/alhaitham": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "alhaitham"
+  ]
+ },
  "characters/alyosha": {
   "kind": "char",
   "class": "spear",
@@ -381,6 +388,13 @@
   "class": "sword",
   "names": [
    "kamisatoayaka"
+  ]
+ },
+ "characters/baizhu": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "baizhu"
   ]
  },
  "characters/barbara": {
@@ -453,6 +467,13 @@
    "columbina"
   ]
  },
+ "characters/cyno": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "cyno"
+  ]
+ },
  "characters/danica": {
   "kind": "char",
   "class": "claymore",
@@ -493,6 +514,13 @@
   "class": "sword",
   "names": [
    "durin"
+  ]
+ },
+ "characters/emilie": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "emilie"
   ]
  },
  "characters/escoffier": {
@@ -642,6 +670,13 @@
    "keqing"
   ]
  },
+ "characters/kinich": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "kinich"
+  ]
+ },
  "characters/kirara": {
   "kind": "char",
   "class": "sword",
@@ -761,6 +796,13 @@
    "nicole"
   ]
  },
+ "characters/nilou": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "nilou"
+  ]
+ },
  "characters/ningguang": {
   "kind": "char",
   "class": "catalyst",
@@ -859,6 +901,13 @@
    "sucrose"
   ]
  },
+ "characters/tartaglia": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "tartaglia"
+  ]
+ },
  "characters/thoma": {
   "kind": "char",
   "class": "spear",
@@ -887,11 +936,25 @@
    "luminecryo"
   ]
  },
+ "characters/venti": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "venti"
+  ]
+ },
  "characters/vodyanitsa": {
   "kind": "char",
   "class": "catalyst",
   "names": [
    "vodyanitsa"
+  ]
+ },
+ "characters/wanderer": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "wanderer"
   ]
  },
  "characters/wriothesley": {
@@ -906,6 +969,20 @@
   "class": "spear",
   "names": [
    "xiangling"
+  ]
+ },
+ "characters/xianyun": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "xianyun"
+  ]
+ },
+ "characters/xiao": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "xiao"
   ]
  },
  "characters/xilonen": {
@@ -955,6 +1032,13 @@
   "class": "bow",
   "names": [
    "yelan"
+  ]
+ },
+ "characters/yoimiya": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "yoimiya"
   ]
  },
  "characters/yunjin": {

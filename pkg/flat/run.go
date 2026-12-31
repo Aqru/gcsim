@@ -454,7 +454,7 @@ func (s *Sim) Exec(a action.Action, p Params) { s.exec(s.active, a, p) }
 
 // ForceSwap is a swap that no script asked for; it does not wait for the cooldown.
 func (s *Sim) ForceSwap(char int) {
-	if s.airborne || char == s.active {
+	if s.airborne != player.Grounded || char == s.active {
 		return
 	}
 	if x := s.Chars[char]; !x.Sealed || x.SealBreaker == nil {
