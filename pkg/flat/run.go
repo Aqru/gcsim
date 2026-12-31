@@ -45,6 +45,9 @@ func (s *Sim) frame() bool {
 	if s.gq.next <= int32(s.F) {
 		s.gq.run(s.F)
 	}
+	if s.lunar.driftEnd == s.F {
+		s.lunar.driftEnd = 0
+	}
 
 	if s.stam < maxStam && s.F-s.lastStam > stamCDFrames {
 		s.stam = min(s.stam+25.0/60, maxStam)
@@ -57,6 +60,9 @@ func (s *Sim) frame() bool {
 	}
 	if s.busy {
 		s.tickAnim()
+	}
+	if s.lunar.dewEnd >= s.F {
+		s.GainPartialDew(1)
 	}
 	for _, c := range s.Chars {
 		if c.frozen > 0 {
@@ -127,6 +133,9 @@ func (s *Sim) skip(n int) {
 		for f := max(s.F+1, s.lastStam+stamCDFrames+1); f <= s.F+n && s.stam < maxStam; f++ {
 			s.stam = min(s.stam+25.0/60, maxStam)
 		}
+	}
+	if s.lunar.dewEnd > s.F {
+		s.dewFrames(n)
 	}
 	s.F += n
 	s.ring.done = int32(s.F)
@@ -284,6 +293,9 @@ func (s *Sim) canAct(char int, a action.Action, p Params) bool {
 
 // wait is how many frames the action surely stays impossible if no task runs.
 func (s *Sim) wait(a action.Action) int {
+	if a == action.ActionCharge && s.lunar.dewEnd > s.F { // the dew may change its frames
+		return 1
+	}
 	if s.busy {
 		if s.anim.Normalized != nil && s.anim.Normalized(a) {
 			if n := s.animFrames(a) - s.passedNor; n > 0 {

@@ -56,6 +56,10 @@ type Sim struct {
 	superKey     Key
 	nightsoul    Key
 	stK          stellarKeys
+	moon         lunarRules
+	drifts       []driftHit
+	driftN       int
+	public       map[string]Key // see PublicStatus
 	fieldFn      [maxChars]func() float64
 	jumps        bool // the script has a jump
 	plunges      bool // or a plunge
@@ -85,7 +89,7 @@ type Sim struct {
 	tape  *tape
 	OnAct func(char int, a action.Action) // for checks
 
-	fnApply, fnSnap, fnLand, fnParticle, fnSetCD, fnReady, fnDrain, fnWane, fnECTick, fnCore, fnBloom, fnHyper, fnBurgeon, fnBurn, fnQuickBloom, fnShard, fnPull, fnGeo, fnField, fnVortex, fnStellar, fnDim Fn
+	fnApply, fnSnap, fnLand, fnParticle, fnSetCD, fnReady, fnDrain, fnDrainPart, fnWane, fnECTick, fnCore, fnBloom, fnHyper, fnBurgeon, fnBurn, fnQuickBloom, fnShard, fnPull, fnGeo, fnField, fnVortex, fnStellar, fnDim, fnGleam, fnCloud, fnCloudAgain, fnDew, fnDrift, fnDriftHit Fn
 }
 
 type state struct {
@@ -132,6 +136,7 @@ type state struct {
 	geoSrc     int // geo resonance
 	geoOn      bool
 	stellar    stellar
+	lunar      lunar
 	ticked     int // the last frame gadgets ticked in
 	gadgets    int32
 	otherSwirl attributes.Element
@@ -167,6 +172,7 @@ type handlers struct {
 	worn      []func()
 	killed    []func(h *Hit)
 	contrib   []func(h *Hit)
+	harmony   []func(h *Hit)
 	vortex    []func()
 	detonate  []func()
 	exec      []func(char int, a action.Action)
@@ -201,6 +207,9 @@ const (
 	CrystallizePyro
 	StellarConduct
 	StellarSwirl
+	LunarCharged
+	LunarBloom
+	LunarCrystallize
 	OtherSwirl // of what the player wears or a lure carries: the enemy has no part in it
 	nReact
 )
@@ -305,6 +314,15 @@ func (s *Sim) Key(name string) Key {
 		s.keys[name] = k
 	}
 	return k
+}
+
+// PublicStatus is Key for a status of the field that scripts can read as .status.name.
+func (s *Sim) PublicStatus(name string) Key {
+	if s.public == nil {
+		s.public = map[string]Key{}
+	}
+	s.public[name] = s.Key(name)
+	return s.public[name]
 }
 
 // Keep makes *p a part of the fight: every fight starts with the value it has when the team is ready.
@@ -663,6 +681,11 @@ func (c *Char) AddEnergy(e float64) {
 	}
 }
 
+// ConsumeEnergyPartial is ConsumeEnergy of a burst that costs less; the delay is not 0.
+func (c *Char) ConsumeEnergyPartial(delay int, amt float64) {
+	c.S.After(c.S.fnDrainPart, c.Index|int(amt)<<4, delay)
+}
+
 func (c *Char) ConsumeEnergy(delay int) {
 	if delay == 0 {
 		c.S.drain(c.Index)
@@ -671,12 +694,13 @@ func (c *Char) ConsumeEnergy(delay int) {
 	c.S.After(c.S.fnDrain, c.Index, delay)
 }
 
-func (s *Sim) drain(i int) {
-	c := s.Chars[i]
+func (s *Sim) drain(i int) { s.Chars[i].drain(s.Chars[i].EnergyMax) }
+
+func (c *Char) drain(amt float64) {
 	pre := c.Energy
-	c.Energy = max(c.Energy-c.EnergyMax, 0)
-	for _, f := range s.on.drained {
-		f(c, pre, c.EnergyMax)
+	c.Energy = max(c.Energy-amt, 0)
+	for _, f := range c.S.on.drained {
+		f(c, pre, amt)
 	}
 }
 

@@ -412,7 +412,7 @@ func (s *Sim) geoTick(src int) {
 	if s.geoSrc != src {
 		return
 	}
-	s.geoOn = s.IsShielded(s.active)
+	s.geoOn = s.IsShielded(s.active) || s.Moondrifts() > 0
 	s.ActiveChar().QueueTask(s.fnGeo, src, 60)
 }
 
@@ -428,6 +428,6 @@ func (s *Sim) dendroResonance() {
 			}
 		}
 	}
-	s.OnReact(all(k30, 30), Burning, Bloom, Quicken)
+	s.OnReact(all(k30, 30), Burning, Bloom, LunarBloom, Quicken)
 	s.OnReact(all(k20, 20), Aggravate, Spread, Hyperbloom, Burgeon)
 }

@@ -207,6 +207,12 @@ func (c *Char) AddReactBonusMod(k Key, dur int, hitlag bool, fn func(*Info) floa
 	c.react.add(mod[reactVal]{until(c.S.F, dur), k, hitlag, fn})
 }
 
+func (c *Char) ExtendReactBonusMod(k Key, n int) {
+	if i := c.react.find(k); i >= 0 && c.react.m[i].active(c.S.F) {
+		c.react.m[i].extend(n)
+	}
+}
+
 func (c *Char) AttackModIsActive(k Key) bool     { return c.attack.active(k, c.S.F) }
 func (c *Char) ReactBonusModIsActive(k Key) bool { return c.react.active(k, c.S.F) }
 func (c *Char) DeleteReactBonusMod(k Key)        { c.react.del(k) }

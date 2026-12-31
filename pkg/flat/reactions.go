@@ -360,7 +360,11 @@ func (s *Sim) react(h *Hit) {
 		s.trySwirl(h, auFrozen, SwirlCryo)
 	case attributes.Geo:
 		s.tryCrystallize(h, attributes.Electro, CrystallizeElectro, auElectro)
-		s.tryCrystallize(h, attributes.Hydro, CrystallizeHydro, auHydro)
+		if s.moon.crystal {
+			s.lunarCrystallize(h)
+		} else {
+			s.tryCrystallize(h, attributes.Hydro, CrystallizeHydro, auHydro)
+		}
 		s.tryCrystallize(h, attributes.Cryo, CrystallizeCryo, auCryo)
 		if s.enemy.max(auPyro) > zero || s.enemy.max(auBurning) > zero {
 			s.tryCrystallize(h, attributes.Pyro, CrystallizePyro, auPyro, auBurning)
@@ -463,6 +467,10 @@ func (s *Sim) tryEC(h *Hit) {
 		e.attach(own, h.Durability, h.ActorIndex)
 	}
 	h.Reacted = true
+	if s.moon.charged {
+		s.lunarCharge(h)
+		return
+	}
 	s.emit(ElectroCharged, h)
 	e.ecAtk = Info{
 		ActorIndex:       h.ActorIndex,
@@ -570,7 +578,7 @@ func (s *Sim) tryBloom(h *Hit) {
 	}
 	h.spend(used)
 	s.After(s.fnCore, h.ActorIndex, coreDelay)
-	s.emit(Bloom, h)
+	s.emit(s.bloomed(), h)
 }
 
 func (s *Sim) quickenBloom(i int) {
@@ -583,7 +591,7 @@ func (s *Sim) quickenBloom(i int) {
 	used := e.reduce(e.max(auQuicken), 2, auHydro)
 	e.reduceMod(auQuicken, used)
 	s.After(s.fnCore, h.ActorIndex, coreDelay)
-	s.emit(Bloom, h)
+	s.emit(s.bloomed(), h)
 }
 
 const (

@@ -66,6 +66,7 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 	s.fnReady = s.ready
 	s.fnDim = s.dim
 	s.fnDrain = s.drain
+	s.fnDrainPart = func(x int) { s.Chars[x&15].drain(float64(x >> 4)) }
 	s.fnWane = s.wane
 	s.fnECTick = s.ecTicker
 	s.fnCore = s.addCore
@@ -78,6 +79,7 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 	s.fnGeo = s.geoTick
 	s.superKey = s.Key("superconduct-phys-shred")
 	s.stellarInit()
+	s.lunarInit()
 	s.nightsoul = s.Key(nightsoulBlessing)
 	s.reactionPatterns()
 	s.gq.next, s.cq.next = never, never
@@ -142,6 +144,7 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 		f()
 	}
 	s.nightsoulBurst()
+	s.ascendantGleam()
 	s.startEnergy(cfg.Characters)
 	s.fightParams(cfg.Characters)
 	for _, c := range s.Chars {
@@ -299,7 +302,7 @@ func (s *Sim) resonance() {
 				}
 				s.distribute(particle{1, attributes.Electro})
 				s.resLast = s.F
-			}, Overload, Superconduct, StellarConduct, ElectroCharged, Quicken, Aggravate, Hyperbloom)
+			}, Overload, Superconduct, StellarConduct, ElectroCharged, LunarCharged, Quicken, Aggravate, Hyperbloom)
 		case attributes.Cryo:
 			s.cryoResonance()
 		case attributes.Anemo:

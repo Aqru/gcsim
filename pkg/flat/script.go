@@ -8,6 +8,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/core/action"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/keys"
+	"github.com/genshinsim/gcsim/pkg/core/player"
 	"github.com/genshinsim/gcsim/pkg/gcs/ast"
 	"github.com/genshinsim/gcsim/pkg/shortcut"
 )
@@ -635,6 +636,20 @@ func (c *compiler) call(v *ast.CallExpr, sc *scope) stmtFn {
 		if ele, anyEle, ok := c.shards(v); ok {
 			return func(s *Sim) flow { s.PickUp(ele, anyEle); return flowNext }
 		}
+	case "set_starting_verdant_dew":
+		if len(v.Args) != 1 {
+			Refuse("script: %v", name)
+		}
+		arg := c.num(v.Args[0], sc)
+		return func(s *Sim) flow {
+			n := int(arg(s).int())
+			if n < 0 || n > player.MaxVerdantDew || s.F > 1 {
+				s.Fail(errors.New("starting verdant dew"))
+				return flowNext
+			}
+			s.lunar.dew = n
+			return flowNext
+		}
 	case "set_particle_delay":
 		if len(v.Args) != 2 {
 			Refuse("script: %v", name)
@@ -952,6 +967,9 @@ func (c *compiler) numField(path []string) numFn {
 		}
 		return func(s *Sim) number { return number{ival: int64(s.shardsReady(ele))} }
 	}
+	if f := c.lunar(path); f != nil {
+		return f
+	}
 	if len(path) == 2 && path[0] == "status" && c.s.foreign(path[1]) { // of the field, not of a character
 		return func(*Sim) number { return number{} }
 	}
@@ -985,6 +1003,35 @@ func (c *compiler) numField(path []string) numFn {
 		}
 	}
 	Refuse("script: field %v", path)
+	return nil
+}
+
+// lunar is what a script asks about the statuses of the field, the dew and the moondrifts.
+func (c *compiler) lunar(path []string) numFn {
+	whole := func(f func() int) numFn { return func(*Sim) number { return number{ival: int64(f())} } }
+	s := c.s
+	switch {
+	case len(path) == 2 && path[0] == "status":
+		if k, ok := s.public[path[1]]; ok {
+			return whole(func() int { return s.StatusDuration(k) })
+		}
+	case len(path) == 3 && path[0] == "construct" && path[2] == "lunar_crystallize":
+		switch path[1] {
+		case "count":
+			return whole(s.Moondrifts)
+		case "duration":
+			return whole(func() int { return max(s.lunar.driftEnd-s.F, 0) })
+		}
+	case len(path) == 1:
+		switch path[0] {
+		case "dew":
+			return whole(s.Dew)
+		case "verdant-dew":
+			return whole(s.VerdantDew)
+		case "moonridge-dew":
+			return whole(s.MoonridgeDew)
+		}
+	}
 	return nil
 }
 
