@@ -93,6 +93,9 @@ def act(c):
     if c=="flins" and .5<=x<.87: return R.choice(["skill, attack:5","skill, skill, burst","skill, attack:3, skill","skill, charge","skill, skill, attack:5, burst","attack:5","charge"])
     if c=="columbina" and .75<=x<.87: return R.choice(["charge","charge, charge, charge","attack:3, charge","skill, charge, charge"])
     if c=="lauma" and .4<=x<.9: return R.choice(["charge","charge, walk[f=%d]"%R.randint(1,300),"charge, jump, walk[f=60], attack","charge, attack:2","charge, charge","burst, skill[hold=1]","skill[hold=1], burst","burst, charge","skill[hold=1]","skill, attack:3","attack:3, attack:3","burst, attack:5"])
+    if c=="nefer" and .1<=x<.9:
+        ca=lambda: "charge"+R.choice(["","","[early_cancel=1]","[hold=%d]"%R.randint(1,160),"[hold=%d,early_cancel=1]"%R.randint(1,160),"[hold=150]"])
+        return R.choice(["skill, walk[f=%d], "%R.randint(380,520)+ca()+", "+ca()+", "+ca()]*2+["skill, "+ca(),"skill, "+ca()+", "+ca(),"skill, "+ca()+", "+ca()+", "+ca(),"skill, "+ca()+", "+ca()+", "+ca()+", "+ca(),"skill, "+ca()+", burst, "+ca(),"attack:%d, "%R.randint(1,4)+ca(),"burst, "+ca(),ca()+", dash",ca(),"skill, burst","skill, skill","burst","attack:4, attack:2"])
     if c=="danica" and .75<=x<.87: return R.choice(["attack[hold=1]","attack[hold=1], attack:3","skill, attack:4","attack:4, skill"])
     if c=="alhaitham" and .5<=x<.87 and R.random()<.5: return R.choice(["skill, attack:5","skill[hold=1], low_plunge","skill[hold=1], low_plunge[short=1]","skill[hold=1], low_plunge, attack:4, charge","attack:3, charge","burst, attack:5, attack:5, attack:5"]+["low_plunge"]*(R.random()<.02))
     if c=="cyno" and .5<=x<.94: return R.choice(["burst, attack:5, skill, attack:4, charge","burst, attack:3, skill, dash, attack:2, skill","skill, attack:4, charge","skill, attack:5, attack:4, skill","skill, attack:3, skill, attack:4","attack:4, charge","burst, attack:5, attack:5, skill, attack:5, attack:5, skill, attack:5, attack:5","dash"])
@@ -186,6 +189,7 @@ OWN=dict(
  iansan=["nightsoul.state","nightsoul.points","nightsoul.duration"],
  skirk=["serpents_subtlety","void_rifts","a4_stacks","c6_stacks"],
  navia=["shrapnel"],zhongli=["shielded"],mona=["astral-glow","c6-stacks"],fischl=["oz","oz-source"],yanfei=["seal-count"],chevreuse=["overcharged-ball"],mavuika=["nightsoul.state","nightsoul.points","fightingspirit"],
+ nefer=["veil","phantasm","shadow-dance"],
  columbina=["gravity","a1-stacks"],
  clorinde=["normal"],lyney=["propSurplusStacks"],aloy=["coil"],citlali=["stellar-blade","opal-fire","c6-stacks","nightsoul.state","nightsoul.points","nightsoul.duration"],
  mualani=["momentum","nightsoul.state","nightsoul.points","nightsoul.duration"],

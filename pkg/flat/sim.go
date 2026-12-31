@@ -180,6 +180,7 @@ type handlers struct {
 	killed    []func(h *Hit)
 	contrib   []func(h *Hit)
 	harmony   []func(h *Hit)
+	core      []func()
 	vortex    []func()
 	release   []func(char int)
 	detonate  []func()
@@ -418,6 +419,8 @@ type Char struct {
 	Check func(a action.Action, p Params)
 	// Stam overrides the cost of an action
 	Stam func(a action.Action) float64
+	// NoStam, if set, tells that a charged attack with these parameters costs nothing
+	NoStam func(p Params) bool
 	// Ready, if set, makes an action ready whatever its cooldown is
 	Ready func(a action.Action) bool
 	// ReadyWith, if set, knows better than ActionReady whether an action with parameters is ready
@@ -629,11 +632,11 @@ func (s *Sim) RestoreStam(v float64) { s.stam = min(s.stam+v, 240) }
 
 // StamPercent is what a stamina cost is multiplied by.
 func (s *Sim) StamPercent(a action.Action) float64 {
-	r := 1.0
+	r := 0.0 // gcsim adds them up before the 1
 	for _, f := range s.stamMods {
 		r += f(a)
 	}
-	return max(r, 0)
+	return max(1+r, 0)
 }
 
 // SetSwapCD changes the frames before a swap is possible.

@@ -859,6 +859,13 @@
    "navia"
   ]
  },
+ "characters/nefer": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "nefer"
+  ]
+ },
  "characters/neuvillette": {
   "kind": "char",
   "class": "catalyst",

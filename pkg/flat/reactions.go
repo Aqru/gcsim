@@ -606,6 +606,7 @@ type seed struct {
 	char   int
 	life   int
 	big    bool  // bountiful: bursts early and reacts to nothing
+	dud    bool  // a Seed of Deceit, see PlantSeeds; big too
 	self   bool  // the explosion reaches the player
 	place  int32 // in the order in which gadgets tick
 }
@@ -642,7 +643,9 @@ func (s *Sim) addCore(char int) {
 	r := t.Radius() + 0.5
 	p := info.CalcRandomPointFromCenter(t.Pos(), r, r, s.Rand)
 	if len(s.cores) == maxCores {
-		s.After(s.fnBloom, s.cores[0].arg(s.cores[0].char), 1)
+		if !s.cores[0].dud {
+			s.After(s.fnBloom, s.cores[0].arg(s.cores[0].char), 1)
+		}
 		s.removeCore(0)
 	}
 	life, r, big := coreLife, 5.0, s.Bountiful != nil && s.Bountiful(char)
@@ -650,7 +653,10 @@ func (s *Sim) addCore(char int) {
 		life, r = 0.4*60, 6.5
 	}
 	self, _ := s.Player().AttackWillLand(info.AttackPattern{Shape: info.NewCircle(p, r, info.DefaultDirection(), 360)})
-	s.cores = append(s.cores, seed{info.NewCircle(p, 2, info.DefaultDirection(), 360), s.F, char, life, big, self, s.newGadget()})
+	s.cores = append(s.cores, seed{info.NewCircle(p, 2, info.DefaultDirection(), 360), s.F, char, life, big, false, self, s.newGadget()})
+	for _, f := range s.on.core {
+		f()
+	}
 }
 
 func (s *Sim) removeCore(i int) { s.cores = append(s.cores[:i], s.cores[i+1:]...) }
@@ -668,9 +674,36 @@ func (s *Sim) expireCores() {
 			i = 0
 			continue
 		}
-		s.After(s.fnBloom, c.arg(c.char), 1)
+		if !c.dud {
+			s.After(s.fnBloom, c.arg(c.char), 1)
+		}
 		s.removeCore(i)
 	}
+}
+
+// OnCore runs after a dendro core has appeared.
+func (s *Sim) OnCore(f func()) { s.on.core = append(s.on.core, f) }
+
+// PlantSeeds turns all dendro cores into Seeds of Deceit, which only take their place, for some frames from now on.
+func (s *Sim) PlantSeeds(life int) {
+	for i := range s.cores {
+		if c := &s.cores[i]; !c.dud {
+			c.born, c.life, c.big, c.dud = s.F, life, true, true
+		}
+	}
+}
+
+// TakeSeeds removes them and says how many there were.
+func (s *Sim) TakeSeeds() (n int) {
+	for i := 0; i < len(s.cores); {
+		if s.cores[i].dud {
+			s.removeCore(i)
+			n++
+		} else {
+			i++
+		}
+	}
+	return n
 }
 
 // coresEnd is when the next core expires, if there is one.

@@ -303,6 +303,9 @@ func (s *Sim) canAct(char int, a action.Action, p Params) bool {
 			return ready
 		}
 	}
+	if a == action.ActionCharge && c.NoStam != nil && c.NoStam(p) {
+		return true
+	}
 	return c.ActionReady(a)
 }
 
@@ -419,7 +422,11 @@ func (s *Sim) exec(char int, a action.Action, p Params) {
 		n = Anim{Frames: s.swapFr, Length: s.cfg.Settings.Delays.Swap, CanQueue: s.cfg.Settings.Delays.Swap, State: action.SwapState, free: true}
 	} else {
 		if a == action.ActionCharge {
-			s.useStam(c.stamCost(a))
+			if c.NoStam != nil && c.NoStam(p) {
+				s.useStam(0)
+			} else {
+				s.useStam(c.stamCost(a))
+			}
 		}
 		for _, f := range s.on.use[a] {
 			f()
