@@ -369,8 +369,11 @@ type Char struct {
 	Blocked func(a action.Action) bool
 	// NoHeal, if set, tells when a heal gives the character nothing
 	NoHeal  func() bool
-	Fields  map[string]func() int     // what Condition of gcsim knows about this character
-	Numbers map[string]func() float64 // the same, not whole
+	Fields  map[string]func() int                     // what Condition of gcsim knows about this character
+	Numbers map[string]func() float64                 // the same, not whole
+	Mixed   map[string]func() (v float64, whole bool) // now a whole number, now not
+	// TwinSkill: what shortens the cooldown of the skill does the same to that of SpecialSkill
+	TwinSkill bool
 	// Alias, if set, says whose cooldown is meant when somebody asks for that of an action
 	Alias func(a action.Action) action.Action
 	// Invalid, if set, tells an action that gcsim gives an error for at this moment
@@ -849,7 +852,13 @@ func (d *cooldown) pop() {
 }
 
 func (c *Char) ResetCD(a action.Action) {
-	a = c.of(a)
+	c.resetCD(c.of(a))
+	if a == action.ActionSkill && c.TwinSkill {
+		c.resetCD(SpecialSkill)
+	}
+}
+
+func (c *Char) resetCD(a action.Action) {
 	d := &c.cd[a]
 	if d.charges == 1+d.extra {
 		return
@@ -862,14 +871,20 @@ func (c *Char) ResetCD(a action.Action) {
 }
 
 func (c *Char) ReduceCD(a action.Action, n int) {
-	a = c.of(a)
+	c.reduceCD(c.of(a), n)
+	if a == action.ActionSkill && c.TwinSkill {
+		c.reduceCD(SpecialSkill, n)
+	}
+}
+
+func (c *Char) reduceCD(a action.Action, n int) {
 	d := &c.cd[a]
 	if d.charges == 1+d.extra {
 		return
 	}
 	left := d.started + d.queue[0] - c.S.F
 	if n >= left {
-		c.ResetCD(a)
+		c.resetCD(a)
 		return
 	}
 	d.queue[0] = left - n
