@@ -400,7 +400,7 @@ func (c *compiler) sure(x ast.Expr, sc *scope) (number, bool) {
 		if v.Value[0] == "keys" || v.Value[0] == "action" {
 			return c.constant(v.Value)(nil), true
 		}
-		if c.nobody(v.Value) {
+		if c.nobody(v.Value) || len(v.Value) == 1 && v.Value[0] == "airborne" && !c.s.stellarSwirl { // only a vortex throws anybody up here
 			return number{}, true
 		}
 	case *ast.UnaryExpr:
@@ -945,6 +945,16 @@ func (c *compiler) numField(path []string) numFn {
 	if path[0] == "keys" || path[0] == "action" || len(path) >= 2 && fixed[path[1]] {
 		return c.constant(path)
 	}
+	if len(path) == 3 && path[0] == "gadgets" && path[1] == "crystallizeshard" {
+		ele, ok := shardNames[path[2]]
+		if !ok {
+			Refuse("script: field %v", path)
+		}
+		return func(s *Sim) number { return number{ival: int64(s.shardsReady(ele))} }
+	}
+	if len(path) == 2 && path[0] == "status" && c.s.foreign(path[1]) { // of the field, not of a character
+		return func(*Sim) number { return number{} }
+	}
 	if len(path) == 3 && path[0] == "element" && path[1] == "t0" {
 		if k, ok := auraNames[path[2]]; ok {
 			return func(s *Sim) number { return number{fval: s.enemy.shown(k), isFloat: true} }
@@ -976,6 +986,10 @@ func (c *compiler) numField(path []string) numFn {
 	}
 	Refuse("script: field %v", path)
 	return nil
+}
+
+var shardNames = map[string]attributes.Element{
+	"all": attributes.NoElement, "pyro": attributes.Pyro, "hydro": attributes.Hydro, "electro": attributes.Electro, "cryo": attributes.Cryo,
 }
 
 var auraNames = map[string]aura{

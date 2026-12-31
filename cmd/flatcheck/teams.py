@@ -91,7 +91,7 @@ def num(t,d=0):
     if c in OWN and R.random()<.3: return f".{c}.{R.choice(OWN[c])}"
     if d>2 or x<.2: return str(R.choice([0,1,2,3,5,10,.5,2.5]))
     if x<.5: return f".{c}.{R.choice(NUM)}"
-    if x<.55: return R.choice([".stam",".keys.weapon.favoniuslance","is_even(rand()*10)",'pick_up_crystallize("any")'])
+    if x<.55: return R.choice([".stam",".keys.weapon.favoniuslance",".airborne",".status.bennettburst",".gadgets.crystallizeshard."+R.choice(["all","pyro","hydro","electro","cryo"]),"is_even(rand()*10)",'pick_up_crystallize("any")'])
     if x<.6: return R.choice(["rand()",".element.t0."+R.choice("pyro hydro electro dendro cryo quicken frozen".split())])
     if x<.68: return "f()"
     if x<.8: return f"val({num(t,d+1)}, {num(t,d+1)})"

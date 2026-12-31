@@ -136,6 +136,18 @@ func (s *Sim) oldShards() {
 	}
 }
 
+// shardsReady counts the shards of the element, or all, that somebody could pick up now.
+func (s *Sim) shardsReady(ele attributes.Element) int {
+	s.oldShards()
+	n := 0
+	for i := range s.shards {
+		if x := &s.shards[i]; (ele == attributes.NoElement || x.ele == ele) && s.F >= x.born+shardPickup {
+			n++
+		}
+	}
+	return n
+}
+
 // PickUp takes the oldest shard of the element, or of any, and says whether there was one.
 func (s *Sim) PickUp(ele attributes.Element, anyEle bool) bool {
 	s.oldShards()
