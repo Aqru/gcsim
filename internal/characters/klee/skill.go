@@ -106,6 +106,8 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
 	adjustedFrames := skillFrames
 	if release == 0 {
 		adjustedFrames = skillCanceledFrames
+	} else {
+		c.addCastSpark()
 	}
 
 	canQueueAfter := math.MaxInt
@@ -126,6 +128,11 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
 			c.Core.Log.NewEvent("attempted klee skill cancel without burst", glog.LogWarnings, -1)
 		}
 		particleCB := c.makeParticleCB()
+		badgeCB := c.makeBadgeCB(badgeSkillKey)
+		var bounceC2 info.AttackCBFunc
+		if c.IsHexerei {
+			bounceC2 = c.c2
+		}
 		for i := range bounceAttacks {
 			c.Core.QueueAttackWithSnap(
 				bounceAttacks[i].ai,
@@ -134,6 +141,8 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
 				bounceHitmarks[i]-cooldownDelay,
 				c.makeA1CB(),
 				particleCB,
+				badgeCB,
+				bounceC2,
 			)
 		}
 		for i := range mineAttacks {
@@ -142,6 +151,8 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
 				mineAttacks[i].snap,
 				combat.NewCircleHit(c.Core.Combat.Player(), c.Core.Combat.PrimaryTarget(), nil, 2),
 				mineHitmark-cooldownDelay,
+				c.makeA1CB(),
+				badgeCB,
 				c.c2,
 			)
 		}

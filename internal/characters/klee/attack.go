@@ -98,6 +98,9 @@ func (c *char) Attack(p map[string]int) (action.Info, error) {
 		Mult:       attack[c.NormalCounter][c.TalentLvlAttack()],
 	}
 
+	radius := attackRadius[c.NormalCounter]
+	extra := c.boomBoomExtra()
+
 	done := false
 	tryPerformAttack := func() {
 		if done {
@@ -109,12 +112,16 @@ func (c *char) Attack(p map[string]int) (action.Info, error) {
 				c.Core.Combat.Player(),
 				c.Core.Combat.PrimaryTarget(),
 				nil,
-				attackRadius[c.NormalCounter],
+				radius,
 			),
 			0,
 			travel,
 			c.makeA1CB(),
+			c.makeBadgeCB(badgeNormalKey),
 		)
+		if extra != nil {
+			extra(travel)
+		}
 		c.c1(travel)
 		done = true
 	}

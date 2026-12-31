@@ -17,7 +17,11 @@ var (
 	waveHitmarks = []int{186, 294, 401, 503, 610, 718}
 )
 
-const burstStart = 146
+const (
+	burstStart    = 146
+	burstDuration = 600 + burstStart
+	burstKey      = "kleeq"
+)
 
 func init() {
 	burstFrames = frames.InitAbilSlice(139) // Q -> N1/CA/E
@@ -42,8 +46,12 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 		CanBeDefenseHalted: true,
 		IsDeployable:       true,
 	}
+	// hits before the burst don't count towards the sequence that the burst keeps
+	c.Character.ResetNormalCounter()
+	c.addCastSpark()
+
 	// lasts 10 seconds, starts after 2.2 seconds maybe?
-	c.Core.Status.Add("kleeq", 600+burstStart)
+	c.Core.Status.Add(burstKey, burstDuration)
 
 	// every 1.8 second +on added shoots between 3 to 5, ignore the queue thing.. space it out .2 between each wave i guess
 
@@ -53,26 +61,37 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 		snap = c.Snapshot(&ai)
 	}, 100)
 
+	badgeCB := c.makeBadgeCB(badgeBurstKey)
 	for _, start := range waveHitmarks {
 		c.Core.Tasks.Add(func() {
 			// no more if burst has ended early
-			if c.Core.Status.Duration("kleeq") <= 0 {
+			if !c.burstActive() {
 				return
 			}
 			// wave 1 = 1
-			c.Core.QueueAttackWithSnap(ai, snap, combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 1.5), 0)
+			c.Core.QueueAttackWithSnap(ai, snap, combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 1.5), 0, badgeCB)
 			// wave 2 = 1 + 30% chance of 1
-			c.Core.QueueAttackWithSnap(ai, snap, combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 1.5), 12)
+			c.Core.QueueAttackWithSnap(ai, snap, combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 1.5), 12, badgeCB)
 			if c.Core.Rand.Float64() < 0.3 {
-				c.Core.QueueAttackWithSnap(ai, snap, combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 1.5), 12)
+				c.Core.QueueAttackWithSnap(ai, snap, combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 1.5), 12, badgeCB)
 			}
 			// wave 3 = 1 + 50% chance of 1
-			c.Core.QueueAttackWithSnap(ai, snap, combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 1.5), 24)
+			c.Core.QueueAttackWithSnap(ai, snap, combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 1.5), 24, badgeCB)
 			if c.Core.Rand.Float64() < 0.5 {
-				c.Core.QueueAttackWithSnap(ai, snap, combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 1.5), 24)
+				c.Core.QueueAttackWithSnap(ai, snap, combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 1.5), 24, badgeCB)
 			}
 		}, start)
 	}
+
+	c.burstSrc = c.Core.F
+	src := c.burstSrc
+	c.Core.Tasks.Add(func() {
+		// ended early or replaced by a new burst
+		if c.burstSrc != src {
+			return
+		}
+		c.onBurstEnd()
+	}, burstDuration)
 
 	// every 3 seconds add energy if c6
 	if c.Base.Cons >= 6 {
@@ -81,7 +100,7 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 		for i := burstStart + 180; i < burstStart+600; i += 180 {
 			c.Core.Tasks.Add(func() {
 				// no more if burst has ended early
-				if c.Core.Status.Duration("kleeq") <= 0 {
+				if !c.burstActive() {
 					return
 				}
 
@@ -94,15 +113,24 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 			}, i)
 		}
 
-		// add 10% pyro for 25s
+		// add 10% pyro for 25s; Hexerei: 50% for Klee
 		m := make([]float64, attributes.EndStatType)
 		m[attributes.PyroP] = .1
-		for _, x := range c.Core.Player.Chars() {
+		self := m
+		if c.IsHexerei {
+			self = make([]float64, attributes.EndStatType)
+			self[attributes.PyroP] = .5
+		}
+		for i, x := range c.Core.Player.Chars() {
+			val := m
+			if i == c.Index() {
+				val = self
+			}
 			x.AddStatMod(character.StatMod{
 				Base:         modifier.NewBaseWithHitlag("klee-c6", 1500),
 				AffectedStat: attributes.PyroP,
 				Amount: func() []float64 {
-					return m
+					return val
 				},
 			})
 		}
@@ -125,27 +153,24 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 func (c *char) onExitField() {
 	c.Core.Events.Subscribe(event.OnCharacterSwap, func(_ ...any) {
 		// check if burst is active
-		if c.Core.Status.Duration("kleeq") <= 0 {
+		if !c.burstActive() {
 			return
 		}
-		c.Core.Status.Delete("kleeq")
+		c.Core.Status.Delete(burstKey)
+		c.ResetNormalCounter()
 
-		if c.Base.Cons >= 4 {
-			// blow up
-			ai := info.AttackInfo{
-				ActorIndex:         c.Index(),
-				Abil:               "Sparkly Explosion (C4)",
-				AttackTag:          attacks.AttackTagNone,
-				ICDTag:             attacks.ICDTagNone,
-				ICDGroup:           attacks.ICDGroupDefault,
-				StrikeType:         attacks.StrikeTypeDefault,
-				Element:            attributes.Pyro,
-				Durability:         50,
-				Mult:               5.55,
-				CanBeDefenseHalted: true,
-				IsDeployable:       true,
-			}
-			c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 5), 0, 0)
-		}
+		c.burstSrc = -1
+		c.c4(false)
 	}, "klee-exit")
+}
+
+// the burst ran its full duration, so Klee is still on field
+func (c *char) onBurstEnd() {
+	// a sequence kept through another action ends together with the burst
+	if c.Core.Player.CurrentState() != action.NormalAttackState {
+		c.ResetNormalCounter()
+	}
+	if c.IsHexerei {
+		c.c4(true)
+	}
 }

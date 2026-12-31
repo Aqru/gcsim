@@ -11,6 +11,8 @@ import (
 type char struct {
 	*tmpl.Character
 	c1Chance float64
+	sparks   int
+	burstSrc int
 }
 
 func NewChar(s *core.Core, w *character.CharWrapper, p info.CharacterProfile) error {
@@ -43,7 +45,7 @@ func (c *char) Init() error {
 
 func (c *char) ActionStam(a action.Action, p map[string]int) float64 {
 	if a == action.ActionCharge {
-		if c.StatusIsActive(a1SparkKey) {
+		if c.hasSpark() {
 			return 0
 		}
 		return 50
