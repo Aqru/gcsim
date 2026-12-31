@@ -19,6 +19,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.NormalHits = normalHitNum
 	c.N0Xingqiu = 7
 	cons, asc := c.Cons, c.Base.Ascension
+	rev := c.Switch("revelation")
 	st := flat.Keep(s, &struct {
 		used, c6 int
 		snap     attributes.Stats // of the heals
@@ -37,6 +38,9 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		swirl       = s.RadianceSwirl()
 	)
 	radiance := func() radianceState {
+		if !rev {
+			return radianceNone
+		}
 		if c.StatusIsActive(field) {
 			return radianceStellarConduct
 		}
@@ -115,7 +119,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 
 	// skill
 	particle := func(*flat.Hit) {
-		if !c.StatusIsActive(partICD) {
+		if rev && !c.StatusIsActive(partICD) {
 			c.AddStatus(partICD, 6*60, true)
 			s.QueueParticle(2, attributes.Cryo, c.ParticleDelay)
 		}
@@ -185,7 +189,9 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	})
 	setCD := flat.Fn(func(int) {
 		c.SetCD(action.ActionSkill, 1800)
-		c.ReduceCD(action.ActionSkill, 15*60)
+		if rev {
+			c.ReduceCD(action.ActionSkill, 15*60)
+		}
 	})
 	c.Skill = func(flat.Params) flat.Anim {
 		c.AddStatus(herald, 15*60+1, false)
@@ -230,7 +236,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		if radiance() == radianceStellarConduct {
 			s.QueueAttack(&aiStellar, burstHitmark, burstHitmark)
 		}
-		if cons >= 6 {
+		if rev && cons >= 6 {
 			c.AddStatus(c6, 12*60, true)
 			st.c6 = 4
 		}
@@ -241,7 +247,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 
 	return func() {
 		s.OnEnemyHit(func(h *flat.Hit) {
-			if s.Active() != h.ActorIndex {
+			if !rev || s.Active() != h.ActorIndex {
 				return
 			}
 			switch h.AttackTag {
@@ -261,7 +267,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			}
 			s.Heal(c.Index, h.ActorIndex, burstHealFlat[c.TalentBurst()]+c.TotalAtk()*burstHealPer[c.TalentBurst()], c.Stat(attributes.Heal))
 			*talismanICD = int32(s.F + 60)
-			if cons < 4 {
+			if !rev || cons < 4 {
 				return
 			}
 			who, low := c.Index, c.HPRatio()
@@ -273,6 +279,9 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			s.Heal(c.Index, who, 1.8*c.TotalAtk(), c.Stat(attributes.Heal))
 		})
 		for _, x := range s.Chars {
+			if !rev {
+				break
+			}
 			x.AddReactBonusMod(s.Key("qiqi-revelation-ssc"), -1, false, func(ai *flat.Info) float64 {
 				switch ai.AttackTag {
 				case attacks.AttackTagDirectStellarConduct, attacks.AttackTagSuperconductDamage:
@@ -325,6 +334,9 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 					h.Stats[attributes.DmgP] += .15
 				}
 			})
+			if !rev {
+				return
+			}
 			c.AddStatMod(flat.StatMod{Key: s.Key(c2Key + "-radiance"), Dur: -1, Stat: attributes.ATKP, Fn: func() float64 {
 				if radiance() == radianceNone {
 					return 0

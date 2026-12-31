@@ -16,6 +16,7 @@ import (
 func init() { flat.RegisterChar(keys.Diona, newFlat, "a56e0c714951e914") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
+	rev := c.Switch("revelation")
 	c.EnergyMax = 80
 	c.NormalHits = normalHitNum
 	c.N0Xingqiu = 9
@@ -153,7 +154,9 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	}
 	setCD := flat.Fn(func(cd int) {
 		c.SetCD(action.ActionSkill, cd)
-		c.AddStatus(revSkill, 20*60, true)
+		if rev {
+			c.AddStatus(revSkill, 20*60, true)
+		}
 	})
 	extra := 1.0
 	if cons >= 2 {
@@ -224,6 +227,9 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		} else {
 			x.AddHealBonusMod(c6Heal, 120, true, healBonus)
 		}
+		if !rev {
+			return
+		}
 		if c.StatusIsActive(field) {
 			x.AddReactBonusMod(c6SSC, 120, true, ssc)
 		} else if c.StatusIsActive(swirl) {
@@ -259,15 +265,17 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	return func() {
 		aiRev := aiPaw
 		aiRev.Abil = "Icy Paw (Revelation)"
-		s.OnReact(func(*flat.Hit) {
-			if !c.StatusIsActive(revSkill) || c.StatusIsActive(revICD) {
-				return
-			}
-			c.AddStatus(revICD, 3.5*60, true)
-			for i := range 3 {
-				s.QueueAttack(&aiRev, 0, st.travel+i)
-			}
-		}, flat.StellarSwirl, flat.SwirlCryo, flat.Superconduct, flat.StellarConduct)
+		if rev {
+			s.OnReact(func(*flat.Hit) {
+				if !c.StatusIsActive(revSkill) || c.StatusIsActive(revICD) {
+					return
+				}
+				c.AddStatus(revICD, 3.5*60, true)
+				for i := range 3 {
+					s.QueueAttack(&aiRev, 0, st.travel+i)
+				}
+			}, flat.StellarSwirl, flat.SwirlCryo, flat.Superconduct, flat.StellarConduct)
+		}
 		if asc >= 1 {
 			s.AddStamPercentMod(func(action.Action) float64 {
 				if s.ShieldOf(shield.DionaSkill) != nil {
@@ -283,7 +291,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 				}
 			})
 		}
-		if cons >= 6 {
+		if cons >= 6 && rev {
 			c.AddStatMod(flat.StatMod{Key: c6HP, Dur: -1, Stat: attributes.HPP, Val: .25})
 		}
 	}

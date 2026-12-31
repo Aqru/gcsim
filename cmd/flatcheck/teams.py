@@ -20,8 +20,10 @@ if os.environ.get("GEAR"):
 if os.environ.get("WEAPONS"):
     W={k:[x for x in v if x in os.environ["WEAPONS"].split()] or v for k,v in W.items()}
 HOLD=dict(illuga=["[hold=1]"],escoffier=["[travel=1]","[travel=20]"],anastasya=["[hold=1]"],mitya=["[hold=1]"],yumemizukimizuki=["[travel=5]","[skip_ticks=2]","[travel=130,skip_ticks=1]"],luminecryo=["[travel=3]"],aethercryo=["[travel=20]"],rosaria=["[nobehind=1]"],jean=["[hold=1]","[hold=60]","[hold=90]"],tighnari=["[travel=12]"],mavuika=["[hold=1]"],diona=["[hold=1]","[hold=1]","[travel=15]"],dori=["[travel=20]"],shenhe=["[hold=1]"],zhongli=["[hold=1]","[hold=1]","[hold_nostele=1]"],mona=["[hold=1]"],ororon=["[travel=5]"],chevreuse=["[hold=1]","[hold=1]","[hold=40]"],kazuha=["[hold=1]","[glide_cancel=1]","[hold=1,glide_cancel=1]"],odette=["[hold=1]"],sandrone=["[travel=3]"],alyosha=["[hold=1]"],nahida=["[hold=1]","[hold=60]","[hold=300]"],bennett=["[hold=1]","[hold=2]","[hold_c4=1]"])
+UPGRADES=dict(hexerei="fischl mona sucrose nicole durin".split(),revelation="diona yumemizukimizuki qiqi wriothesley yaemiko".split())
 def params(c):
     o=[]
+    up=[u+"=%d"%R.choice([0,0,0,1]) for u,cs in UPGRADES.items() if c in cs and R.random()<.5]
     if R.random()<.15: o.append("start_energy=%d"%R.choice([0,0,0,20,60,100,300]))
     if R.random()<.2: o+=["abyss_dmg_%s=%d"%(x,R.choice([10,20,35,75])) for x in R.sample(["normal","skill","burst"],R.randint(1,3))]
     if R.random()<.1: o.append("abyss_cdr=%d"%R.choice([10,15,30]))
@@ -30,7 +32,8 @@ def params(c):
     if R.random()<.1: o.append("abyss_swirl=75,abyss_swirl_dur=%d"%R.choice([120,240]))
     if R.random()<.07: o.append("theater_vaporize=25,theater_vaporize_sec=%d"%R.choice([3,6]))
     if R.random()<.1: e=R.choice("pyro hydro electro cryo".split()); o.append("theater_crystal_%s=20,theater_crystal_%s_sec=%d,theater_crystal_%s_pick=%d"%(e,e,R.choice([5,10]),e,R.choice([0,3,8])))
-    return " +params=[%s]"%",".join(o) if o and SEASON else ""
+    o=(o if SEASON else [])+up
+    return " +params=[%s]"%",".join(o) if o else ""
 def char(c):
     L=R.choice([1,20,40,50,60,70,80,90]); M=R.choice([m for m in(20,40,50,60,70,80,90) if m>=L][:2])
     o=[f"{c} char lvl={L}/{M} cons={R.choice([0,1,2,3,4,5,6,6])} talent={R.randint(1,10)},{R.randint(1,10)},{R.randint(1,10)}{R.choice(['']*6+[' start_hp%%=%d'%R.choice([1,20,35,50,70])])}{params(c)};",

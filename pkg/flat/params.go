@@ -20,6 +20,15 @@ func (c *Char) Param(name string) (int, bool) {
 	return v, ok
 }
 
+// Switch is a param that turns an upgrade off with 0; the upgrade is on without it.
+func (c *Char) Switch(name string) bool {
+	v, ok := c.Param(name)
+	if ok && v != 0 && v != 1 {
+		Refuse("%v %v=%v", c.Base.Key, name, v)
+	}
+	return !ok || v == 1
+}
+
 // startEnergy fills everybody up, or as far as start_energy says.
 func (s *Sim) startEnergy(profiles []info.CharacterProfile) {
 	for i, c := range s.Chars {
