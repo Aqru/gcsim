@@ -192,10 +192,10 @@ func (s *Sim) Absorb(at *Pattern, ele ...attributes.Element) attributes.Element 
 	return attributes.NoElement
 }
 
-// Decoy is a thing on the ground that attacks hit, as Lynette's box. It has no aura and takes no damage.
+// Decoy is a thing on the ground that attacks hit, as Lynette's box. Any aura is its own business, and it takes no damage.
 type Decoy struct {
 	Body  *info.Circle
-	Hit   func(ele attributes.Element) // with an element that got through the icd of the decoy
+	Hit   func(h *Hit, ele attributes.Element) // with an element that got through the icd of the decoy
 	s     *Sim
 	on    bool
 	born  int
@@ -229,11 +229,31 @@ func (d *Decoy) Ticks() int {
 	return n
 }
 
+// Quicken, Bloom and Burn are what the reactions of a decoy with a dendro aura do to others. It has no ticks of burning.
+func (d *Decoy) Quicken(h *Hit) { d.s.emit(OtherQuicken, h) }
+
+func (d *Decoy) Bloom(h *Hit) {
+	s := d.s
+	s.coreFrom = d.Body
+	s.After(s.fnCore, h.ActorIndex|coreOther, coreDelay)
+	if s.bloomed() == LunarBloom {
+		s.emit(OtherLunarBloom, h)
+	} else {
+		s.emit(OtherBloom, h)
+	}
+}
+
+func (d *Decoy) Burn(h *Hit) {
+	d.s.emit(OtherBurning, h)
+	ai := burnInfo(h.ActorIndex)
+	d.s.reactionInfo(&ai, 0.25) // of no use, but it forgets the bonuses that are over
+}
+
 func (s *Sim) hitDecoys(h *Hit, ele attributes.Element, dur float64) {
 	for _, d := range s.decoys {
 		if d.on && (h.At.circle != nil && d.Body.IntersectCircle(*h.At.circle) || h.At.rect != nil && d.Body.IntersectRectangle(*h.At.rect)) &&
 			dur*d.icd.willApply(s, h.ICDTag, h.ICDGroup, h.ActorIndex) > 0 {
-			d.Hit(ele)
+			d.Hit(h, ele)
 		}
 	}
 }

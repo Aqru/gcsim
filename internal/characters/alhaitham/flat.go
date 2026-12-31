@@ -232,7 +232,25 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		return flat.AbilAnim(chargeFrames, chargeHitmarks[len(chargeHitmarks)-1], action.ChargeAttackState)
 	}
 
-	// plunge, after a held skill only
+	// the plunge under the burst of Xianyun
+	land := func(h *flat.Hit) {
+		if a1 != nil {
+			a1(h)
+		}
+		project(h)
+	}
+	low, high := c.Plunges(flat.AirPlunge{
+		// gcsim has the frames of his own plunge for the low one
+		Low:     flat.Fall{Frames: lowPlungeFramesAL, Hitmark: lowPlungeHitmarkXY, CanQueue: lowPlungeFramesAL[action.ActionDash], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[c.TalentAttack()]},
+		High:    flat.Fall{Frames: highPlungeFramesXY, Hitmark: highPlungeHitmarkXY, CanQueue: highPlungeFramesXY[action.ActionDash], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[c.TalentAttack()]},
+		Touch:   collision[c.TalentAttack()],
+		TouchAt: collisionHitmarkXY,
+		TouchY:  1,
+		Change:  func(*flat.Info) flat.CB { return land },
+	})
+	c.HighPlunge = high
+
+	// his own plunge, after a held skill only
 	aiPlunge := flat.Info{
 		ActorIndex: c.Index,
 		Abil:       "Low Plunge Attack",
@@ -252,6 +270,9 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	errPlunge := errors.New("low_plunge can only be used while airborne or after hold skill")
 	c.LowPlunge = func(p flat.Params) flat.Anim {
 		if _, a := s.LastAction(); a != action.ActionSkill || s.LastParams()["hold"] != 1 {
+			if c.Lands() {
+				return low(p)
+			}
 			s.Fail(errPlunge)
 			return flat.Anim{}
 		}

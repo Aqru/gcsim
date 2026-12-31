@@ -1055,6 +1055,20 @@
    "tighnari"
   ]
  },
+ "characters/traveler/anemo/aether": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "aetheranemo"
+  ]
+ },
+ "characters/traveler/anemo/lumine": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "lumineanemo"
+  ]
+ },
  "characters/traveler/cryo/aether": {
   "kind": "char",
   "class": "sword",
@@ -1067,6 +1081,76 @@
   "class": "sword",
   "names": [
    "luminecryo"
+  ]
+ },
+ "characters/traveler/dendro/aether": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "aetherdendro"
+  ]
+ },
+ "characters/traveler/dendro/lumine": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "luminedendro"
+  ]
+ },
+ "characters/traveler/electro/aether": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "aetherelectro"
+  ]
+ },
+ "characters/traveler/electro/lumine": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "lumineelectro"
+  ]
+ },
+ "characters/traveler/geo/aether": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "aethergeo"
+  ]
+ },
+ "characters/traveler/geo/lumine": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "luminegeo"
+  ]
+ },
+ "characters/traveler/hydro/aether": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "aetherhydro"
+  ]
+ },
+ "characters/traveler/hydro/lumine": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "luminehydro"
+  ]
+ },
+ "characters/traveler/pyro/aether": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "aetherpyro"
+  ]
+ },
+ "characters/traveler/pyro/lumine": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "luminepyro"
   ]
  },
  "characters/valeriy": {

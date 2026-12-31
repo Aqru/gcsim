@@ -307,6 +307,48 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		s.QueueAttack(&aiCharge, chargeHitmark, chargeHitmark)
 		return flat.AbilAnim(chargeFrames, chargeHitmark, action.ChargeAttackState)
 	}
+	// the plunge under the burst of Xianyun
+	low, high := c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionDash], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[c.TalentAttack()]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionDash], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[c.TalentAttack()]},
+		Touch:   collision[c.TalentAttack()],
+		TouchAt: collisionHitmark,
+		TouchY:  1,
+		Edit:    func(ai *flat.Info) { ai.UseDef = true },
+	})
+	_, highE := c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionDash], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[c.TalentAttack()]},
+		High:    flat.Fall{Frames: skillHighPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: skillHighPlungeFrames[action.ActionDash], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[c.TalentAttack()]},
+		Touch:   collision[c.TalentAttack()],
+		TouchAt: skillCollisionHitmark,
+		TouchY:  1,
+		Edit: func(ai *flat.Info) {
+			ai.UseDef = true
+			ai.Element, ai.IgnoreInfusion, ai.ExtraTag = attributes.Geo, true, attacks.AttackTagNightsoul
+		},
+		Change: func(*flat.Info) flat.CB { return onRoller },
+	})
+	landed := flat.Fn(func(int) { removed(action.Idle) })
+	errLow := errors.New("xilonen cannot low_plunge while in nightsoul blessing")
+	c.LowPlunge = func(p flat.Params) flat.Anim {
+		if skating() {
+			s.Fail(errLow)
+			return flat.Anim{}
+		}
+		a := low(p)
+		s.After(landed, 0, lowPlungeHitmark)
+		return a
+	}
+	c.HighPlunge = func(p flat.Params) flat.Anim {
+		f := high
+		if skating() {
+			f = highE
+		}
+		a := f(p)
+		s.After(landed, 0, highPlungeHitmark)
+		return a
+	}
+
 	dash, jump := c.Dash, c.Jump
 	c.Dash = func(p flat.Params) flat.Anim {
 		if skating() {
@@ -482,6 +524,8 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			}
 			s.OnUse(action.ActionAttack, start)
 			s.OnUse(action.ActionDash, start)
+			s.OnUse(action.ActionLowPlunge, start)
+			s.OnUse(action.ActionHighPlunge, start)
 		}
 		s.OnSwap(func(prev, _ int) {
 			if prev == c.Index {

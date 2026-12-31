@@ -23,6 +23,10 @@ func (s *Sim) AddDroplet(kind info.GadgetTyp, off info.Point, from, to float64) 
 	p := s.Player()
 	pos := info.CalcRandomPointFromCenter(info.CalcOffsetPoint(p.Pos(), off, p.Direction()), from, to, s.Rand)
 	n, same, first := 0, 0, -1
+	most, life := MaxDroplets, dropletLife
+	if kind == info.GadgetTypSourcewaterDropletHydroTrav { // gcsim adds each of these twice, and so it counts and ages twice
+		most, life = most/2, life/2
+	}
 	for _, d := range s.droplets[:s.dropletN] {
 		if d.over <= s.F {
 			continue
@@ -36,19 +40,23 @@ func (s *Sim) AddDroplet(kind info.GadgetTyp, off info.Point, from, to float64) 
 		s.droplets[n] = d
 		n++
 	}
-	if same == MaxDroplets {
+	if same == most {
 		copy(s.droplets[first:n], s.droplets[first+1:n])
 		n--
 	}
-	s.droplets[n] = droplet{pos, s.F + dropletLife, kind}
+	s.droplets[n] = droplet{pos, s.F + life, kind}
 	s.dropletN = n + 1
 }
 
 // Droplets adds to at the numbers of the droplets in the area. They hold until the next AddDroplet.
+// One of the hydro Traveler is there twice, and whoever takes both gets paid for both.
 func (s *Sim) Droplets(at []int, in func(info.Point) bool) []int {
 	for i := range s.dropletN {
 		if d := &s.droplets[i]; d.over > s.F && in(d.pos) {
 			at = append(at, i)
+			if d.kind == info.GadgetTypSourcewaterDropletHydroTrav {
+				at = append(at, i)
+			}
 		}
 	}
 	return at

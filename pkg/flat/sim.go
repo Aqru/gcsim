@@ -107,6 +107,7 @@ type state struct {
 	scratch  attributes.Stats
 	lures    []*Lure
 	decoys   []*Decoy
+	coreFrom *info.Circle // the decoy that blooms
 	self     [attributes.Physical + 1]selfAura
 	dashCD   int
 	dashLock bool
@@ -143,7 +144,8 @@ type state struct {
 	lunar      lunar
 	ticked     int // the last frame gadgets ticked in
 	gadgets    int32
-	droplets   [2 * MaxDroplets]droplet
+	bound      int // how many of built count for the limit, the first ones
+	droplets   [3 * MaxDroplets]droplet
 	dropletN   int
 	otherSwirl attributes.Element
 	hurtBy     attacks.AttackTag
@@ -223,6 +225,11 @@ const (
 	LunarBloom
 	LunarCrystallize
 	OtherSwirl // of what the player wears or a lure carries: the enemy has no part in it
+	// the same of a decoy with an aura
+	OtherQuicken
+	OtherBloom
+	OtherLunarBloom
+	OtherBurning
 	nReact
 )
 
@@ -237,7 +244,7 @@ var AnyReaction = func() (r []React) {
 // EnemyReaction is AnyReaction without those that happen to something else.
 var EnemyReaction = func() (r []React) {
 	for _, x := range AnyReaction {
-		if x != Hyperbloom && x != Burgeon && x != OtherSwirl {
+		if x != Hyperbloom && x != Burgeon && x < OtherSwirl {
 			r = append(r, x)
 		}
 	}

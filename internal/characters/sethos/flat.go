@@ -265,7 +265,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			st.refunded = st.cast
 			c.AddEnergy(skillEnergyRegen)
 			c2Stack(regaining)
-		}, flat.Overload, flat.ElectroCharged, flat.LunarCharged, flat.Superconduct, flat.StellarConduct, flat.SwirlElectro, flat.Hyperbloom, flat.Quicken, flat.Aggravate)
+		}, flat.Overload, flat.ElectroCharged, flat.LunarCharged, flat.Superconduct, flat.StellarConduct, flat.SwirlElectro, flat.Hyperbloom, flat.Quicken, flat.OtherQuicken, flat.Aggravate)
 		if asc >= 4 {
 			a4(0)
 		}

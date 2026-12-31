@@ -608,6 +608,7 @@ type seed struct {
 	big    bool  // bountiful: bursts early and reacts to nothing
 	dud    bool  // a Seed of Deceit, see PlantSeeds; big too
 	self   bool  // the explosion reaches the player
+	miss   bool  // and not the enemy
 	place  int32 // in the order in which gadgets tick
 }
 
@@ -619,12 +620,18 @@ func (c *seed) arg(char int) int {
 	if c.big {
 		char |= coreBig
 	}
+	if c.miss {
+		char |= coreMiss
+	}
 	return char
 }
 
 const (
 	coreSelf = 1 << 8
 	coreBig  = 1 << 9
+	// coreOther is a core that comes from a decoy
+	coreOther = 1 << 10
+	coreMiss  = 1 << 11
 )
 
 func (s *Sim) reactionPatterns() {
@@ -640,6 +647,9 @@ func (s *Sim) reactionPatterns() {
 
 func (s *Sim) addCore(char int) {
 	t := s.Target().Shape().(*info.Circle)
+	if char&coreOther != 0 {
+		char, t = char&^coreOther, s.coreFrom
+	}
 	r := t.Radius() + 0.5
 	p := info.CalcRandomPointFromCenter(t.Pos(), r, r, s.Rand)
 	if len(s.cores) == maxCores {
@@ -652,8 +662,10 @@ func (s *Sim) addCore(char int) {
 	if big {
 		life, r = 0.4*60, 6.5
 	}
-	self, _ := s.Player().AttackWillLand(info.AttackPattern{Shape: info.NewCircle(p, r, info.DefaultDirection(), 360)})
-	s.cores = append(s.cores, seed{info.NewCircle(p, 2, info.DefaultDirection(), 360), s.F, char, life, big, false, self, s.newGadget()})
+	blast := info.AttackPattern{Shape: info.NewCircle(p, r, info.DefaultDirection(), 360)}
+	self, _ := s.Player().AttackWillLand(blast)
+	hits, _ := s.Target().AttackWillLand(blast)
+	s.cores = append(s.cores, seed{info.NewCircle(p, 2, info.DefaultDirection(), 360), s.F, char, life, big, false, self, !hits, s.newGadget()})
 	for _, f := range s.on.core {
 		f()
 	}
@@ -750,7 +762,10 @@ func (s *Sim) hitCores(h *Hit) {
 	}
 }
 
-func (s *Sim) coreHit(char int, tag attacks.AttackTag, icd attacks.ICDTag, abil info.ReactionType, mult float64, self bool) {
+var nowhere = &Pattern{miss: true}
+
+func (s *Sim) coreHit(arg int, tag attacks.AttackTag, icd attacks.ICDTag, abil info.ReactionType, mult float64, self bool) {
+	char := arg & (coreSelf - 1)
 	ai := Info{
 		ActorIndex:       char,
 		Element:          attributes.Dendro,
@@ -761,8 +776,12 @@ func (s *Sim) coreHit(char int, tag attacks.AttackTag, icd attacks.ICDTag, abil 
 		Abil:             string(abil),
 		IgnoreDefPercent: 1,
 	}
+	if arg&coreMiss != 0 {
+		ai.At = nowhere
+	}
 	em := s.reactionInfo(&ai, mult)
 	s.reactionHit(&ai, em, s.Chars[char].Base.Level, 0)
+	ai.At = nil
 	ai.FlatDmg = 0.02 * ai.FlatDmg
 	s.hitPlayer(&ai, self)
 }
@@ -772,15 +791,15 @@ func (s *Sim) bloom(arg int) {
 	if arg&coreBig != 0 {
 		icd = attacks.ICDTagBountifulCoreDamage
 	}
-	s.coreHit(arg&(coreSelf-1), attacks.AttackTagBloom, icd, info.ReactionTypeBloom, 2, arg&coreSelf != 0)
+	s.coreHit(arg, attacks.AttackTagBloom, icd, info.ReactionTypeBloom, 2, arg&coreSelf != 0)
 }
 
 func (s *Sim) hyperbloom(arg int) {
-	s.coreHit(arg&^coreSelf, attacks.AttackTagHyperbloom, attacks.ICDTagHyperbloomDamage, info.ReactionTypeHyperbloom, 3, s.self1)
+	s.coreHit(arg&^coreMiss, attacks.AttackTagHyperbloom, attacks.ICDTagHyperbloomDamage, info.ReactionTypeHyperbloom, 3, s.self1)
 }
 
 func (s *Sim) burgeon(arg int) {
-	s.coreHit(arg&^coreSelf, attacks.AttackTagBurgeon, attacks.ICDTagBurgeonDamage, info.ReactionTypeBurgeon, 3, arg&coreSelf != 0)
+	s.coreHit(arg, attacks.AttackTagBurgeon, attacks.ICDTagBurgeonDamage, info.ReactionTypeBurgeon, 3, arg&coreSelf != 0)
 }
 
 // hitPlayer is the part of a reaction that hits the active character.
@@ -868,8 +887,14 @@ func (a *auras) attachFuel(dur, mult float64, src int) {
 
 func (s *Sim) burnDmg(h *Hit) {
 	e := &s.enemy
-	e.burnAtk = Info{
-		ActorIndex:       h.ActorIndex,
+	e.burnAtk = burnInfo(h.ActorIndex)
+	e.burnAtk.At = s.near1
+	e.burnEM, e.burnLvl = s.reactionInfo(&e.burnAtk, 0.25), s.Chars[h.ActorIndex].Base.Level
+}
+
+func burnInfo(char int) Info {
+	return Info{
+		ActorIndex:       char,
 		Abil:             string(info.ReactionTypeBurning),
 		AttackTag:        attacks.AttackTagBurningDamage,
 		ICDTag:           attacks.ICDTagBurningDamage,
@@ -878,9 +903,7 @@ func (s *Sim) burnDmg(h *Hit) {
 		Element:          attributes.Pyro,
 		Durability:       25,
 		IgnoreDefPercent: 1,
-		At:               s.near1,
 	}
-	e.burnEM, e.burnLvl = s.reactionInfo(&e.burnAtk, 0.25), s.Chars[h.ActorIndex].Base.Level
 }
 
 func (s *Sim) burnTick(arg int) {

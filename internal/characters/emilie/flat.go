@@ -142,6 +142,14 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		swing(&charges, chargeHitmark)
 		return flat.AbilAnim(chargeFrames, chargeHitmark, action.ChargeAttackState)
 	}
+	// the plunge under the burst of Xianyun
+	c.LowPlunge, c.HighPlunge = c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionBurst], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[c.TalentAttack()]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionBurst], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[c.TalentAttack()]},
+		Touch:   collision[c.TalentAttack()],
+		TouchAt: collisionHitmark,
+		TouchY:  1,
+	})
 
 	// the case: of the skill at place 0, of the burst at 1
 	var smells, inBurst [2]bool

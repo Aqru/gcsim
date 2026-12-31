@@ -214,6 +214,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		At:         s.Pattern(combat.NewCircleHitOnTarget(s.Player(), info.Point{Y: 1}, lowPlungeRadius)),
 	}
 	errPlunge := errors.New("low_plunge can only be used after hold skill")
+	c.Flies = true // no plunge under the burst of Xianyun either
 	c.LowPlunge = func(flat.Params) flat.Anim {
 		if _, last := s.LastAction(); last != action.ActionSkill || s.LastParams()["hold"] < 1 {
 			s.Fail(errPlunge)

@@ -281,6 +281,39 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		s.QueueAttack(&aiCharge, 0, chargeHitmark)
 		return flat.AbilAnim(chargeFrames, chargeHitmark, action.ChargeAttackState)
 	}
+	// the plunge under the burst of Xianyun
+	low, high := c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionSkill], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[c.TalentAttack()]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionSkill], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[c.TalentAttack()]},
+		Touch:   collision[c.TalentAttack()],
+		TouchAt: collisionHitmark,
+		TouchY:  1,
+	})
+	lowB, highB := c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFramesB, Hitmark: lowPlungeHitmarkB, CanQueue: lowPlungeFramesB[action.ActionSkill], Radius: lowPlungeRadiusB, Poise: lowPlungePoiseDMGB, Mult: lowPlungeB[c.TalentBurst()]},
+		High:    flat.Fall{Frames: highPlungeFramesB, Hitmark: highPlungeHitmarkB, CanQueue: highPlungeFramesB[action.ActionSkill], Radius: highPlungeRadiusB, Poise: highPlungePoiseDMGB, Mult: highPlungeB[c.TalentBurst()]},
+		Touch:   collisionB[c.TalentBurst()],
+		TouchAt: collisionHitmarkB,
+		TouchY:  1,
+		Edit: func(ai *flat.Info) {
+			ai.Element, ai.IgnoreInfusion = attributes.Electro, true
+			if ai.Durability > 0 {
+				ai.Abil += " (Pactsworn Pathclearer)"
+			}
+		},
+	})
+	c.LowPlunge = func(p flat.Params) flat.Anim {
+		if inBurst() {
+			return lowB(p)
+		}
+		return low(p)
+	}
+	c.HighPlunge = func(p flat.Params) flat.Anim {
+		if inBurst() {
+			return highB(p)
+		}
+		return high(p)
+	}
 
 	// what the burst and, with the revelation, the skill begin
 	var endseer flat.Fn

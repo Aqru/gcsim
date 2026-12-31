@@ -44,7 +44,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	ns.Max = 40
 	c.Check = func(a action.Action, p flat.Params) {
 		for k := range p {
-			if a != action.ActionHighPlunge || k != "collision" {
+			if a != action.ActionHighPlunge && a != action.ActionLowPlunge || k != "collision" {
 				flat.Refuse("varesa %v[%v]", a, k)
 			}
 		}
@@ -244,34 +244,57 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		onC4 = func(*flat.Hit) { c.DeleteStatus(c4) }
 	}
 
-	// plunge
-	aiPlunge := hit("High Plunge", attacks.AttackTagPlunge, attacks.ICDTagNone, attacks.StrikeTypeDefault, highPlunge[c.TalentAttack()], at(1, []float64{highPlungeRadius}))
-	aiPlunge.HitlagFactor = 0.1
-	aiFiery := aiPlunge
-	aiFiery.Abil = "Fiery Passion High Plunge"
-	aiFiery.Mult = fieryHighPlunge[c.TalentAttack()]
-	aiFall := aiPlunge
-	aiFall.Abil = "Plunge Collision"
+	// plunge: after a charge, and low and high ones after a jump that Xianyun has made higher; each without the blessing and with it
+	type landing struct {
+		ai      flat.Info
+		hitmark int
+		anim    flat.Anim
+	}
+	plunge := func(abil string, mult, r float64, hitmark int, frames []int) landing {
+		x := landing{hit(abil, attacks.AttackTagPlunge, attacks.ICDTagNone, attacks.StrikeTypeDefault, mult, at(1, []float64{r})), hitmark, flat.AbilAnim(frames, frames[action.ActionDash], action.PlungeAttackState)}
+		x.ai.HitlagFactor = 0.1
+		x.anim.OnRemoved = removed
+		return x
+	}
+	// the walk after it depends on the blessing of that moment
+	walks := func(x landing, frames []int, walk int) landing {
+		x.anim.Fn = func(next action.Action) int {
+			if next == action.ActionWalk && !ns.HasBlessing() {
+				return walk
+			}
+			return frames[next]
+		}
+		return x
+	}
+	lvl := c.TalentAttack()
+	const low, fieryLow, high, fieryHigh = "Low Plunge", "Fiery Passion Low Plunge", "High Plunge", "Fiery Passion High Plunge"
+	afterCharge := [2]landing{
+		plunge(high, highPlunge[lvl], highPlungeRadius, highPlungeHitmark, highPlungeFrames),
+		plunge(fieryHigh, fieryHighPlunge[lvl], highPlungeRadius, fieryHighPlungeHitmark, fieryHighPlungeFrames),
+	}
+	fromHigh := [2]landing{
+		walks(plunge(high, highPlunge[lvl], highPlungeRadius, xianyunHighPlungeHitmark, xianyunHighPlungeFrames), xianyunHighPlungeFrames, xianyunHighPlungeNonNSWalk),
+		plunge(fieryHigh, fieryHighPlunge[lvl], highPlungeRadius, xianyunFieryHighPlungeHitmark, xianyunFieryHighPlungeFrames),
+	}
+	fromLow := [2]landing{
+		walks(plunge(low, lowPlunge[lvl], lowPlungeRadius, xianyunLowPlungeHitmark, xianyunLowPlungeFrames), xianyunLowPlungeFrames, xianyunLowPlungeNonNSWalk),
+		plunge(fieryLow, fieryLowPlunge[lvl], lowPlungeRadius, xianyunFieryLowPlungeHitmark, xianyunFieryLowPlungeFrames),
+	}
+	aiFall := hit("Plunge Collision", attacks.AttackTagPlunge, attacks.ICDTagNone, attacks.StrikeTypeDefault, collision[lvl], combat.NewCircleHitOnTarget(s.Player(), nil, 1))
 	aiFall.ExtraTag = attacks.AttackTagNone
 	aiFall.Durability = 0
-	aiFall.Mult = collision[c.TalentAttack()]
 	aiFall.HitlagFactor = 0.02
-	aiFall.At = s.Pattern(combat.NewCircleHitOnTarget(s.Player(), nil, 1))
 	spendAll := flat.Fn(func(int) { ns.Consume(ns.Points()) })
-	errPlunge := errors.New("high_plunge can only be used after charge or while airborne")
-	c.HighPlunge = func(p flat.Params) flat.Anim {
-		if s.State() != action.ChargeAttackState {
-			s.Fail(errPlunge)
-			return flat.Anim{}
-		}
+	fall := func(p flat.Params, kinds *[2]landing) flat.Anim {
 		if p["collision"] > 0 {
 			s.QueueAttack(&aiFall, collisionHitmark, collisionHitmark)
 		}
 		blessed := ns.HasBlessing()
-		ai, hitmark, fr := aiPlunge, highPlungeHitmark, highPlungeFrames
+		x := &kinds[0]
 		if blessed {
-			ai, hitmark, fr = aiFiery, fieryHighPlungeHitmark, fieryHighPlungeFrames
+			x = &kinds[1]
 		}
+		ai := x.ai
 		ai.FlatDmg = bonusA1()
 		if cons >= 4 && c.StatusIsActive(c4) {
 			ai.FlatDmg += min(c.TotalAtk()*5, 20000)
@@ -280,7 +303,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		if blessed {
 			c.QueueTask(spendAll, 0, 2)
 		} else {
-			c.QueueTask(gather, 0, hitmark)
+			c.QueueTask(gather, 0, x.hitmark)
 		}
 		if cons >= 2 || blessed {
 			c.AddStatus(apex, apexDuration, true)
@@ -288,10 +311,28 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 				c.AddEnergy(30)
 			}
 		}
-		s.QueueAttack(&ai, hitmark, hitmark, onA1, onC2, onC4)
-		a := flat.AbilAnim(fr, fr[action.ActionDash], action.PlungeAttackState)
-		a.OnRemoved = removed
-		return a
+		s.QueueAttack(&ai, x.hitmark, x.hitmark, onA1, onC2, onC4)
+		return x.anim
+	}
+	c.Flies = true
+	errHigh := errors.New("high_plunge can only be used after charge or while airborne")
+	c.HighPlunge = func(p flat.Params) flat.Anim {
+		switch {
+		case s.State() == action.ChargeAttackState:
+			return fall(p, &afterCharge)
+		case c.Lands():
+			return fall(p, &fromHigh)
+		}
+		s.Fail(errHigh)
+		return flat.Anim{}
+	}
+	errLow := errors.New("low_plunge can only be used while airborne")
+	c.LowPlunge = func(p flat.Params) flat.Anim {
+		if c.Lands() {
+			return fall(p, &fromLow)
+		}
+		s.Fail(errLow)
+		return flat.Anim{}
 	}
 
 	// skill

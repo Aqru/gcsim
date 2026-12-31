@@ -28,7 +28,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		}
 		s.OnReact(react, flat.Melt, flat.Freeze, flat.Shatter, flat.Superconduct, flat.SwirlCryo, flat.SwirlHydro, flat.CrystallizeCryo,
 			flat.CrystallizeHydro, flat.Vaporize, flat.ElectroCharged, flat.Bloom, flat.StellarConduct, flat.StellarSwirl,
-			flat.LunarCharged, flat.LunarBloom, flat.LunarCrystallize)
+			flat.LunarCharged, flat.LunarBloom, flat.OtherBloom, flat.OtherLunarBloom, flat.LunarCrystallize)
 		s.OnReact(func(h *flat.Hit) {
 			if e := s.OtherSwirled(); e == attributes.Hydro || e == attributes.Cryo {
 				react(h)

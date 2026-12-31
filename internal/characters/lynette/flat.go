@@ -229,7 +229,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	}
 	box = s.AddDecoy(flat.Decoy{
 		Body: info.NewCircle(pos, 1, info.DefaultDirection(), 360),
-		Hit: func(ele attributes.Element) {
+		Hit: func(_ *flat.Hit, ele attributes.Element) {
 			switch ele {
 			case attributes.Cryo, attributes.Pyro, attributes.Hydro, attributes.Electro:
 				absorb(ele)

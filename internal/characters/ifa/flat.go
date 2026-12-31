@@ -229,6 +229,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		s.QueueAttack(&ai, collisionHitmark, collisionHitmark)
 	}
 	errPlunge := errors.New("only plunge after skill ends")
+	c.Flies = true // no plunge under the burst of Xianyun either
 	c.LowPlunge = func(p flat.Params) flat.Anim {
 		if !c.StatusIsActive(falling) {
 			s.Fail(errPlunge)
