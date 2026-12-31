@@ -50,6 +50,7 @@ type Sim struct {
 	around5      *Pattern // of 5, without the enemy
 	shields      []Shield
 	shards       []shard // of crystallize, the oldest first
+	pulled       []shard // those Navia has drawn in this fight
 	shieldMods   mods[numVal]
 	superKey     Key
 	nightsoul    Key
@@ -83,7 +84,7 @@ type Sim struct {
 	tape   *tape
 	OnAct  func(char int, a action.Action) // for checks
 
-	fnApply, fnSnap, fnLand, fnParticle, fnSetCD, fnReady, fnDrain, fnWane, fnECTick, fnCore, fnBloom, fnHyper, fnBurgeon, fnBurn, fnQuickBloom, fnShard, fnGeo, fnField, fnVortex, fnStellar, fnDim Fn
+	fnApply, fnSnap, fnLand, fnParticle, fnSetCD, fnReady, fnDrain, fnWane, fnECTick, fnCore, fnBloom, fnHyper, fnBurgeon, fnBurn, fnQuickBloom, fnShard, fnPull, fnGeo, fnField, fnVortex, fnStellar, fnDim Fn
 }
 
 type state struct {
