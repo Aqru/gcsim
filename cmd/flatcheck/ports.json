@@ -789,6 +789,13 @@
    "shenhe"
   ]
  },
+ "characters/skirk": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "skirk"
+  ]
+ },
  "characters/sucrose": {
   "kind": "char",
   "class": "catalyst",

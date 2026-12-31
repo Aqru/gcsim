@@ -14,6 +14,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/core/attacks"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/info"
+	"github.com/genshinsim/gcsim/pkg/core/keys"
 	"github.com/genshinsim/gcsim/pkg/core/player/character"
 )
 
@@ -401,7 +402,7 @@ type charState struct {
 	NormalCounter int
 	hp            float64 // ratio
 	debt          float64 // bond of life
-	frozen        int
+	frozen, lag   int     // hitlag: the frames left and those behind
 	cd            [action.ActionBurst + 1]cooldown
 	infusion      infusion
 	dashCD        int
@@ -451,6 +452,18 @@ func (c *Char) TalentAttack() int { return c.talents[0] }
 func (c *Char) TalentSkill() int  { return c.talents[1] }
 func (c *Char) TalentBurst() int  { return c.talents[2] }
 
+// InitTalentSkill is TalentSkill for what gcsim reads in Init: only the Init of Skirk gives her passive to the team.
+func (c *Char) InitTalentSkill() int {
+	if c.Ref.Tags[keys.SkirkPassive] > 0 {
+		for _, x := range c.S.Ref.Player.Chars()[c.Index:] {
+			if x.Base.Key == keys.Skirk && x.Index() != c.Index {
+				return c.talents[1] - 1
+			}
+		}
+	}
+	return c.talents[1]
+}
+
 func (c *Char) QueueTask(fn Fn, arg, delay int) {
 	if delay == 0 {
 		fn(arg)
@@ -458,6 +471,9 @@ func (c *Char) QueueTask(fn Fn, arg, delay int) {
 	}
 	c.queue.add(c.S.F, fn, arg, delay)
 }
+
+// TimePassed is the time of the character: that of the fight without the frames of hitlag.
+func (c *Char) TimePassed() int { return c.S.F - c.lag }
 
 func (s *Sim) Active() int       { return s.active }
 func (s *Sim) ActiveChar() *Char { return s.Chars[s.active] }

@@ -61,6 +61,7 @@ func (s *Sim) frame() bool {
 	for _, c := range s.Chars {
 		if c.frozen > 0 {
 			c.frozen--
+			c.lag++
 		}
 		if c.queue.next <= int32(s.F) {
 			c.queue.run(s.F)
@@ -469,10 +470,15 @@ func (s *Sim) StartsNormal() bool { return s.starting }
 // NormalAnim is the animation of the current normal attack.
 func (c *Char) NormalAnim(fr [][]int, canQueue int) Anim {
 	f := fr[c.NormalCounter]
+	return Anim{Frames: f, AtkSpd: c.AttackSpeed(), Length: f[action.InvalidAction], CanQueue: canQueue, State: action.NormalAttackState}
+}
+
+// AttackSpeed is for animations that ask for it again and again, as Frames of gcsim that read the stat themselves.
+func (c *Char) AttackSpeed() float64 {
 	c.S.starting = true
-	speed := c.Stat(attributes.AtkSpd)
+	v := c.Stat(attributes.AtkSpd)
 	c.S.starting = false
-	return Anim{Frames: f, AtkSpd: speed, Length: f[action.InvalidAction], CanQueue: canQueue, State: action.NormalAttackState}
+	return v
 }
 
 // AbilAnim is any other one.
