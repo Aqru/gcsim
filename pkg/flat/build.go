@@ -135,6 +135,7 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 	}
 	s.resonance()
 	s.normalEnergy()
+	s.startEnergy(cfg.Characters)
 	for _, f := range inits {
 		f()
 	}
@@ -142,7 +143,6 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 		f()
 	}
 	s.nightsoulBurst()
-	s.startEnergy(cfg.Characters)
 	s.fightParams(cfg.Characters)
 	for _, c := range s.Chars {
 		if c.Attack == nil || c.EnergyMax != c.Ref.EnergyMax || c.NormalHits != c.Ref.NormalHitNum {

@@ -341,6 +341,13 @@
    "wandererstroupe"
   ]
  },
+ "characters/alhaitham": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "alhaitham"
+  ]
+ },
  "characters/alyosha": {
   "kind": "char",
   "class": "spear",
@@ -374,6 +381,13 @@
   "class": "sword",
   "names": [
    "kamisatoayaka"
+  ]
+ },
+ "characters/baizhu": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "baizhu"
   ]
  },
  "characters/barbara": {
@@ -432,6 +446,13 @@
    "collei"
   ]
  },
+ "characters/cyno": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "cyno"
+  ]
+ },
  "characters/danica": {
   "kind": "char",
   "class": "claymore",
@@ -472,6 +493,13 @@
   "class": "sword",
   "names": [
    "durin"
+  ]
+ },
+ "characters/emilie": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "emilie"
   ]
  },
  "characters/escoffier": {
@@ -584,6 +612,13 @@
   "class": "sword",
   "names": [
    "keqing"
+  ]
+ },
+ "characters/kinich": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "kinich"
   ]
  },
  "characters/kirara": {
@@ -703,6 +738,13 @@
   "class": "catalyst",
   "names": [
    "nicole"
+  ]
+ },
+ "characters/nilou": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "nilou"
   ]
  },
  "characters/noelle": {
