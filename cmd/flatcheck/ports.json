@@ -796,6 +796,13 @@
    "sucrose"
   ]
  },
+ "characters/tartaglia": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "tartaglia"
+  ]
+ },
  "characters/thoma": {
   "kind": "char",
   "class": "spear",
@@ -822,6 +829,13 @@
   "class": "sword",
   "names": [
    "luminecryo"
+  ]
+ },
+ "characters/venti": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "venti"
   ]
  },
  "characters/vodyanitsa": {
@@ -885,6 +899,13 @@
   "class": "bow",
   "names": [
    "yelan"
+  ]
+ },
+ "characters/yoimiya": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "yoimiya"
   ]
  },
  "characters/yunjin": {
