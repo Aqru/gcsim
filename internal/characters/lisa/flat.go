@@ -21,8 +21,9 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.N0Xingqiu, c.N0Yelan = 5, 4
 	cons, asc := c.Cons, c.Base.Ascension
 	st := flat.Keep(s, &struct {
-		c6   int
-		snap attributes.Stats // of the burst
+		c6    int
+		casts int
+		snaps [4]attributes.Stats // of the last bursts: with a shorter cooldown two go on at once
 	}{})
 	var (
 		stacks  = s.EnemyTag(s.Key(conductiveTag))
@@ -173,22 +174,24 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		}
 	}
 	inBurst := within(7)
-	snap := flat.Fn(func(int) {
+	snap := flat.Fn(func(cast int) {
 		ai := aiTick
-		c.Snapshot(&ai, &st.snap)
+		c.Snapshot(&ai, &st.snaps[cast])
 	})
-	tick := flat.Fn(func(int) {
+	tick := flat.Fn(func(cast int) {
 		if inBurst {
 			s.Rand.Intn(1) // which enemy
-			s.QueueAttackWithSnap(&aiTick, &st.snap, c.Base.Level, 0, shred)
+			s.QueueAttackWithSnap(&aiTick, &st.snaps[cast], c.Base.Level, 0, shred)
 		}
 	})
 	status := flat.Fn(func(int) { s.StatusAdd(burstK, 119+900) })
 	c.Burst = func(flat.Params) flat.Anim {
 		s.QueueAttack(&aiZap, burstHitmark, burstHitmark)
-		s.After(snap, 0, burstHitmark-1)
+		st.casts++
+		cast := st.casts % len(st.snaps)
+		s.After(snap, cast, burstHitmark-1)
 		for i := 0; i < 15*60; i += 30 {
-			s.After(tick, 0, i+119)
+			s.After(tick, cast, i+119)
 		}
 		s.After(status, 0, burstHitmark)
 		c.ConsumeEnergy(63)
