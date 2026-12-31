@@ -26,11 +26,24 @@ func (s *Sim) selfAura(e attributes.Element) *selfAura {
 // ApplySelfInfusion is gcsim's; only for tasks and actions, which run after the player ticks.
 func (s *Sim) ApplySelfInfusion(e attributes.Element, dur float64, frames int) {
 	a := s.selfAura(e)
-	if a.dur > zero {
-		a.dur = max(a.dur, dur)
+	if a.dur >= dur && a.dur > zero {
 		return
 	}
-	a.dur, a.decay = dur, dur/float64(frames)
+	if a.dur <= zero {
+		a.decay = dur / float64(frames)
+	}
+	a.dur = dur
+	for _, f := range s.on.worn {
+		f()
+	}
+}
+
+// OnSelfInfusion runs when the player gets more of an element.
+func (s *Sim) OnSelfInfusion(f func()) { s.on.worn = append(s.on.worn, f) }
+
+// Wears tells whether the player carries the element.
+func (s *Sim) Wears(e attributes.Element) bool {
+	return s.self[e].dur > zero && s.selfAura(e).dur > zero
 }
 
 // SelfAuras is how many elements the player carries.
