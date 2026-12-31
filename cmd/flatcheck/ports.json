@@ -355,6 +355,13 @@
    "alhaitham"
   ]
  },
+ "characters/aloy": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "aloy"
+  ]
+ },
  "characters/alyosha": {
   "kind": "char",
   "class": "spear",
@@ -388,6 +395,13 @@
   "class": "sword",
   "names": [
    "kamisatoayaka"
+  ]
+ },
+ "characters/ayato": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "kamisatoayato"
   ]
  },
  "characters/baizhu": {
@@ -451,6 +465,20 @@
   "class": "claymore",
   "names": [
    "chongyun"
+  ]
+ },
+ "characters/citlali": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "citlali"
+  ]
+ },
+ "characters/clorinde": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "clorinde"
   ]
  },
  "characters/collei": {
@@ -733,6 +761,13 @@
    "lynette"
   ]
  },
+ "characters/lyney": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "lyney"
+  ]
+ },
  "characters/mavuika": {
   "kind": "char",
   "class": "claymore",
@@ -766,6 +801,13 @@
   "class": "catalyst",
   "names": [
    "mona"
+  ]
+ },
+ "characters/mualani": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "mualani"
   ]
  },
  "characters/nahida": {
@@ -892,6 +934,13 @@
   "class": "spear",
   "names": [
    "shenhe"
+  ]
+ },
+ "characters/sigewinne": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "sigewinne"
   ]
  },
  "characters/sucrose": {

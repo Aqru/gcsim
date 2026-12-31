@@ -44,7 +44,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	if cons >= 2 && asc >= 1 {
 		firstLevel = 2
 	}
-	c.NoHeal = func() bool { return !st.healing }
+	c.NoHeal = func(float64) bool { return !st.healing }
 	c.Invalid = func(a action.Action) error {
 		if s.Active() != c.Index && a != action.ActionSwap {
 			return errOffField

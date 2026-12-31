@@ -156,6 +156,16 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 		c.hp = 1
 	}
 	s.compile(script)
+	if s.stellarSwirl { // Jean's field would make a stellar swirl of the cryo on the player
+		var jean, cryo bool
+		for _, c := range s.Chars {
+			jean = jean || c.Base.Key == keys.Jean
+			cryo = cryo || c.Base.Key == keys.Layla || c.Base.Key == keys.Citlali
+		}
+		if jean && cryo {
+			Refuse("jean's stellar swirl of the player's own cryo")
+		}
+	}
 	s.keep()
 	return s, nil
 }
@@ -326,7 +336,7 @@ func (s *Sim) NoGadgets(who string) {
 	for _, x := range s.Ref.Player.Chars() {
 		has[x.Base.Element] = true
 		switch x.Base.Key {
-		case keys.Xiangling, keys.Neuvillette, keys.Odette, keys.Sandrone, keys.Lynette:
+		case keys.Xiangling, keys.Neuvillette, keys.Odette, keys.Sandrone, keys.Lynette, keys.Lyney, keys.Sigewinne:
 			Refuse("%v beside %v", who, x.Base.Key)
 		}
 	}
