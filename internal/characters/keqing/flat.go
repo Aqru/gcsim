@@ -20,7 +20,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.N0Xingqiu = 8
 	cons, asc := c.Cons, c.Base.Ascension
 	var (
-		stiletto = s.Key(stilettoKey)
+		stiletto = s.PublicStatus(stilettoKey)
 		partICD  = s.Key(particleICDKey)
 		c2ICD    = s.Key(c2ICDKey)
 		infused  = s.Key("keqinginfuse")

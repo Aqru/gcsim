@@ -22,7 +22,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	cons, asc := c.Cons, c.Base.Ascension
 	st := flat.Keep(s, &struct{ mirrors, src, c2 int }{})
 	var (
-		a1ICD   = s.Key(a1IcdKey)
+		a1ICD   = s.PublicStatus(a1IcdKey)
 		projICD = s.Key(projectionICDKey)
 		partICD = s.Key(particleICDKey)
 		c1ICD   = s.Key(c1IcdKey)

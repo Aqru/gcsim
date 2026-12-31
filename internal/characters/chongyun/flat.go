@@ -24,7 +24,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		snaps [2]attributes.Stats // of A4: of this field and of the one it has replaced
 	}{src: -601})
 	var (
-		field   = s.Key(skillFieldKey)
+		field   = s.PublicStatus(skillFieldKey)
 		partICD = s.Key(particleICDKey)
 		a4K     = s.Key("chongyun-a4")
 		c2K     = s.Key("chongyun-c2")

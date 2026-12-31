@@ -24,7 +24,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		src, c4 int
 		snap    attributes.Stats
 	}{})
-	waltz, partICD := s.Key(burstKey), s.Key(particleICDKey)
+	waltz, partICD := s.PublicStatus(burstKey), s.Key(particleICDKey)
 	c.Check = func(a action.Action, p flat.Params) {
 		if len(p) > 0 {
 			flat.Refuse("kaeya %v with parameters", a)

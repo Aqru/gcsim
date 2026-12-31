@@ -51,7 +51,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		c1ICD   = s.Key(c1ICDkey)
 		c2ICD   = s.Key(c2ICDkey)
 		a4K     = s.Key(a4Status)
-		yuegui  = s.Key("yuegui")
+		yuegui  = s.PublicStatus("yuegui")
 		c4K     = s.Key("yaoyao-c4")
 	)
 	c.Check = func(a action.Action, p flat.Params) {

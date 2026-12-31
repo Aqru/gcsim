@@ -32,7 +32,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		skillICD = s.Key(starSkillIcd)
 		burstICD = s.Key(starBurstIcd)
 		c4       = s.Key(c4Key)
-		status   = s.Key("laylaburst")
+		status   = s.PublicStatus("laylaburst")
 	)
 	c.Check = func(a action.Action, p flat.Params) {
 		for k, v := range p {

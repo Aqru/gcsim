@@ -24,7 +24,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		snap             attributes.Stats
 	}{})
 	var (
-		field    = s.Key("jean-q")
+		field    = s.PublicStatus("jean-q")
 		baseICD  = s.Key(baseParticleICDKey)
 		extraICD = s.Key(extraParticleICDKey)
 		c2       = s.Key("jean-c2")

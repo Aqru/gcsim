@@ -181,7 +181,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	}
 
 	// burst
-	lance := s.Key("rosariaburst")
+	lance := s.PublicStatus("rosariaburst")
 	aiBurst := flat.Info{
 		ActorIndex:       c.Index,
 		Abil:             "Rites of Termination (Initial 1)",

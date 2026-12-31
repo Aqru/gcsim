@@ -20,7 +20,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.N0Xingqiu = 14
 	cons, asc := c.Cons, c.Base.Ascension
 	var (
-		cover   = s.Key(coverKey)
+		cover   = s.PublicStatus(coverKey)
 		partICD = s.Key(particleICDKey)
 		a4ICD   = s.Key(a4ICDKey)
 		c1ICD   = s.Key(c1ICDKey)

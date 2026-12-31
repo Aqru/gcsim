@@ -35,7 +35,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		icd     = s.Key(skillICDKey)
 		partICD = s.Key(triKarmaParticleICD)
 		within  = s.Key(withinBurstKey)
-		inBurst = s.Key(burstKey)
+		inBurst = s.PublicStatus(burstKey)
 		a1Key   = s.Key(a1BuffKey)
 		c6On    = s.Key(c6ActiveKey)
 		c6ICD   = s.Key(c6ICDKey)

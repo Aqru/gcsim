@@ -103,10 +103,10 @@ func (s *Sim) lunarInit() {
 	on := func(k string) bool { _, ok := s.Ref.Flags.Custom[k]; return ok }
 	m := &s.moon
 	m.charged, m.bloom, m.crystal = on(reactable.LunarChargeEnableKey), on(reactable.LunarBloomEnableKey), on(reactable.LunarCrystallizeEnableKey)
+	m.cloud, m.harmony = s.PublicStatus(reactable.LcKey), s.PublicStatus("moondrift-harmony-icd") // scripts ask in any team
 	if !m.charged && !m.bloom && !m.crystal {
 		return
 	}
-	m.cloud, m.harmony = s.PublicStatus(reactable.LcKey), s.PublicStatus("moondrift-harmony-icd")
 	m.struck = s.Key("lunarcharged-cloud-icd")
 	m.near = s.Ref.Combat.EnemiesWithinArea(combat.NewCircleHitOnTarget(s.Player(), nil, 8), nil) != nil
 	s.fnCloud, s.fnCloudAgain, s.fnDew = s.cloudTick, func(who int) { s.cloudHit(who) }, func(end int) { s.lunar.dewEnd = end }

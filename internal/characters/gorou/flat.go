@@ -29,8 +29,8 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		ai         flat.Info
 	}{c1ICD: -1})
 	var (
-		banner  = s.Key(generalWarBannerKey)
-		glory   = s.Key(generalGloryKey)
+		banner  = s.PublicStatus(generalWarBannerKey)
+		glory   = s.PublicStatus(generalGloryKey)
 		partICD = s.Key(particleICDKey)
 		a1      = s.Key(a1Key)
 		c6      = s.Key(c6key)

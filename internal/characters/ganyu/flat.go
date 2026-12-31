@@ -31,9 +31,9 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	var (
 		c1    = s.Key(c1Key)
 		c4    = s.Key(c4Key)
-		c6    = s.Key(c6Key)
+		c6    = s.PublicStatus(c6Key)
 		mark  = s.Key(burstMarkKey)
-		rain  = s.Key("ganyuburst")
+		rain  = s.PublicStatus("ganyuburst")
 		field = s.Key("ganyu-field")
 		c4Tag = s.EnemyTag(c4)
 	)

@@ -38,7 +38,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		c4Key   = s.Key("yelanc4")
 		c4Mod   = s.Key("yelan-c4")
 		a4Key   = s.Key("yelan-a4")
-		c6Key   = s.Key(c6Status)
+		c6Key   = s.PublicStatus(c6Status)
 	)
 
 	// attack

@@ -34,8 +34,8 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		c1Key   = s.Key("xiangling-c1")
 		c6Key   = s.Key("xiangling-c6")
 		guobaOn = s.Key("xianglingguoba")
-		spinOn  = s.Key("xianglingburst")
-		c6On    = s.Key("xlc6")
+		spinOn  = s.PublicStatus("xianglingburst")
+		c6On    = s.PublicStatus("xlc6")
 	)
 
 	// c2

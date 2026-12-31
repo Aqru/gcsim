@@ -27,7 +27,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		return snap[attributes.Heal]
 	}
 	var (
-		burstOn  = s.Key(burstKey)
+		burstOn  = s.PublicStatus(burstKey)
 		field    = s.Key(burstFieldKey)
 		fieldE   = s.Key(burstFieldKey + "-pyro")
 		infuse   = s.Key("bennett-fire-weapon")

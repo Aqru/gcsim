@@ -8,12 +8,13 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/genshinsim/gcsim/pkg/core/keys"
 )
 
 // coreSource is the hash of the gcsim code that this package repeats, see cmd/flathash.
-const coreSource = "234aa87c3c82a603"
+const coreSource = "a039fde62c22f09e"
 
 type port struct {
 	setup Setup
@@ -43,17 +44,25 @@ func made(f Setup, source string) port {
 //go:embed names.txt
 var names string
 
+var homesOf sync.Map // name -> []string, what foreign has found in names
+
 // foreign tells that gcsim has the status only in code that nobody on the team runs.
 func (s *Sim) foreign(name string) bool {
-	for line := range strings.Lines(names) {
-		pattern, homes, _ := strings.Cut(strings.TrimSpace(line), " ")
-		if ok, _ := path.Match(pattern, name); !ok {
-			continue
-		}
-		for h := range strings.FieldsSeq(homes) {
-			if h == "pkg" || s.homes[h] {
-				return false
+	v, ok := homesOf.Load(name)
+	if !ok {
+		var hs []string
+		for line := range strings.Lines(names) {
+			pattern, homes, _ := strings.Cut(strings.TrimSpace(line), " ")
+			if ok, _ := path.Match(pattern, name); ok {
+				hs = append(hs, strings.Fields(homes)...)
 			}
+		}
+		v = hs
+		homesOf.Store(name, v)
+	}
+	for _, h := range v.([]string) {
+		if h == "pkg" || s.homes[h] {
+			return false
 		}
 	}
 	return true

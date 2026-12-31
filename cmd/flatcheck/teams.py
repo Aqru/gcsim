@@ -7,6 +7,7 @@ R=random.Random(int(sys.argv[1]))
 P=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"ports.json"))) # flatcheck -ports writes it
 NEW=os.environ.get("NEW","").split()
 SHORT=dict(aratakiitto="itto",kaedeharakazuha="kazuha",kamisatoayato="ayato",kamisatoayaka="ayaka",sangonomiyakokomi="kokomi")
+FIELDS='bennettburst lunarcharged-cloud xianglingburst xlc6 lisaburst rosariaburst ganyuburst kokomiskill diona-q jean-q laylaburst sucroseburst amcburst travelerelectroburst yuegui'.split() # statuses of the field
 def ported(kind): return [(SHORT.get(n,n),h.get("class")) for _,h in sorted(P.items()) if h["kind"]==kind for n in h["names"]]
 C=dict(ported("char"))
 W={k:[n for n,x in ported("weapon") if x==k] for k in ("spear","catalyst","bow","claymore","sword")}
@@ -247,7 +248,7 @@ def num(t,d=0):
     if c in OWN and R.random()<.3: return f".{c}.{R.choice(OWN[c])}"
     if d>2 or x<.2: return str(R.choice([0,1,2,3,5,10,.5,2.5]))
     if x<.5: return f".{c}.{R.choice(NUM)}"
-    if x<.55: return R.choice([".stam",".keys.weapon.favoniuslance",".airborne",".status.bennettburst",".gadgets.crystallizeshard."+R.choice(["all","pyro","hydro","electro","cryo"]),"is_even(rand()*10)",'pick_up_crystallize("any")'])
+    if x<.55: return R.choice([".stam",".keys.weapon.favoniuslance",".airborne",".status."+R.choice(FIELDS),".gadgets.crystallizeshard."+R.choice(["all","pyro","hydro","electro","cryo"]),"is_even(rand()*10)",'pick_up_crystallize("any")'])
     if x<.57 and MOON&set(t): return "."+R.choice(["dew","verdant-dew","moonridge-dew","status.lunarcharged-cloud","construct.count.lunar_crystallize","construct.duration.lunar_crystallize"])
     if x<.57 and R.random()<.4: return ".construct."+R.choice(["count.","duration."])+R.choice("ningguang zhongli albedo itto kachina traveler_skill traveler_burst".split())
     if x<.6: return R.choice(["rand()",".element.t0."+R.choice("pyro hydro electro dendro cryo quicken frozen".split())])

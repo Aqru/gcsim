@@ -31,7 +31,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		n, made int
 	}{})
 	var (
-		totems  = s.Key(yaeTotemStatus)
+		totems  = s.PublicStatus(yaeTotemStatus)
 		reveal  = s.Key(revelationKey)
 		revICD  = s.Key(revelationICDKey)
 		partICD = s.Key(particleICDKey)

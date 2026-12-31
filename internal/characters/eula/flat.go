@@ -21,7 +21,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	cons, asc := c.Cons, c.Base.Ascension
 	st := flat.Keep(s, &struct{ stacks, grimheart int }{})
 	var (
-		burstK   = s.Key(burstKey)
+		burstK   = s.PublicStatus(burstKey)
 		stackICD = s.Key(burstStackICDKey)
 		pressICD = s.Key(pressParticleICDKey)
 		holdICD  = s.Key(holdParticleICDKey)

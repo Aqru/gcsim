@@ -24,7 +24,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		heal, bonus                   float64
 		snap                          attributes.Stats
 	}{})
-	show, c2 := s.Key(barbSkillKey), s.Key("barbara-c2")
+	show, c2 := s.PublicStatus(barbSkillKey), s.Key("barbara-c2")
 	c.Check = func(a action.Action, p flat.Params) {
 		if len(p) > 0 {
 			flat.Refuse("barbara %v with parameters", a)

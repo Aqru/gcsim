@@ -29,7 +29,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		snap        attributes.Stats
 	}{})
 	var (
-		q        = s.Key("diona-q")
+		q        = s.PublicStatus("diona-q")
 		c6EM     = s.Key("diona-c6")
 		c6Heal   = s.Key("diona-c6-healbonus")
 		c6SSC    = s.Key("diona-revelation-c6-ssc")

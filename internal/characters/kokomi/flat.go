@@ -24,8 +24,8 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		snap          attributes.Stats
 	}{})
 	var (
-		jelly   = s.Key("kokomiskill")
-		robe    = s.Key(burstKey)
+		jelly   = s.PublicStatus("kokomiskill")
+		robe    = s.PublicStatus(burstKey)
 		partICD = s.Key(particleICDKey)
 		c4ICD   = s.Key(c4ICDKey)
 		c4      = s.Key("kokomi-c4")

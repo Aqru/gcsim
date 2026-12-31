@@ -37,7 +37,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		c6       = s.Key("sucrose-c6")
 		hexSkill = s.Key("sucrose-hexerei-skill")
 		hexBurst = s.Key("sucrose-hexerei-burst")
-		tornado  = s.Key("sucroseburst")
+		tornado  = s.PublicStatus("sucroseburst")
 	)
 	a4EM := func() float64 { return st.a4 }
 	var onA4, onC4 flat.CB

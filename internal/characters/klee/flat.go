@@ -38,7 +38,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	var (
 		hexa   = c.Ref.IsHexerei
 		hex    = hexa && s.Ref.Player.GetHexereiCount() >= 2
-		status = s.Key(burstKey)
+		status = s.PublicStatus(burstKey)
 		spark  = s.Key(a1SparkKey)
 		a1ICD  = s.Key(a1IcdKey)
 		a4ICD  = s.Key(a4ICDKey)

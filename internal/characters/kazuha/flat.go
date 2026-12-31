@@ -26,7 +26,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		aiAbs         flat.Info
 	}{a1: attributes.NoElement, q: attributes.NoElement})
 	var (
-		slash   = s.Key(burstStatus)
+		slash   = s.PublicStatus(burstStatus)
 		partICD = s.Key(particleICDKey)
 		c2Key   = s.Key("kazuha-c2")
 		c6Inf   = s.Key("kazuha-c6-infusion")

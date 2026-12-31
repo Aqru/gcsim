@@ -29,7 +29,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		stacks  = s.EnemyTag(s.Key(conductiveTag))
 		partICD = s.Key(particleICDKey)
 		a4      = s.Key("lisa-a4")
-		burstK  = s.Key("lisaburst")
+		burstK  = s.PublicStatus("lisaburst")
 	)
 	c.Check = func(a action.Action, p flat.Params) {
 		for k := range p {

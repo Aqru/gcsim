@@ -25,7 +25,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	}{})
 	var (
 		partICD = s.Key(particleICDKey)
-		ring    = s.Key(ringKey)
+		ring    = s.PublicStatus(ringKey)
 		c4ICD   = s.Key("kuki-c4-icd")
 		c6ICD   = s.Key("kuki-c6-icd")
 	)
