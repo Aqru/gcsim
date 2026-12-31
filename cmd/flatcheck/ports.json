@@ -691,6 +691,13 @@
    "aratakiitto"
   ]
  },
+ "characters/jahoda": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "jahoda"
+  ]
+ },
  "characters/jean": {
   "kind": "char",
   "class": "sword",
