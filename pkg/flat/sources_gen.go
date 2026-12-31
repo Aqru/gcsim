@@ -2,7 +2,7 @@
 
 package flat
 
-const liveCore = "4f58e349e3f98afb"
+const liveCore = "56ddca44c19bf5f7"
 
 var live = map[string]bool{
 	"00654ef3f1d8d309": true,
