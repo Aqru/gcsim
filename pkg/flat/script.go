@@ -960,6 +960,18 @@ func (c *compiler) numField(path []string) numFn {
 			return number{}
 		}
 	}
+	if len(path) == 1 && path[0] == "previous-action" {
+		return func(s *Sim) number { return number{ival: int64(s.last.action)} }
+	}
+	if len(path) == 1 && path[0] == "previous-char" {
+		return func(s *Sim) number { return number{ival: int64(s.Chars[s.last.char].Base.Key)} }
+	}
+	if len(path) == 3 && path[1] == "infusion" {
+		if k, ok := shortcut.CharNameToKey[path[0]]; ok {
+			ch, key := c.s.Chars[c.s.index(k)], c.s.Key(path[2])
+			return func(*Sim) number { return truth(ch.InfusionIsActive(key)) }
+		}
+	}
 	if path[0] == "keys" || path[0] == "action" || len(path) >= 2 && fixed[path[1]] {
 		return c.constant(path)
 	}
