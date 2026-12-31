@@ -13,6 +13,7 @@ C=dict(alyosha="spear",yelan="bow",nahida="catalyst",durin="sword",furina="sword
  charlotte="catalyst",
  lanyan="catalyst",
  sethos="bow",
+ yaoyao="spear",
  lisa="catalyst",lynette="sword",kirara="sword",mika="spear",raidenshogun="spear",xiangling="spear",bennett="sword",qiqi="sword",yaemiko="catalyst",odette="sword",sandrone="claymore",fischl="bow",arlecchino="spear",kazuha="sword",neuvillette="catalyst",ayaka="sword",zhongli="spear",mona="catalyst",ororon="bow",chevreuse="spear",sucrose="catalyst",diona="bow",noelle="claymore",kokomi="catalyst",ganyu="bow",dori="claymore",shenhe="spear",mavuika="claymore",barbara="catalyst",jean="sword",keqing="sword",kujousara="bow",diluc="claymore",thoma="spear",yanfei="catalyst",tighnari="bow",rosaria="spear",kukishinobu="sword",yumemizukimizuki="catalyst",luminecryo="sword",aethercryo="sword",dehya="claymore",gaming="claymore",danica="claymore",mitya="catalyst",anastasya="bow",vodyanitsa="catalyst",nicole="catalyst",escoffier="spear",wriothesley="catalyst",illuga="spear",navia="claymore")
 import os
 NEW=os.environ.get("NEW","").split()
