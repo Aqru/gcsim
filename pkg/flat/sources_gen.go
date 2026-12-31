@@ -6,6 +6,7 @@ const liveCore = "56ddca44c19bf5f7"
 
 var live = map[string]bool{
 	"00654ef3f1d8d309": true,
+	"01a5a6192ac1e301": true,
 	"01c1b22c4f9fe819": true,
 	"027d34889c58dfa6": true,
 	"0694df19ed243578": true,
