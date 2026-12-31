@@ -38,7 +38,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		}
 	})
 	s.OnStateChange(func(_, next action.AnimationState) {
-		if s.Active() == c.Index && next == action.ChargeAttackState {
+		if s.Active() == c.Index && next == action.ChargeAttackState && !s.Segmented() {
 			add(2)
 		}
 	})

@@ -63,6 +63,7 @@ type Sim struct {
 	conduct      bool            // superconduct is stellar
 	homes        map[string]bool // directories of the ports on the team
 	starts       []func()
+	draws        []func() // see OnStart
 	starting     bool           // see StartsNormal
 	shared       map[string]any // see Shared
 	stellarSwirl bool           // so is cryo swirl
@@ -259,6 +260,16 @@ func (s *Sim) OnStateChange(f func(prev, next action.AnimationState)) {
 func (s *Sim) OnHPDrain(f func(Drained))       { s.on.hpDrain = append(s.on.hpDrain, f) }
 func (s *Sim) OnHeal(f func(Healed))           { s.on.heal = append(s.on.heal, f) }
 func (s *Sim) OnUse(a action.Action, f func()) { s.on.use[a] = append(s.on.use[a], f) }
+
+// OnExec runs after an action has started, whoever does it.
+func (s *Sim) OnExec(f func(char int, a action.Action)) { s.on.exec = append(s.on.exec, f) }
+
+// OnStart runs in every fight before its first frame, for what gcsim draws from Rand in Init.
+func (s *Sim) OnStart(f func()) { s.draws = append(s.draws, f) }
+
+// Segmented tells OnStateChange that the action only goes on with the one before.
+func (s *Sim) Segmented() bool { return s.anim.Segmented }
+
 func (s *Sim) OnParticle(f func())             { s.OnParticles(func(float64) { f() }) }
 
 // OnParticles is OnParticle that tells how many there are, not always a whole number.
@@ -444,6 +455,7 @@ type Anim struct {
 	OnRemoved  func(next action.AnimationState)
 	Queued     func() // QueueAction of gcsim: runs QueuedAt frames of the animation later, unless it is replaced before
 	QueuedAt   int
+	Segmented  bool
 	free       bool // not paused by hitlag
 }
 

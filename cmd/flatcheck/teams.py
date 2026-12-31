@@ -6,7 +6,7 @@ import random,sys,json,gzip,os
 R=random.Random(int(sys.argv[1]))
 P=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"ports.json"))) # flatcheck -ports writes it
 NEW=os.environ.get("NEW","").split()
-SHORT=dict(kaedeharakazuha="kazuha",kamisatoayaka="ayaka",sangonomiyakokomi="kokomi")
+SHORT=dict(aratakiitto="itto",kaedeharakazuha="kazuha",kamisatoayaka="ayaka",sangonomiyakokomi="kokomi")
 def ported(kind): return [(SHORT.get(n,n),h.get("class")) for _,h in sorted(P.items()) if h["kind"]==kind for n in h["names"]]
 C=dict(ported("char"))
 W={k:[n for n,x in ported("weapon") if x==k] for k in ("spear","catalyst","bow","claymore","sword")}
@@ -16,6 +16,7 @@ if os.environ.get("WEAPONS"):
     W={k:[x for x in v if x in os.environ["WEAPONS"].split()] or v for k,v in W.items()}
 HOLD=dict(
  eula=["[hold=1]"],
+ itto=["[ushihit=1]","[ushihit=3]","[ushihit=2,travel=9]"],
  ningguang=["[noscreen=1]"],
  sayu=["[short_hold=1]","[hold=1]","[hold=30]","[hold=200]","[hold=600]"],razor=["[hold=1]"],klee=["[bounce=3]","[bounce=2,mine=4]","[mine=0]","[mine_delay=60]","[release=0]","[bounce=0,mine=8,mine_delay=400]"],shikanoinheizou=["[hold=1]"],yunjin=["[hold=1]","[hold=1]","[hold=2]","[perfect=1]"],beidou=["[counter=1]","[counter=2]"],candace=["[hold=1]","[hold=1]","[perfect=1]"],amber=["[hold=1]","[hold=60]"],lanyan=["[hold=1]","[hold=30]","[hold=300]"],charlotte=["[hold=1]","[hold=1]","[hold=200]"],lynette=["[hold=1]","[hold=60]","[hold=200]"],kirara=["[short_hold=1]","[hold=100]","[hold=700]","[hold=1]"],mika=["[hold=1]"],lisa=["[hold=1]","[hold=1]","[hold=2]"],navia=["[hold=1]","[hold=30]","[hold=90]","[hold=300]"],illuga=["[hold=1]"],escoffier=["[travel=1]","[travel=20]"],anastasya=["[hold=1]"],mitya=["[hold=1]"],yumemizukimizuki=["[travel=5]","[skip_ticks=2]","[travel=130,skip_ticks=1]"],luminecryo=["[travel=3]"],aethercryo=["[travel=20]"],rosaria=["[nobehind=1]"],jean=["[hold=1]","[hold=60]","[hold=90]"],tighnari=["[travel=12]"],mavuika=["[hold=1]"],diona=["[hold=1]","[hold=1]","[travel=15]"],dori=["[travel=20]"],shenhe=["[hold=1]"],zhongli=["[hold=1]","[hold=1]","[hold_nostele=1]"],mona=["[hold=1]"],ororon=["[travel=5]"],chevreuse=["[hold=1]","[hold=1]","[hold=40]"],kazuha=["[hold=1]","[glide_cancel=1]","[hold=1,glide_cancel=1]"],odette=["[hold=1]"],sandrone=["[travel=3]"],alyosha=["[hold=1]"],nahida=["[hold=1]","[hold=60]","[hold=300]"],bennett=["[hold=1]","[hold=2]","[hold_c4=1]"])
 UPGRADES=dict(hexerei="albedo klee razor fischl mona sucrose nicole durin".split(),revelation="diona yumemizukimizuki qiqi wriothesley yaemiko".split())
@@ -60,6 +61,9 @@ def act(c):
     if c=="danica" and .75<=x<.87: return R.choice(["attack[hold=1]","attack[hold=1], attack:3","skill, attack:4","attack:4, skill"])
     if c=="amber" and .75<=x<.82: return R.choice(["aim[bunny=1]","aim[bunny=1,travel=3]","skill, aim[bunny=1]","skill, aim"])
     if c=="sethos" and .75<=x<.87: return "aim"+R.choice(["","","[hold=1]","[hold=0]","[weakspot=1]","[hold=1,weakspot=1]","[travel=%d]"%R.randint(1,30)])
+    if c=="itto" and .5<=x<.94: # with nothing to spend a second charged attack in a row stops the fight
+        n=R.randint(1,6)
+        return R.choice(["dash","attack:2, dash, attack:3","attack:3, skill, attack:2","skill, charge","attack:4","burst[prestack=1]","attack, burst[prestack=1]","charge"])  if R.random()<.35 else "attack:%d, "%R.randint(2,4)+", ".join(["charge"]*(n if R.random()<.03 else 1))
     if x<.27: return "skill"+(R.choice(HOLD[c]) if c in HOLD and R.random()<.4 else "")
     if x<.33 and c=="ningguang": return R.choice(["dash, attack","attack:3, charge","attack:2, charge","burst[travel=%d]"%R.randint(1,30),"burst[jade=3,screen=2]","burst, charge","skill, burst"])
     if x<.5: return "burst"+("[travel=%d]"%R.randint(1,30) if c=="durin" and R.random()<.3 else "")
@@ -78,6 +82,7 @@ def line(c):
     # a burst that is not ready stops the fight until the energy comes: rare, but there
     s=" ".join(f"if .mitya.status.mitya-skill-recast {{ {c} {x}; }}" if x.startswith("skill[recast") and R.random()<.97 else f"if !(.sethos.status.sethos-burst > 0) {{ {c} {x}; }}" if c=="sethos" and x[:3]=="aim" and R.random()<.97 else f"if .{c}.burst.ready {{ {c} {x}; }}" if x[:5]=="burst" and R.random()<.95 else f"{c} {x};" for x in a)
     x=R.random()
+    if c=="itto" and x<.5: return s+f" while .itto.tags.strStack > {R.choice([0,1,1])} {{ itto charge; {R.choice(['','','itto dash;','itto attack;'])} }}"
     if x<.25: return f"if .{c}.{R.choice(['skill','burst'])}.ready {{ {s} }}"
     if x<.33: return f"if .{c}.skill.ready && .{c}.burst.ready {{ {s} }} else {{ {line(c)} }}"
     if x<.42: return f"delay({R.randint(1,40)}); {s}"
@@ -87,6 +92,7 @@ def line(c):
 ST=['a4-stacks', 'alley-flash-lockout', 'alyosha-a4', 'alyosha-burst', 'alyosha-c1', 'alyosha-c1-icd', 'alyosha-c6', 'alyosha-hunters-mark', 'alyosha-hunters-precision', 'alyosha-particle-icd', 'alyosha-ssc', 'archaic-2pc', 'archaic-4pc', 'bennett-c2', 'bennett-field', 'bennett-fire-weapon', 'bennett-hold-particle-icd', 'bennett-press-particle-icd', 'blackcliff-stack-1', 'blackcliff-stack-2', 'blackcliff-stack-3', 'blood-blossom', 'c6-count', 'center-of-attention', 'confirmation-of-purity', 'denial-of-darkness', 'dialoguesofthedesertsages-icd', 'durin-a1-black', 'durin-a1-hook-on-dmg', 'durin-burst-black', 'durin-burst-white', 'durin-c1', 'durin-c1-black-hook', 'durin-c1-white-hook', 'durin-c2-hook-on-dmg', 'durin-c4', 'durin-c6', 'durin-essential-transformation', 'durin-particle-icd', 'durin-skill', 'durin-skill-energy-icd', 'emblem-2pc', 'emblem-4pc', 'favonius-cd', 'freedom-dmg', 'freedom-sworn-cooldown', 'freedom-sworn-sigil-icd', 'furina-a1', 'furina-a4', 'furina-burst', 'furina-burst-damage-buff', 'furina-burst-heal-buff', 'furina-c2-hp', 'furina-c4', 'furina-c4-icd', 'furina-c6-icd', 'furina-c6-ousia-heal', 'furina-fanfare-debounce', 'furina-fanfare-on-heal', 'furina-fanfare-on-hp-drain', 'furina-skill', 'furina-skill-particle-icd', 'furnace-2pc', 'furnace-4pc', 'glad-2pc', 'glad-4pc', 'gleaming-moon-devotion-em', 'gleaming-moon-devotion-reaction', 'gleaming-moon-intent-cr', 'gleaming-moon-intent-reaction', 'golden-majesty', 'golden-majesty-icd', 'hutao-a1', 'hutao-a4', 'hutao-c4', 'hutao-c6', 'hutao-c6-icd', 'hutao-exit', 'mh-2pc', 'mh-4pc', 'nahida-a1', 'nahida-a4', 'nahida-c2', 'nahida-c2-def-shred-aggravate', 'nahida-c2-def-shred-quicken', 'nahida-c2-def-shred-spread', 'nahida-c2-lunarbloom', 'nahida-c2-reaction-dmg-buff', 'nahida-c4', 'nahida-c6', 'nahida-c6-icd', 'nahida-e', 'nahida-e-icd', 'nahida-e-particle-icd', 'nahida-q', 'nahida-q-within', 'nahida-tri-karma', 'nd-2pc', 'nd-4pc', 'nd-4pc-hydro', 'nd-burst', 'nd-charged', 'nd-normal', 'nd-plunge', 'nd-skill', 'nob-2pc', 'nob-4pc', 'paramita-ball-icd', 'pf-2pc', 'pf-4pc', 'pf-4pc-icd', 'raiden-a4', 'raiden-burst', 'raiden-burst-clear', 'raiden-c2-hook', 'raiden-c4', 'raiden-e', 'raiden-eye', 'raiden-particle-icd', 'raiden-particle-stacks', 'raiden-stacks', 'rainbow-serpent-bow', 'royal-icd', 'sacrificial-cd', 'silken-moon-2pc', 'silken-moon-4pc', 'skys-unveiling-2pc', 'skys-unveiling-4pc', 'song-of-the-vigil-atk', 'song-of-the-vigil-energy', 'song-of-the-vigil-energy-icd', 'spiritbreath-thorn-icd', 'sturdy-bone', 'surging-blade-icd', 'the-catch', 'toukaboushigure-cursed-parasol', 'toukaboushigure-icd', 'waveridingwhirl-buff', 'waveridingwhirl-icd', 'xiangling-a4', 'xiangling-c1', 'xiangling-c2', 'xiangling-c6', 'xiangling-particle-icd', 'xingqiu-a4', 'xingqiu-burst-icd', 'xingqiu-c2', 'xingqiu-c6', 'xingqiu-orbital', 'xingqiu-particle-icd', 'yelan-a1', 'yelan-a4', 'yelan-c4', 'yelan-particle-icd', 'yelan-skill-marked']
 NUM=["normal","swap.ready","dash.ready","skill.ready","weapon","energy","energymax","hpratio","hp","hpmax","cons","onfield","bol","bolratio","skill.cd","burst.cd","skill.charge"]
 OWN=dict(
+ itto=["tags.strStack","slash.current","slash.next","will-c6-proc"],
  albedo=["elevator","c2stacks"],
  ningguang=["jadeCount","prevAttack"],
  faruzan=["hurricane-count"],shikanoinheizou=["declension"],vodyanitsa=["lead-vocal","chorus"],nicole=["projections"],escoffier=["c2-count","c4-count","c6-count"],wriothesley=["gracious-rebuke","gracious-rebuke-unveiling"],mitya=["beacons","core"],durin=["a4-stacks"],luminecryo=["frostglow","icepoint"],aethercryo=["frostglow","icepoint"],

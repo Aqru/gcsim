@@ -565,6 +565,13 @@
    "illuga"
   ]
  },
+ "characters/itto": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "aratakiitto"
+  ]
+ },
  "characters/jean": {
   "kind": "char",
   "class": "sword",
