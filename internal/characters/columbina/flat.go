@@ -1,6 +1,8 @@
 package columbina
 
 import (
+	"errors"
+
 	"fmt"
 
 	"github.com/genshinsim/gcsim/internal/frames"
@@ -101,7 +103,12 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		return a
 	}
 	jumps := [2][]int{frames.InitAbilSlice(48), frames.InitAbilSlice(52)}
+	errLifted := errors.New("xianyun jump not implemented")
 	c.Jump = func(flat.Params) flat.Anim {
+		if c.Lifted() {
+			s.Fail(errLifted)
+			return flat.Anim{}
+		}
 		f := jumps[0]
 		if s.State() == action.DashState {
 			f = jumps[1]

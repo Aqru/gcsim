@@ -490,7 +490,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 						x.AddEnergy(3)
 					}
 				}
-			}, flat.Overload, flat.ElectroCharged, flat.Superconduct, flat.StellarConduct, flat.Quicken, flat.Aggravate, flat.Hyperbloom, flat.SwirlElectro)
+			}, flat.Overload, flat.ElectroCharged, flat.LunarCharged, flat.Superconduct, flat.StellarConduct, flat.Quicken, flat.Aggravate, flat.Hyperbloom, flat.SwirlElectro)
 		}
 	}
 }

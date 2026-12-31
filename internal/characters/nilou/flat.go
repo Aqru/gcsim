@@ -354,7 +354,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 				case h.Dmg == 0 || !blessed(h.ActorIndex):
 				case h.Element == attributes.Hydro:
 					s.AddResistMod(hydro, 10*60, attributes.Hydro, -0.35)
-				case h.AttackTag == attacks.AttackTagBloom:
+				case h.AttackTag == attacks.AttackTagBloom, h.AttackTag == attacks.AttackTagDirectLunarBloom:
 					s.AddResistMod(dendro, 10*60, attributes.Dendro, -0.35)
 				}
 			})

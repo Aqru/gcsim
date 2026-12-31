@@ -353,7 +353,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			s.OnReact(func(*flat.Hit) {
 				c.QueueTask(drop, st.a1.add(s.F, 3), clordineA1BuffDuration)
 				c.AddAttackMod(a1, clordineA1BuffDuration, true, bonus)
-			}, flat.ElectroCharged, flat.Superconduct, flat.StellarConduct, flat.Aggravate, flat.Quicken, flat.Hyperbloom,
+			}, flat.ElectroCharged, flat.LunarCharged, flat.Superconduct, flat.StellarConduct, flat.Aggravate, flat.Quicken, flat.Hyperbloom,
 				flat.Overload, flat.SwirlElectro, flat.CrystallizeElectro)
 		}
 		if asc >= 4 {
