@@ -635,9 +635,31 @@ func (s *Sim) addCore(char int) {
 func (s *Sim) removeCore(i int) { s.cores = append(s.cores[:i], s.cores[i+1:]...) }
 
 func (s *Sim) expireCores() {
-	for len(s.cores) > 0 && s.cores[0].born+coreLife <= s.F {
-		s.After(s.fnBloom, s.cores[0].arg(s.cores[0].char), 1)
-		s.removeCore(0)
+	for i := 0; i < len(s.cores); {
+		if c := &s.cores[i]; c.born+coreLife <= s.F {
+			s.After(s.fnBloom, c.arg(c.char), 1)
+			s.removeCore(i)
+			continue
+		}
+		i++
+	}
+}
+
+// coresEnd is when the next core expires, if there is one.
+func (s *Sim) coresEnd() int {
+	f := s.cores[0].born
+	for i := range s.cores {
+		f = min(f, s.cores[i].born)
+	}
+	return f + coreLife
+}
+
+// RuptureCores lets the dendro cores in the area expire in the next frame. Only for tasks, which run after gadgets tick.
+func (s *Sim) RuptureCores(at *Pattern) {
+	for i := range s.cores {
+		if s.cores[i].hitbox.IntersectCircle(*at.circle) {
+			s.cores[i].born = s.F + 1 - coreLife
+		}
 	}
 }
 
@@ -704,6 +726,7 @@ func (s *Sim) hitPlayer(ai *Info, lands bool) {
 	if !lands {
 		return
 	}
+	s.hurtBy = ai.AttackTag
 	for _, f := range s.on.playerHit {
 		f()
 	}
@@ -717,6 +740,7 @@ func (s *Sim) hitPlayer(ai *Info, lands bool) {
 // HurtSelf is damage that c does to itself: a hit without a crit roll that shields can stop.
 func (s *Sim) HurtSelf(c *Char, dmg float64, ele attributes.Element) {
 	if c.Index == s.active {
+		s.hurtBy = attacks.AttackTagNone
 		for _, f := range s.on.playerHit {
 			f()
 		}

@@ -38,7 +38,7 @@ func (s *Sim) frame() bool {
 			s.tickFrozen()
 		}
 	}
-	if len(s.cores) > 0 && s.cores[0].born+coreLife <= s.F {
+	if len(s.cores) > 0 && s.coresEnd() <= s.F {
 		s.expireCores()
 	}
 	s.ticked = s.F
@@ -95,7 +95,7 @@ func (s *Sim) quiet(n int) int {
 	}
 	next := min(s.enemy.queue.next, s.gq.next, s.cq.next)
 	if len(s.cores) > 0 {
-		next = min(next, int32(s.cores[0].born+coreLife))
+		next = min(next, int32(s.coresEnd()))
 	}
 	for i := range s.shields {
 		next = min(next, int32(s.shields[i].Expires))

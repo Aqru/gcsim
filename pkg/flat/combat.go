@@ -41,6 +41,7 @@ type (
 		IgnoreInfusion       bool
 		SourceIsSim          bool
 		Amped, Catalyzed     bool
+		NoImpulse            bool // also when the enemy was frozen before the hit
 		// SwirlsLures lets an anemo hit swirl what the lures carry
 		SwirlsLures bool
 		At          *Pattern
@@ -51,14 +52,13 @@ type (
 
 	Hit struct {
 		Info
-		Stats     attributes.Stats
-		Lvl       int
-		Reacted   bool
-		NoImpulse bool // the enemy was frozen before the hit
-		Crit      bool
-		Dmg       float64
-		cb        [maxCB]CB
-		index     int32
+		Stats   attributes.Stats
+		Lvl     int
+		Reacted bool
+		Crit    bool
+		Dmg     float64
+		cb      [maxCB]CB
+		index   int32
 	}
 )
 
@@ -72,7 +72,7 @@ func (s *Sim) newHit(ai *Info, cb []CB) *Hit {
 		s.hits = append(s.hits, h)
 	}
 	h.Info = *ai
-	h.Reacted, h.NoImpulse = false, false
+	h.Reacted = false
 	h.cb = [maxCB]CB{}
 	n := 0
 	for _, f := range cb {
@@ -203,7 +203,7 @@ func (s *Sim) handle(h *Hit) {
 		s.Chars[h.ActorIndex].applyAttackMods(h)
 	}
 	if e.live&(1<<auFrozen) != 0 {
-		h.NoImpulse = e.max(auFrozen) > zero
+		h.NoImpulse = h.NoImpulse || e.max(auFrozen) > zero
 		s.shatter(h)
 	}
 	if h.Durability > 0 {

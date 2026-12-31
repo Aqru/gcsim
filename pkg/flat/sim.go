@@ -11,6 +11,7 @@ import (
 
 	"github.com/genshinsim/gcsim/pkg/core"
 	"github.com/genshinsim/gcsim/pkg/core/action"
+	"github.com/genshinsim/gcsim/pkg/core/attacks"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/info"
 	"github.com/genshinsim/gcsim/pkg/core/player/character"
@@ -80,9 +81,9 @@ type Sim struct {
 	// Constructs counts the geo constructs that stand now; who builds them sets it
 	Constructs func() int
 
-	OnHit  func(h *Hit) // for checks
-	tape   *tape
-	OnAct  func(char int, a action.Action) // for checks
+	OnHit func(h *Hit) // for checks
+	tape  *tape
+	OnAct func(char int, a action.Action) // for checks
 
 	fnApply, fnSnap, fnLand, fnParticle, fnSetCD, fnReady, fnDrain, fnWane, fnECTick, fnCore, fnBloom, fnHyper, fnBurgeon, fnBurn, fnQuickBloom, fnShard, fnPull, fnGeo, fnField, fnVortex, fnStellar, fnDim Fn
 }
@@ -134,6 +135,7 @@ type state struct {
 	ticked     int // the last frame gadgets ticked in
 	gadgets    int32
 	otherSwirl attributes.Element
+	hurtBy     attacks.AttackTag
 	airborne   bool // thrown up by a stellar vortex
 	jumpMod    int  // bits of characters whose jumps a vortex has changed
 }
@@ -469,6 +471,9 @@ func (s *Sim) OnPreHPDrain(f func(Drained) float64) { s.on.preDrain = append(s.o
 
 // OnPlayerHit is for hits on the active character, through a shield too.
 func (s *Sim) OnPlayerHit(f func()) { s.on.playerHit = append(s.on.playerHit, f) }
+
+// HurtBy is the tag of the hit that OnPlayerHit tells about.
+func (s *Sim) HurtBy() attacks.AttackTag { return s.hurtBy }
 
 func (s *Sim) StatusAdd(k Key, dur int) { s.status[k] = int32(s.F + dur) }
 func (s *Sim) StatusDuration(k Key) int { return max(int(s.status[k])-s.F, 0) }
