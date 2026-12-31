@@ -80,9 +80,9 @@ type Sim struct {
 	// Constructs counts the geo constructs that stand now; who builds them sets it
 	Constructs func() int
 
-	OnHit  func(h *Hit) // for checks
-	tape   *tape
-	OnAct  func(char int, a action.Action) // for checks
+	OnHit func(h *Hit) // for checks
+	tape  *tape
+	OnAct func(char int, a action.Action) // for checks
 
 	fnApply, fnSnap, fnLand, fnParticle, fnSetCD, fnReady, fnDrain, fnWane, fnECTick, fnCore, fnBloom, fnHyper, fnBurgeon, fnBurn, fnQuickBloom, fnShard, fnPull, fnGeo, fnField, fnVortex, fnStellar, fnDim Fn
 }
@@ -150,7 +150,7 @@ type handlers struct {
 	react     [nReact][]func(h *Hit)
 	swap      []func(prev, next int)
 	change    []func(prev, next action.AnimationState)
-	particle  []func()
+	particle  []func(num float64)
 	energy    []func(c *Char, pre, amt float64, isParticle bool)
 	drained   []func(c *Char, pre, amt float64)
 	hpDrain   []func(Drained)
@@ -255,7 +255,10 @@ func (s *Sim) OnStateChange(f func(prev, next action.AnimationState)) {
 func (s *Sim) OnHPDrain(f func(Drained))       { s.on.hpDrain = append(s.on.hpDrain, f) }
 func (s *Sim) OnHeal(f func(Healed))           { s.on.heal = append(s.on.heal, f) }
 func (s *Sim) OnUse(a action.Action, f func()) { s.on.use[a] = append(s.on.use[a], f) }
-func (s *Sim) OnParticle(f func())             { s.on.particle = append(s.on.particle, f) }
+func (s *Sim) OnParticle(f func())             { s.OnParticles(func(float64) { f() }) }
+
+// OnParticles is OnParticle that tells how many there are, not always a whole number.
+func (s *Sim) OnParticles(f func(num float64)) { s.on.particle = append(s.on.particle, f) }
 
 // OnEnergyBurst runs when a burst takes the energy of c.
 func (s *Sim) OnEnergyBurst(f func(c *Char, pre, amt float64)) {
@@ -461,6 +464,14 @@ func (c *Char) WeaponParam(name string) int {
 	return v
 }
 
+// WeaponParamOr is WeaponParam that is def when the config does not have it.
+func (c *Char) WeaponParamOr(name string, def int) int {
+	if _, ok := c.wparams[name]; !ok {
+		return def
+	}
+	return c.WeaponParam(name)
+}
+
 // Fail ends the fight: gcsim gives an error here.
 func (s *Sim) Fail(err error) { s.err = err }
 
@@ -615,7 +626,7 @@ func (s *Sim) distribute(p particle) {
 		}
 	}
 	for _, f := range s.on.particle {
-		f()
+		f(p.num)
 	}
 }
 

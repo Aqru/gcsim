@@ -233,7 +233,7 @@ func sources(dir string) []string {
 	all, err := filepath.Glob(dir + "/*.go")
 	must(err)
 	return slices.DeleteFunc(all, func(f string) bool {
-		return strings.HasSuffix(f, "_test.go") || filepath.Base(f) == "flat.go"
+		return strings.HasSuffix(f, "_test.go") || filepath.Base(f) == "flat.go" || strings.HasPrefix(filepath.Base(f), "flat_") // helpers of the ports
 	})
 }
 
