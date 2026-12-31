@@ -10,6 +10,9 @@ W=dict(spear="blackcliffpole thecatch dialoguesofthedesertsages favoniuslance so
  claymore="earthshaker serpentspine favoniusgreatsword ateaspoonoftranscendence skywardpride torrentsofspring songofbrokenpines wolfsgravestone gestofthemightywolf athousandblazingsuns verdict forgedbythegoldenmelody makhairaaquamarine tidalshadow".split(),
  sword="ironsting freedomsworn coolsteel sturdybone toukaboushigure sacrificialsword thealleyflash wolffang favoniussword finaleofthedeep mistsplitterreforged theblacksword whitelakefrostfeather summitshaper keyofkhajnisut peakpatrolsong urakumisugiri aquilafavonia azurelight newbough fluteofezpitzal".split())
 C=dict(alyosha="spear",yelan="bow",nahida="catalyst",durin="sword",furina="sword",hutao="spear",xingqiu="sword",
+ charlotte="catalyst",
+ lanyan="catalyst",
+ sethos="bow",
  lisa="catalyst",lynette="sword",kirara="sword",mika="spear",raidenshogun="spear",xiangling="spear",bennett="sword",qiqi="sword",yaemiko="catalyst",odette="sword",sandrone="claymore",fischl="bow",arlecchino="spear",kazuha="sword",neuvillette="catalyst",ayaka="sword",zhongli="spear",mona="catalyst",ororon="bow",chevreuse="spear",sucrose="catalyst",diona="bow",noelle="claymore",kokomi="catalyst",ganyu="bow",dori="claymore",shenhe="spear",mavuika="claymore",barbara="catalyst",jean="sword",keqing="sword",kujousara="bow",diluc="claymore",thoma="spear",yanfei="catalyst",tighnari="bow",rosaria="spear",kukishinobu="sword",yumemizukimizuki="catalyst",luminecryo="sword",aethercryo="sword",dehya="claymore",gaming="claymore",danica="claymore",mitya="catalyst",anastasya="bow",vodyanitsa="catalyst",nicole="catalyst",escoffier="spear",wriothesley="catalyst",illuga="spear",navia="claymore")
 import os
 NEW=os.environ.get("NEW","").split()
@@ -19,7 +22,7 @@ if os.environ.get("GEAR"):
     W={k:[x for x in v if x in "emeraldorb earthshaker ironsting halberd whitetassel deathmatch balladofthefjords dragonspinespear footprintoftherainbow skywardatlas favoniuswarbow skywardharp skywardpride theblacksword".split()] for k,v in W.items()}
 if os.environ.get("WEAPONS"):
     W={k:[x for x in v if x in os.environ["WEAPONS"].split()] or v for k,v in W.items()}
-HOLD=dict(lynette=["[hold=1]","[hold=60]","[hold=200]"],kirara=["[short_hold=1]","[hold=100]","[hold=700]","[hold=1]"],mika=["[hold=1]"],lisa=["[hold=1]","[hold=1]","[hold=2]"],navia=["[hold=1]","[hold=30]","[hold=90]","[hold=300]"],illuga=["[hold=1]"],escoffier=["[travel=1]","[travel=20]"],anastasya=["[hold=1]"],mitya=["[hold=1]"],yumemizukimizuki=["[travel=5]","[skip_ticks=2]","[travel=130,skip_ticks=1]"],luminecryo=["[travel=3]"],aethercryo=["[travel=20]"],rosaria=["[nobehind=1]"],jean=["[hold=1]","[hold=60]","[hold=90]"],tighnari=["[travel=12]"],mavuika=["[hold=1]"],diona=["[hold=1]","[hold=1]","[travel=15]"],dori=["[travel=20]"],shenhe=["[hold=1]"],zhongli=["[hold=1]","[hold=1]","[hold_nostele=1]"],mona=["[hold=1]"],ororon=["[travel=5]"],chevreuse=["[hold=1]","[hold=1]","[hold=40]"],kazuha=["[hold=1]","[glide_cancel=1]","[hold=1,glide_cancel=1]"],odette=["[hold=1]"],sandrone=["[travel=3]"],alyosha=["[hold=1]"],nahida=["[hold=1]","[hold=60]","[hold=300]"],bennett=["[hold=1]","[hold=2]","[hold_c4=1]"])
+HOLD=dict(lanyan=["[hold=1]","[hold=30]","[hold=300]"],charlotte=["[hold=1]","[hold=1]","[hold=200]"],lynette=["[hold=1]","[hold=60]","[hold=200]"],kirara=["[short_hold=1]","[hold=100]","[hold=700]","[hold=1]"],mika=["[hold=1]"],lisa=["[hold=1]","[hold=1]","[hold=2]"],navia=["[hold=1]","[hold=30]","[hold=90]","[hold=300]"],illuga=["[hold=1]"],escoffier=["[travel=1]","[travel=20]"],anastasya=["[hold=1]"],mitya=["[hold=1]"],yumemizukimizuki=["[travel=5]","[skip_ticks=2]","[travel=130,skip_ticks=1]"],luminecryo=["[travel=3]"],aethercryo=["[travel=20]"],rosaria=["[nobehind=1]"],jean=["[hold=1]","[hold=60]","[hold=90]"],tighnari=["[travel=12]"],mavuika=["[hold=1]"],diona=["[hold=1]","[hold=1]","[travel=15]"],dori=["[travel=20]"],shenhe=["[hold=1]"],zhongli=["[hold=1]","[hold=1]","[hold_nostele=1]"],mona=["[hold=1]"],ororon=["[travel=5]"],chevreuse=["[hold=1]","[hold=1]","[hold=40]"],kazuha=["[hold=1]","[glide_cancel=1]","[hold=1,glide_cancel=1]"],odette=["[hold=1]"],sandrone=["[travel=3]"],alyosha=["[hold=1]"],nahida=["[hold=1]","[hold=60]","[hold=300]"],bennett=["[hold=1]","[hold=2]","[hold_c4=1]"])
 UPGRADES=dict(hexerei="fischl mona sucrose nicole durin".split(),revelation="diona yumemizukimizuki qiqi wriothesley yaemiko".split())
 def params(c):
     o=[]
@@ -60,6 +63,7 @@ def act(c):
     if c=="wriothesley" and .5<=x<.94: return R.choice(["skill, attack:5","skill, attack:5, charge","attack:5, charge","attack:3, charge","attack:2, dash, attack:3","attack:3, skill, attack:3","attack:5, attack:5","attack, charge","burst"]+["charge"]*(R.random()<.05))
     if c=="mitya" and .5<=x<.87: return R.choice(["charge","attack:2, charge","charge, charge","attack:3","skill[hold=1], charge","skill[recast=1]","skill, skill[recast=1], charge","burst, charge" if R.random()<.2 else "charge"])
     if c=="danica" and .75<=x<.87: return R.choice(["attack[hold=1]","attack[hold=1], attack:3","skill, attack:4","attack:4, skill"])
+    if c=="sethos" and .75<=x<.87: return "aim"+R.choice(["","","[hold=1]","[hold=0]","[weakspot=1]","[hold=1,weakspot=1]","[travel=%d]"%R.randint(1,30)])
     if x<.27: return "skill"+(R.choice(HOLD[c]) if c in HOLD and R.random()<.4 else "")
     if x<.5: return "burst"+("[travel=%d]"%R.randint(1,30) if c=="durin" and R.random()<.3 else "")
     if x<.75: return f"attack:{R.randint(1,6)}"
@@ -75,7 +79,7 @@ def line(c):
     a=[act(c) for _ in range(R.randint(1,4))]
     if c=="yumemizukimizuki": a=["walk" if x.startswith("walk") else x for x in a]
     # a burst that is not ready stops the fight until the energy comes: rare, but there
-    s=" ".join(f"if .mitya.status.mitya-skill-recast {{ {c} {x}; }}" if x.startswith("skill[recast") and R.random()<.97 else f"if .{c}.burst.ready {{ {c} {x}; }}" if x[:5]=="burst" and R.random()<.95 else f"{c} {x};" for x in a)
+    s=" ".join(f"if .mitya.status.mitya-skill-recast {{ {c} {x}; }}" if x.startswith("skill[recast") and R.random()<.97 else f"if !(.sethos.status.sethos-burst > 0) {{ {c} {x}; }}" if c=="sethos" and x[:3]=="aim" and R.random()<.97 else f"if .{c}.burst.ready {{ {c} {x}; }}" if x[:5]=="burst" and R.random()<.95 else f"{c} {x};" for x in a)
     x=R.random()
     if x<.25: return f"if .{c}.{R.choice(['skill','burst'])}.ready {{ {s} }}"
     if x<.33: return f"if .{c}.skill.ready && .{c}.burst.ready {{ {s} }} else {{ {line(c)} }}"
@@ -88,7 +92,7 @@ NUM=["normal","swap.ready","dash.ready","skill.ready","weapon","energy","energym
 OWN=dict(vodyanitsa=["lead-vocal","chorus"],nicole=["projections"],escoffier=["c2-count","c4-count","c6-count"],wriothesley=["gracious-rebuke","gracious-rebuke-unveiling"],mitya=["beacons","core"],durin=["a4-stacks"],luminecryo=["frostglow","icepoint"],aethercryo=["frostglow","icepoint"],
  navia=["shrapnel"],zhongli=["shielded"],mona=["astral-glow","c6-stacks"],fischl=["oz","oz-source"],yanfei=["seal-count"],chevreuse=["overcharged-ball"],mavuika=["nightsoul.state","nightsoul.points","fightingspirit"],
  danica=["will","form","purge-ready"],neuvillette=["droplets","droplets-c6"],odette=["a1-stacks-self","a1-stacks-other"])
-TRAVEL="diona ganyu kokomi yumemizukimizuki ororon kujousara tighnari yanfei yelan fischl vodyanitsa".split()
+TRAVEL="sethos diona ganyu kokomi yumemizukimizuki ororon kujousara tighnari yanfei yelan fischl vodyanitsa".split()
 def num(t,d=0):
     x=R.random(); c=R.choice(t)
     if c in OWN and R.random()<.3: return f".{c}.{R.choice(OWN[c])}"
