@@ -20,9 +20,20 @@ if os.environ.get("GEAR"):
 if os.environ.get("WEAPONS"):
     W={k:[x for x in v if x in os.environ["WEAPONS"].split()] or v for k,v in W.items()}
 HOLD=dict(escoffier=["[travel=1]","[travel=20]"],anastasya=["[hold=1]"],mitya=["[hold=1]"],yumemizukimizuki=["[travel=5]","[skip_ticks=2]","[travel=130,skip_ticks=1]"],luminecryo=["[travel=3]"],aethercryo=["[travel=20]"],rosaria=["[nobehind=1]"],jean=["[hold=1]","[hold=60]","[hold=90]"],tighnari=["[travel=12]"],mavuika=["[hold=1]"],diona=["[hold=1]","[hold=1]","[travel=15]"],dori=["[travel=20]"],shenhe=["[hold=1]"],zhongli=["[hold=1]","[hold=1]","[hold_nostele=1]"],mona=["[hold=1]"],ororon=["[travel=5]"],chevreuse=["[hold=1]","[hold=1]","[hold=40]"],kazuha=["[hold=1]","[glide_cancel=1]","[hold=1,glide_cancel=1]"],odette=["[hold=1]"],sandrone=["[travel=3]"],alyosha=["[hold=1]"],nahida=["[hold=1]","[hold=60]","[hold=300]"],bennett=["[hold=1]","[hold=2]","[hold_c4=1]"])
+def params(c):
+    o=[]
+    if R.random()<.15: o.append("start_energy=%d"%R.choice([0,0,0,20,60,100,300]))
+    if R.random()<.2: o+=["abyss_dmg_%s=%d"%(x,R.choice([10,20,35,75])) for x in R.sample(["normal","skill","burst"],R.randint(1,3))]
+    if R.random()<.1: o.append("abyss_cdr=%d"%R.choice([10,15,30]))
+    if R.random()<.15: o+=["react_%s=%d"%(x,R.choice([20,50,200])) for x in R.sample(["superconduct","stellar","stellarconduct","stellarswirl","lunar"],R.randint(1,2))]
+    if R.random()<.1: o.append("abyss_shock=%d,abyss_shock_stacks=%d,abyss_shock_cd=%d,abyss_shock_gap=%d"%(R.choice([36171,65108]),R.choice([1,1,3,6]),R.choice([60,180,360]),R.choice([0,6]))+"".join(",abyss_shock_on_%s=1"%x for x in R.sample(["shielded","superconduct","stellarconduct","stellarswirl"],R.randint(1,3))))
+    if R.random()<.1: o.append("abyss_swirl=75,abyss_swirl_dur=%d"%R.choice([120,240]))
+    if R.random()<.07: o.append("theater_vaporize=25,theater_vaporize_sec=%d"%R.choice([3,6]))
+    if R.random()<.1: e=R.choice("pyro hydro electro cryo".split()); o.append("theater_crystal_%s=20,theater_crystal_%s_sec=%d,theater_crystal_%s_pick=%d"%(e,e,R.choice([5,10]),e,R.choice([0,3,8])))
+    return " +params=[%s]"%",".join(o) if o and SEASON else ""
 def char(c):
     L=R.choice([1,20,40,50,60,70,80,90]); M=R.choice([m for m in(20,40,50,60,70,80,90) if m>=L][:2])
-    o=[f"{c} char lvl={L}/{M} cons={R.choice([0,1,2,3,4,5,6,6])} talent={R.randint(1,10)},{R.randint(1,10)},{R.randint(1,10)}{R.choice(['']*6+[' start_hp%%=%d'%R.choice([1,20,35,50,70])])};",
+    o=[f"{c} char lvl={L}/{M} cons={R.choice([0,1,2,3,4,5,6,6])} talent={R.randint(1,10)},{R.randint(1,10)},{R.randint(1,10)}{R.choice(['']*6+[' start_hp%%=%d'%R.choice([1,20,35,50,70])])}{params(c)};",
        f'{c} add weapon="{R.choice(W[C[c]])}" refine={R.randint(1,5)} lvl={R.choice(["1/20","20/40","50/60","70/70","80/90"]+["90/90"]*5)};'.replace('serpentspine"','serpentspine" +params=[stacks=%d]'%R.randint(0,5)).replace('sacrificialjade"','sacrificialjade" +params=[stacks=%d]'%R.randint(0,1)).replace('goldenmelody"','goldenmelody" +params=[buff_type=%d]'%R.randint(0,3))]
     if R.random()<.7: o.append(f'{c} add set="{R.choice(S)}" count=4;')
     elif R.random()<.8: o+= [f'{c} add set="{x}" count=2;' for x in R.sample(S,2)]
@@ -150,6 +161,9 @@ if os.environ.get("SCRIPTS"):
         t=[c for c in C if re.search(r"\b%s\b"%c,x)]
         if len(t)==4 and (not NEW or set(NEW)&set(t)): LIB.append((t,x))
 def job():
+    global SEASON
+    SEASON=R.random()<.4 # effects of a season of the game, on anybody
+    kill=R.random()<.3 # until the enemy is dead or the script ends
     known=LIB and R.random()<.5
     t=R.sample(list(C),4)
     if NEW:
@@ -157,12 +171,15 @@ def job():
     if "luminecryo" in t and "aethercryo" in t: t[t.index("aethercryo")]=R.choice([x for x in C if x not in t])
     if known: t,known=R.choice(LIB)
     res=" ".join(f"{e}={R.choice([.1,.1,-.2,.5,.8])}" for e in "pyro hydro electro dendro anemo geo cryo physical".split())
-    o=[f"options iteration=1 duration={R.choice([30,60,90,90,120])} swap_delay={R.choice([1,4,12,12])};",
-       f"target lvl={R.choice([80,95,100,103])} {res} radius={R.choice([.5,1,2,2,3])} pos=0,{R.choice([1.0,1.0,1.0,2.0,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.6])} particle_threshold={R.choice([50000,250000,1000000])} particle_drop_count=1{R.choice([""]*9+[" freeze_resist=1"," freeze_resist=.5"])};"]
+    o=[f"options iteration=1 {'damage_mode_duration=%d '%R.choice([30,60,90,120]) if kill and R.random()<.97 else '' if R.random()<.02 else 'duration=%d '%R.choice([30,60,90,90,120])}swap_delay={R.choice([1,4,12,12])};",
+       f"target lvl={R.choice([80,95,100,103])} {res} radius={R.choice([.5,1,2,2,3])} pos=0,{R.choice([1.0,1.0,1.0,2.0,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.6])} particle_threshold={R.choice([50000,250000,1000000])} particle_drop_count={R.choice([1,1,1,2,.5])}{' hp=%d'%R.choice([200000,500000,1000000,2000000,4000000,999999999]) if kill else ''}{R.choice([""]*9+[" freeze_resist=1"," freeze_resist=.5"])};"]
     if R.random()<.7: o.append(R.choice(["energy every interval=480,720 amount=1;","energy every interval=300,300 amount=3;","energy every interval=100,200 amount=4;"]))
     for c in t: o+=char(c)
     x=known.split("\n") if known else script(t)
     if not known and R.random()<.7 and {"odette","sandrone"}&set(t): x=[l.replace("jump","dash") for l in x]
+    if kill and R.random()<.5: # let the script end
+        i=max(i for i,l in enumerate(x) if l.startswith("while")) if any(l.startswith("while") for l in x) else -1
+        if i>=0: x[i]="for let once = 0; once < %d; once = once + 1 {"%R.randint(1,4)
     o+=x
     return "\n".join(o)
 json.dump([job() for i in range(int(sys.argv[2]))],gzip.open(sys.argv[3],"wt"))

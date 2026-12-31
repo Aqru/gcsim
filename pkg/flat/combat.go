@@ -152,7 +152,7 @@ func (s *Sim) apply(h *Hit) {
 		f(h)
 	}
 	dur := h.Durability
-	hit := h.At == nil || !h.At.miss
+	hit := (h.At == nil || !h.At.miss) && !s.enemy.dead
 	if hit {
 		s.handle(h)
 	}
@@ -232,6 +232,14 @@ func (s *Sim) handle(h *Hit) {
 			e.hitlag(s.F, h.HitlagFactor, dur)
 		}
 	}
+	if e.dropEvery > 0 {
+		if n := int(e.taken / e.dropEvery); n > e.drops {
+			if num := e.drop.num * float64(n-e.drops); num > 0 {
+				s.QueueParticle(num, e.drop.ele, 100)
+			}
+			e.drops = n
+		}
+	}
 	s.After(s.fnLand, int(h.index), 0)
 }
 
@@ -305,7 +313,16 @@ func (s *Sim) resMult(h *Hit) float64 {
 
 func (s *Sim) land(i int) {
 	h := s.hits[i]
-	if h.Durability > 0 && !h.Reacted && h.Element != attributes.Physical {
+	if e := &s.enemy; e.mortal {
+		dmg := min(h.Dmg, e.hp)
+		e.hp -= dmg
+		e.taken += dmg
+		if e.hp <= 0 {
+			e.dead = true
+			h.Dmg = dmg
+		}
+	}
+	if h.Durability > 0 && !h.Reacted && h.Element != attributes.Physical && !s.enemy.dead {
 		s.enemy.attachOrRefill(h)
 	}
 	s.Total += h.Dmg
@@ -340,6 +357,10 @@ type icdSlot struct {
 type enemy struct {
 	level     int
 	base      [16]float64
+	mortal    bool // the fight goes on until it is dead or the script ends
+	maxHP     float64
+	dropEvery float64 // it drops particles each time it has lost so much
+	drop      particle
 	queue     queue
 	res       mods[resVal]
 	def       mods[float64]
@@ -349,10 +370,13 @@ type enemy struct {
 }
 
 type enemyState struct {
-	frozen int
-	status statuses
-	Tags   [maxKeys]int32
-	icd    icds
+	hp, taken float64
+	drops     int
+	dead      bool
+	frozen    int
+	status    statuses
+	Tags      [maxKeys]int32
+	icd       icds
 }
 
 // icds are the counters of one target.

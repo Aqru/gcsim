@@ -934,6 +934,14 @@ func (c *compiler) numField(path []string) numFn {
 	if len(path) == 1 && path[0] == "stam" {
 		return func(s *Sim) number { return number{fval: s.stam, isFloat: true} }
 	}
+	if len(path) == 1 && path[0] == "airborne" {
+		return func(s *Sim) number {
+			if s.airborne {
+				return number{ival: 1}
+			}
+			return number{}
+		}
+	}
 	if path[0] == "keys" || path[0] == "action" || len(path) >= 2 && fixed[path[1]] {
 		return c.constant(path)
 	}

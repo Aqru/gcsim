@@ -24,6 +24,10 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	flat.Keep(s, &c.N0Xingqiu)
 	flat.Keep(s, &c.N0Yelan)
 	cons, asc := c.Cons, c.Base.Ascension
+	spirit := maxFightingSpirit
+	if v, ok := c.Param("start_energy"); ok {
+		spirit = max(min(v, maxFightingSpirit), 0)
+	}
 	st := flat.Keep(s, &struct {
 		spirit, stacks  float64
 		soulSrc         int
@@ -33,7 +37,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		saved           int // the normal attack the bike was at
 		// the charged attack of the bike
 		start, frames, skipped, lastHit, src int
-	}{spirit: maxFightingSpirit})
+	}{spirit: float64(spirit)})
 	var (
 		ns       = c.NewNightsoul()
 		inBurst  = s.Key(burstKey)

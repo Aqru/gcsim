@@ -119,7 +119,7 @@ type state struct {
 
 	naChance   [maxChars]float64
 	naICD      int
-	parts      [32]particle
+	parts      [64]particle
 	partN      int
 	resLast    int // electro resonance
 	playerICD  icds
@@ -225,6 +225,17 @@ func (s *Sim) OtherSwirled() attributes.Element { return s.otherSwirl }
 
 // OnReady runs after the init of everybody, before the first fight: OnInitialize of gcsim.
 func (s *Sim) OnReady(f func()) { s.starts = append(s.starts, f) }
+
+// ToDeath tells that the enemy has HP to lose, damage mode of gcsim.
+func (s *Sim) ToDeath() bool { return s.enemy.mortal }
+
+// EnemyHPRatio is 1 for an enemy that cannot die.
+func (s *Sim) EnemyHPRatio() float64 {
+	if !s.enemy.mortal {
+		return 1
+	}
+	return s.enemy.hp / s.enemy.maxHP
+}
 
 func (s *Sim) OnEnemyHit(f func(h *Hit))     { s.on.hit = append(s.on.hit, f) }
 func (s *Sim) OnEnemyDamage(f func(h *Hit))  { s.on.damage = append(s.on.damage, f) }
@@ -351,6 +362,7 @@ type Char struct {
 	dashLen, dashJump  int
 
 	talents [3]int
+	params  Params // of the character, until somebody asks for them
 	wparams Params // of the weapon, until it is asked for them
 
 	charState
@@ -570,7 +582,7 @@ func (s *Sim) QueueParticle(num float64, ele attributes.Element, delay int) {
 		s.distribute(particle{num, ele})
 		return
 	}
-	i := s.partN & 31
+	i := s.partN & (len(s.parts) - 1)
 	s.partN++
 	s.parts[i] = particle{num, ele}
 	s.After(s.fnParticle, i, delay)

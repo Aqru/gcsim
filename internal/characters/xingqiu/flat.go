@@ -161,6 +161,13 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		}
 	}
 	skillHit := flat.Fn(func(x int) { s.QueueAttack(&skills[x>>1][x&1], 0, 0, particle) })
+	c.Check = func(a action.Action, p flat.Params) {
+		for k := range p { // gcsim no longer reads it, old scripts still say it
+			if a != action.ActionSkill && a != action.ActionBurst || k != "orbital" {
+				flat.Refuse("%v of %v of xingqiu", k, a)
+			}
+		}
+	}
 	c.Skill = func(flat.Params) flat.Anim {
 		up := 0
 		if c.StatusIsActive(rain) {

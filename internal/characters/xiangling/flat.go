@@ -156,7 +156,11 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		g := &st.guoba[i]
 		s.QueueAttackWithSnap(&g.ai, &g.st, c.Base.Level, 10, c1, particle)
 	})
-	summon := flat.Fn(func(int) {
+	chili := s.Key("xiangling-a4")
+	pepper := flat.Fn(func(int) {
+		s.ActiveChar().AddStatMod(flat.StatMod{Key: chili, Dur: 10 * 60, Hitlag: true, Stat: attributes.ATKP, Val: 0.10})
+	})
+	summon := flat.Fn(func(a4Delay int) {
 		i := st.guobas & 3
 		st.guobas++
 		g := &st.guoba[i]
@@ -167,9 +171,23 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		for _, f := range [...]int{103, 203, 303, 403} {
 			s.QueueGadgetTask(breath, i, f)
 		}
+		if a4Delay >= 0 && c.Base.Ascension >= 4 {
+			s.After(pepper, 0, 438+a4Delay)
+		}
 	})
-	c.Skill = func(flat.Params) flat.Anim {
-		s.After(summon, 0, 13)
+	c.Check = func(a action.Action, p flat.Params) {
+		for k := range p {
+			if a != action.ActionSkill || k != "a4_delay" {
+				flat.Refuse("%v of %v of xiangling", k, a)
+			}
+		}
+	}
+	c.Skill = func(p flat.Params) flat.Anim {
+		a4Delay, ok := p["a4_delay"]
+		if !ok {
+			a4Delay = -1
+		}
+		s.After(summon, min(a4Delay, 10*60), 13)
 		c.SetCDWithDelay(action.ActionSkill, 12*60, 13)
 		return flat.AbilAnim(skillFrames, skillFrames[action.ActionDash], action.SkillState)
 	}

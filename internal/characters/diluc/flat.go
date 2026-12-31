@@ -233,6 +233,13 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	}
 
 	return func() {
+		if cons >= 1 && s.ToDeath() {
+			c.AddAttackMod(s.Key("diluc-c1"), -1, false, func(h *flat.Hit) {
+				if s.EnemyHPRatio() > 0.5 {
+					h.Stats[attributes.DmgP] += 0.15
+				}
+			})
+		}
 		if cons >= 2 {
 			s.OnPlayerHit(func() {
 				if s.Active() != c.Index || c.StatusIsActive(c2ICD) {
