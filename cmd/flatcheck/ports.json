@@ -341,6 +341,13 @@
    "wandererstroupe"
   ]
  },
+ "characters/aino": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "aino"
+  ]
+ },
  "characters/albedo": {
   "kind": "char",
   "class": "sword",
@@ -684,6 +691,13 @@
    "aratakiitto"
   ]
  },
+ "characters/jahoda": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "jahoda"
+  ]
+ },
  "characters/jean": {
   "kind": "char",
   "class": "sword",
@@ -780,6 +794,13 @@
   "class": "sword",
   "names": [
    "layla"
+  ]
+ },
+ "characters/linnea": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "linnea"
   ]
  },
  "characters/lisa": {
@@ -913,6 +934,13 @@
   "class": "bow",
   "names": [
    "ororon"
+  ]
+ },
+ "characters/prune": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "prune"
   ]
  },
  "characters/qiqi": {

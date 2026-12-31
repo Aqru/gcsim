@@ -92,6 +92,13 @@ func (s *Sim) MoondriftPos() (at [driftCount]info.Point) {
 // OnHarmony runs before the hits of a Moondrift Harmony.
 func (s *Sim) OnHarmony(f func(h *Hit)) { s.on.harmony = append(s.on.harmony, f) }
 
+// TellHarmony is for a harmony that a talent starts, before Harmony: OnHarmony hears of it.
+func (s *Sim) TellHarmony(h *Hit) {
+	for _, f := range s.on.harmony {
+		f(h)
+	}
+}
+
 func (s *Sim) lunarInit() {
 	on := func(k string) bool { _, ok := s.Ref.Flags.Custom[k]; return ok }
 	m := &s.moon
@@ -239,9 +246,7 @@ func (s *Sim) lunarCrystallize(h *Hit) {
 		}
 	} else if l.count >= 3 && s.StatusDuration(s.moon.harmony) == 0 {
 		l.count -= 3
-		for _, f := range s.on.harmony {
-			f(h)
-		}
+		s.TellHarmony(h)
 		s.StatusAdd(s.moon.harmony, driftHits[len(driftHits)-1])
 		who := l.who
 		s.Harmony(who, h.ActorIndex)
