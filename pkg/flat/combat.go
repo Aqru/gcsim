@@ -53,6 +53,7 @@ type (
 		Info
 		Stats     attributes.Stats
 		Lvl       int
+		From      int // the frame of the snapshot
 		Reacted   bool
 		NoImpulse bool // the enemy was frozen before the hit
 		Crit      bool
@@ -114,9 +115,10 @@ func (s *Sim) snapThen(arg int) {
 	s.queueDmg(h, arg>>16)
 }
 
+// QueueAttackWithSnap takes the snapshot for one of this frame, see Hit.From.
 func (s *Sim) QueueAttackWithSnap(ai *Info, st *attributes.Stats, lvl, dmgDelay int, cb ...CB) {
 	h := s.newHit(ai, cb)
-	h.Stats, h.Lvl = *st, lvl
+	h.Stats, h.Lvl, h.From = *st, lvl, s.F
 	s.queueDmg(h, dmgDelay)
 }
 
@@ -142,7 +144,7 @@ func (c *Char) Snapshot(ai *Info, st *attributes.Stats) {
 func (s *Sim) snapshot(h *Hit) {
 	c := s.Chars[h.ActorIndex]
 	c.Snapshot(&h.Info, &h.Stats)
-	h.Lvl = c.Base.Level
+	h.Lvl, h.From = c.Base.Level, s.F
 }
 
 func (s *Sim) drop(h *Hit) { s.free = append(s.free, h.index) }
@@ -323,6 +325,9 @@ func (s *Sim) land(i int) {
 		if e.hp <= 0 {
 			e.dead = true
 			h.Dmg = dmg
+			for _, f := range s.on.killed {
+				f(h)
+			}
 		}
 	}
 	if h.Durability > 0 && !h.Reacted && h.Element != attributes.Physical && !s.enemy.dead {

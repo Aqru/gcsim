@@ -162,6 +162,8 @@ type handlers struct {
 	burst     []func(*Hit)
 	consume   []func(char int, points float64)
 	broken    []func(*Shield)
+	worn      []func()
+	killed    []func(h *Hit)
 	contrib   []func(h *Hit)
 	vortex    []func()
 	detonate  []func()
@@ -259,6 +261,14 @@ func (s *Sim) OnParticle(f func())             { s.OnParticles(func(float64) { f
 
 // OnParticles is OnParticle that tells how many there are, not always a whole number.
 func (s *Sim) OnParticles(f func(num float64)) { s.on.particle = append(s.on.particle, f) }
+
+// OnKill runs after the hit that kills the enemy; the fight ends with the frame.
+func (s *Sim) OnKill(f func(h *Hit)) { s.on.killed = append(s.on.killed, f) }
+
+// OnEnergy runs after every change of energy except the cost of a burst.
+func (s *Sim) OnEnergy(f func(c *Char, pre, amt float64, isParticle bool)) {
+	s.on.energy = append(s.on.energy, f)
+}
 
 // OnEnergyBurst runs when a burst takes the energy of c.
 func (s *Sim) OnEnergyBurst(f func(c *Char, pre, amt float64)) {
