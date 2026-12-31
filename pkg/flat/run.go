@@ -38,10 +38,10 @@ func (s *Sim) frame() bool {
 			s.tickFrozen()
 		}
 	}
+	s.ticked = s.F
 	if len(s.cores) > 0 && s.cores[0].born+coreLife <= s.F {
 		s.expireCores()
 	}
-	s.ticked = s.F
 	if s.gq.next <= int32(s.F) {
 		s.gq.run(s.F)
 	}
