@@ -198,7 +198,7 @@ OWN=dict(
  clorinde=["normal"],lyney=["propSurplusStacks"],aloy=["coil"],citlali=["stellar-blade","opal-fire","c6-stacks","nightsoul.state","nightsoul.points","nightsoul.duration"],
  mualani=["momentum","nightsoul.state","nightsoul.points","nightsoul.duration"],
  danica=["will","form","purge-ready"],neuvillette=["droplets","droplets-c6"],odette=["a1-stacks-self","a1-stacks-other"])
-BLOOM="nilou barbara xingqiu kokomi mona yelan candace furina neuvillette collei kaveh kirara nahida tighnari yaoyao alhaitham baizhu emilie kinich".split()
+BLOOM="nilou barbara xingqiu kokomi mona yelan candace furina neuvillette collei kaveh kirara nahida tighnari yaoyao alhaitham baizhu emilie kinich lauma nefer columbina".split()
 TRAVEL="ningguang aloy sigewinne citlali lyney ifa chasca faruzan gorou klee amber collei sethos diona ganyu kokomi yumemizukimizuki ororon kujousara tighnari yanfei yelan fischl vodyanitsa".split()
 TRAVEL+=["yoimiya","venti","tartaglia","wanderer"]
 OWN["wanderer"]=["skydweller-points"]
@@ -293,9 +293,9 @@ def job():
     if NEW:
         t=R.sample(NEW,R.randint(1,min(len(NEW),4))); t+=R.sample([x for x in C if x not in t],4-len(t)); R.shuffle(t)
     if "nilou" in t and R.random()<.7: # her cores need a team of hydro and dendro
-        t=["nilou"]+R.sample([x for x in C if x in BLOOM and x!="nilou"],3); R.shuffle(t)
+        t=["nilou"]+[x for x in t if x in NEW and x in BLOOM and x!="nilou"]; t+=R.sample([x for x in C if x in BLOOM and x not in t],4-len(t)); R.shuffle(t)
     if {"lauma","nefer"}&set(NEW) and R.random()<.6: # they need hydro
-        t=[x for x in t if x in NEW]; t+=R.sample([x for x in C if x in BLOOM+["columbina"] and x not in t],4-len(t)); R.shuffle(t)
+        t=[x for x in t if x in NEW]; t+=R.sample([x for x in C if x in BLOOM and x not in t],4-len(t)); R.shuffle(t)
     if "zibai" in NEW and R.random()<.6: # she needs hydro and geo
         t=[x for x in t if x in NEW]; t+=R.sample([x for x in C if x in BLOOM[:9]+"columbina illuga gorou zhongli albedo chiori kachina ningguang noelle navia yunjin xilonen itto ayato mualani sigewinne".split() and x not in t],4-len(t)); R.shuffle(t)
     if "luminecryo" in t and "aethercryo" in t: t[t.index("aethercryo")]=R.choice([x for x in C if x not in t])
