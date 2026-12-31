@@ -57,6 +57,7 @@ def char(c):
     st=["atk=311","hp=4780"]
     for k,m in [("atk%",1),("cr",.8),("cd",1.6),("em",400),("er",1.5),("hp%",1.2),("def%",.6),("pyro%",.466),("hydro%",.466),("electro%",.466),("dendro%",.466),("phys%",.583),("cryo%",.466),("anemo%",.466),("geo%",.466),("heal",.359)]:
         if k in ("em","hp%") and R.random()<.08: m*=4 # what is capped
+        if c=="prune" and k=="atk%" and R.random()<.3: m*=5
         if R.random()<.55: st.append(f"{k}={R.random()*m:.3f}")
     o.append(f"{c} add stats {' '.join(st)};")
     return o
@@ -81,7 +82,7 @@ def act(c):
     if .75<=x<.87 and c in('sayu','razor','freminet','chongyun','navia','noelle','dori','diluc','dehya','gaming','xinyan','beidou','kaveh','eula'): x=.6
     if c=="jahoda" and .5<=x<.65: return R.choice(["skill, skill","skill, burst","skill","skill, attack:3","attack:3, aim","skill, dash"])
     if c=="linnea" and .5<=x<.87: return R.choice(["skill, skill, skill, skill, skill","skill, skill, skill, skill, skill, burst","skill, skill:%d"%R.randint(1,3),"skill, burst","skill","attack:%d"%R.randint(1,4),"skill, attack:2","burst, skill"]) # she has no aim in gcsim
-    if c=="prune" and .5<=x<.92: return R.choice(["skill, skill","skill, skill, burst","burst, skill, skill","attack:%d, charge"%R.randint(1,2),"attack:%d"%R.randint(1,5),"skill, attack:2, charge","attack, burst"]+["charge"]*(R.random()<.03))
+    if c=="prune" and .5<=x<.92: return R.choice(["skill, skill","skill, skill, burst","burst, skill, skill","attack:%d, charge"%R.randint(1,2),"attack:%d"%R.randint(1,5),"skill, attack:2, charge","attack, burst","attack; delay(%d); prune charge"%R.randint(20,90)]+["charge"]*(R.random()<.03))
     if .75<=x<.87 and c in ('aino',): x=.6 # no charged attack in gcsim
     if c=="anastasya" and .5<=x<.94: return R.choice(["skill[hold=1], attack:5","skill[hold=1], burst, attack:5, attack:5","skill, burst","attack:5","dash","attack[travel=%d]"%R.randint(1,30),"burst","dash, jump","skill[hold=1], skill"]+(["aim","aim[hold=0]","aim[weakspot=1]","skill[unseal=%d]"%R.randint(1,4)] if R.random()<.15 else []))
     if c=="ayato" and x<.27: return R.choice(["skill","skill"+R.choice(HOLD[c])])+R.choice(["",", attack:%d"%R.randint(3,15)])
