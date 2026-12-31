@@ -432,6 +432,13 @@
    "chongyun"
   ]
  },
+ "characters/citlali": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "citlali"
+  ]
+ },
  "characters/clorinde": {
   "kind": "char",
   "class": "sword",
@@ -654,6 +661,13 @@
   "class": "sword",
   "names": [
    "lynette"
+  ]
+ },
+ "characters/lyney": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "lyney"
   ]
  },
  "characters/mavuika": {

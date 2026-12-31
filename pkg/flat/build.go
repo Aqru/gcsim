@@ -151,6 +151,16 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 		c.hp = 1
 	}
 	s.compile(script)
+	if s.stellarSwirl { // Jean's field would make a stellar swirl of the cryo on the player
+		var jean, cryo bool
+		for _, c := range s.Chars {
+			jean = jean || c.Base.Key == keys.Jean
+			cryo = cryo || c.Base.Key == keys.Layla || c.Base.Key == keys.Citlali
+		}
+		if jean && cryo {
+			Refuse("jean's stellar swirl of the player's own cryo")
+		}
+	}
 	if s.stellarSwirl && s.jumps && s.plunges {
 		Refuse("a plunge of a character that a stellar vortex may have thrown up")
 	}

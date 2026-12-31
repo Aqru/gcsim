@@ -14,7 +14,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Lyney, newFlat, "") }
+func init() { flat.RegisterChar(keys.Lyney, newFlat, "321701940ee6828b") }
 
 // flatHat is a Grin-Malkin Hat. Attacks reach it, but it takes no damage.
 type flatHat struct {
