@@ -341,6 +341,13 @@
    "wandererstroupe"
   ]
  },
+ "characters/albedo": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "albedo"
+  ]
+ },
  "characters/alyosha": {
   "kind": "char",
   "class": "spear",
@@ -710,6 +717,13 @@
   "class": "catalyst",
   "names": [
    "nicole"
+  ]
+ },
+ "characters/ningguang": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "ningguang"
   ]
  },
  "characters/noelle": {
