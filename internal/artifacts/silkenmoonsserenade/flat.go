@@ -26,7 +26,7 @@ func newFlat(s *flat.Sim, c *flat.Char, count int) func() {
 		}
 		m := flat.StatMod{Key: s.Key(gleamingMoonDevotionEMKey), Dur: 8 * 60, Stat: attributes.EM, Val: em}
 		s.OnEnemyDamage(func(h *flat.Hit) {
-			if h.Element == attributes.Physical || h.ActorIndex != c.Index {
+			if h.Element == attributes.Physical || h.Element == attributes.NoElement || h.ActorIndex != c.Index {
 				return
 			}
 			for _, x := range s.Chars {

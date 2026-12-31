@@ -76,6 +76,9 @@ type Sim struct {
 	vars   []number
 	ret    number // of the last function of the script
 	reset  []func()
+	// Constructs counts the geo constructs that stand now; who builds them sets it
+	Constructs func() int
+
 	OnHit  func(h *Hit) // for checks
 	tape   *tape
 	OnAct  func(char int, a action.Action) // for checks

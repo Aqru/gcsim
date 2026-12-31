@@ -48,9 +48,7 @@ func (s *Sim) fightParams(profiles []info.CharacterProfile) {
 			break
 		}
 	}
-	for i := range profiles {
-		s.blessings(profiles[i].Params)
-	}
+	s.blessings(profiles)
 	for _, c := range s.Chars {
 		for k := range c.params {
 			if !fightParam(k) {
@@ -235,8 +233,19 @@ var crystals = [...]struct {
 	{"theater_crystal_cryo", attributes.CryoP, CrystallizeCryo},
 }
 
-func (s *Sim) blessings(params map[string]int) {
-	if v := params["theater_vaporize"]; v > 0 {
+// lastWith gives the params of the last character with this one, or nil: its subscription takes the place of those before it.
+func lastWith(profiles []info.CharacterProfile, name string) (p map[string]int) {
+	for i := range profiles {
+		if profiles[i].Params[name] > 0 {
+			p = profiles[i].Params
+		}
+	}
+	return p
+}
+
+func (s *Sim) blessings(profiles []info.CharacterProfile) {
+	if params := lastWith(profiles, "theater_vaporize"); params != nil {
+		v := params["theater_vaporize"]
 		dur, less := params["theater_vaporize_sec"]*60, -float64(v)/100
 		pyro, hydro := s.Key("theater-vaporize-pyro"), s.Key("theater-vaporize-hydro")
 		s.OnReact(func(*Hit) {
@@ -245,7 +254,8 @@ func (s *Sim) blessings(params map[string]int) {
 		}, Vaporize)
 	}
 	for _, x := range crystals {
-		if params[x.name] <= 0 {
+		params := lastWith(profiles, x.name)
+		if params == nil {
 			continue
 		}
 		// what it gives to Lunar-Crystallize nobody here can use
