@@ -1,6 +1,7 @@
 package flat
 
 import (
+	"errors"
 	"maps"
 	"math/rand"
 	"slices"
@@ -262,8 +263,21 @@ func blank() *Sim {
 // Release gives the memory back. The Sim must not be used after that.
 func (s *Sim) Release() { used.Put(s) }
 
+// broken is a panic that gcsim has at the same place, and makes an error of.
+type broken string
+
 // Run plays the fight of the seed. The error is one of the script that gcsim meets too.
-func (s *Sim) Run(seed int64) (float64, error) {
+func (s *Sim) Run(seed int64) (dmg float64, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			b, ok := r.(broken)
+			if !ok {
+				panic(r)
+			}
+			s.gq.cur, s.cq.cur = 0, 0
+			dmg, err = s.Total, errors.New(string(b))
+		}
+	}()
 	s.err = nil
 	for _, f := range s.reset {
 		f()

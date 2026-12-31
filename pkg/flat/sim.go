@@ -902,7 +902,7 @@ func (c *Char) SetCD(a action.Action, dur int) {
 	}
 	d.charges--
 	if d.charges < 0 {
-		panic("flat: unexpected charges less than 0")
+		panic(broken("unexpected charges less than 0"))
 	}
 }
 
