@@ -60,12 +60,13 @@ type Sim struct {
 	rules        stellarRules
 	conduct      bool            // superconduct is stellar
 	homes        map[string]bool // directories of the ports on the team
-	starting     bool            // see StartsNormal
-	shared       map[string]any  // see Shared
-	stellarSwirl bool            // so is cryo swirl
-	self1        bool            // the first of them reaches the player
-	self5        *Pattern        // the swirl of what the player wears
-	worn         Hit             // stands for the hit that swirls it
+	starts       []func()
+	starting     bool           // see StartsNormal
+	shared       map[string]any // see Shared
+	stellarSwirl bool           // so is cryo swirl
+	self1        bool           // the first of them reaches the player
+	self5        *Pattern       // the swirl of what the player wears
+	worn         Hit            // stands for the hit that swirls it
 	free         []int32
 
 	err    error
@@ -116,19 +117,20 @@ type state struct {
 
 	status [maxKeys]int32
 
-	naChance  [maxChars]float64
-	naICD     int
-	parts     [32]particle
-	partN     int
-	resLast   int // electro resonance
-	playerICD icds
-	geoSrc    int // geo resonance
-	geoOn     bool
-	stellar   stellar
-	ticked    int // the last frame gadgets ticked in
-	gadgets   int32
-	airborne  bool // thrown up by a stellar vortex
-	jumpMod   int  // bits of characters whose jumps a vortex has changed
+	naChance   [maxChars]float64
+	naICD      int
+	parts      [32]particle
+	partN      int
+	resLast    int // electro resonance
+	playerICD  icds
+	geoSrc     int // geo resonance
+	geoOn      bool
+	stellar    stellar
+	ticked     int // the last frame gadgets ticked in
+	gadgets    int32
+	otherSwirl attributes.Element
+	airborne   bool // thrown up by a stellar vortex
+	jumpMod    int  // bits of characters whose jumps a vortex has changed
 }
 
 type particle struct {
@@ -217,6 +219,13 @@ func (s *Sim) OnReact(f func(h *Hit), r ...React) {
 		s.on.react[x] = append(s.on.react[x], f)
 	}
 }
+
+// OtherSwirled is the element of the OtherSwirl that is being told about.
+func (s *Sim) OtherSwirled() attributes.Element { return s.otherSwirl }
+
+// OnReady runs after the init of everybody, before the first fight: OnInitialize of gcsim.
+func (s *Sim) OnReady(f func()) { s.starts = append(s.starts, f) }
+
 func (s *Sim) OnEnemyHit(f func(h *Hit))     { s.on.hit = append(s.on.hit, f) }
 func (s *Sim) OnEnemyDamage(f func(h *Hit))  { s.on.damage = append(s.on.damage, f) }
 func (s *Sim) OnSwap(f func(prev, next int)) { s.on.swap = append(s.on.swap, f) }

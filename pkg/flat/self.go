@@ -73,6 +73,7 @@ func (s *Sim) SwirlSelf(char int, dur float64) {
 		}
 		dur -= used
 		s.worn.Info = Info{ActorIndex: char, Element: attributes.Anemo, Durability: dur}
+		s.otherSwirl = w.ele
 		s.emit(OtherSwirl, &s.worn)
 		if s.F < a.gcd {
 			return
@@ -134,6 +135,7 @@ func (s *Sim) swirlLures(h *Hit) {
 		if !l.reached(h.At) {
 			continue
 		}
+		s.otherSwirl = l.Ele
 		s.emit(OtherSwirl, h)
 		if s.F < l.gcd {
 			continue

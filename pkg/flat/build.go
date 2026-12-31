@@ -121,6 +121,9 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 	for _, f := range inits {
 		f()
 	}
+	for _, f := range s.starts {
+		f()
+	}
 	s.nightsoulBurst()
 	for _, c := range s.Chars {
 		if c.Attack == nil || c.EnergyMax != c.Ref.EnergyMax || c.NormalHits != c.Ref.NormalHitNum {

@@ -1,14 +1,14 @@
 """teams.py <seed> <n> <out.json.gz>: random teams of the ported characters, their gear, constellations and scripts.
 
-Environment: NEW="mavuika yelan" puts one or more of these into every team, GEAR="set1 set2" limits the sets,
+Environment: NEW="mavuika yelan" puts one or more of these into every team, GEAR="set1 set2" limits the sets, WEAPONS="w1 w2" the weapons of their classes,
 SCRIPTS=file is a JSON list of rotations (config text from `active` on): half of the teams play one of them, on random gear."""
 import random,sys,json,gzip
 R=random.Random(int(sys.argv[1]))
-W=dict(spear="blackcliffpole thecatch dialoguesofthedesertsages favoniuslance songofthevigil dragonsbane skywardspine crimsonmoonssemblance blacktassel missivewindspear halberd whitetassel deathmatch balladofthefjords dragonspinespear footprintoftherainbow vortexvanquisher symphonistofscents fracturedhalo".split(),
- catalyst="emeraldorb waveridingwhirl thewidsith tomeoftheeternalflow sacrificialfragments thrillingtalesofdragonslayers skywardatlas starsealededict athousandfloatingdreams hymnofthemaelstrom angelosheptades cashflowsupervision lostprayertothesacredwinds".split(),
- bow="rainbowserpentsrainbow thestringless sacrificialbow prototypecrescent favoniuswarbow skywardharp elegyfortheend silverdawn polarstar thedaybreakchronicles".split(),
- claymore="earthshaker serpentspine favoniusgreatsword ateaspoonoftranscendence skywardpride torrentsofspring songofbrokenpines wolfsgravestone gestofthemightywolf athousandblazingsuns verdict".split(),
- sword="ironsting freedomsworn coolsteel sturdybone toukaboushigure sacrificialsword thealleyflash wolffang favoniussword finaleofthedeep mistsplitterreforged theblacksword whitelakefrostfeather summitshaper keyofkhajnisut peakpatrolsong urakumisugiri aquilafavonia azurelight".split())
+W=dict(spear="blackcliffpole thecatch dialoguesofthedesertsages favoniuslance songofthevigil dragonsbane skywardspine crimsonmoonssemblance blacktassel missivewindspear halberd whitetassel deathmatch balladofthefjords dragonspinespear footprintoftherainbow vortexvanquisher symphonistofscents fracturedhalo frostbreath sacrificersstaff".split(),
+ catalyst="emeraldorb waveridingwhirl thewidsith tomeoftheeternalflow sacrificialfragments thrillingtalesofdragonslayers skywardatlas starsealededict athousandfloatingdreams hymnofthemaelstrom angelosheptades cashflowsupervision lostprayertothesacredwinds wanderingevenstar wintersheavyheart sacrificialjade nocturnescurtaincall".split(),
+ bow="rainbowserpentsrainbow thestringless sacrificialbow prototypecrescent favoniuswarbow skywardharp elegyfortheend silverdawn polarstar thedaybreakchronicles breezebornerefrain jadevista".split(),
+ claymore="earthshaker serpentspine favoniusgreatsword ateaspoonoftranscendence skywardpride torrentsofspring songofbrokenpines wolfsgravestone gestofthemightywolf athousandblazingsuns verdict forgedbythegoldenmelody makhairaaquamarine".split(),
+ sword="ironsting freedomsworn coolsteel sturdybone toukaboushigure sacrificialsword thealleyflash wolffang favoniussword finaleofthedeep mistsplitterreforged theblacksword whitelakefrostfeather summitshaper keyofkhajnisut peakpatrolsong urakumisugiri aquilafavonia azurelight newbough fluteofezpitzal".split())
 C=dict(alyosha="spear",yelan="bow",nahida="catalyst",durin="sword",furina="sword",hutao="spear",xingqiu="sword",
  raidenshogun="spear",xiangling="spear",bennett="sword",qiqi="sword",yaemiko="catalyst",odette="sword",sandrone="claymore",fischl="bow",arlecchino="spear",kazuha="sword",neuvillette="catalyst",ayaka="sword",zhongli="spear",mona="catalyst",ororon="bow",chevreuse="spear",sucrose="catalyst",diona="bow",noelle="claymore",kokomi="catalyst",ganyu="bow",dori="claymore",shenhe="spear",mavuika="claymore",barbara="catalyst",jean="sword",keqing="sword",kujousara="bow",diluc="claymore",thoma="spear",yanfei="catalyst",tighnari="bow",rosaria="spear",kukishinobu="sword",yumemizukimizuki="catalyst",luminecryo="sword",aethercryo="sword",dehya="claymore",gaming="claymore",danica="claymore",mitya="catalyst",anastasya="bow",vodyanitsa="catalyst",nicole="catalyst",escoffier="spear",wriothesley="catalyst")
 import os
@@ -17,11 +17,13 @@ S="nymphsdream silkenmoonsserenade gladiatorsfinale paleflame marechausseehunter
 if os.environ.get("GEAR"):
     S=S[23:] if os.environ["GEAR"]=="1" else os.environ["GEAR"].split()
     W={k:[x for x in v if x in "emeraldorb earthshaker ironsting halberd whitetassel deathmatch balladofthefjords dragonspinespear footprintoftherainbow skywardatlas favoniuswarbow skywardharp skywardpride theblacksword".split()] for k,v in W.items()}
+if os.environ.get("WEAPONS"):
+    W={k:[x for x in v if x in os.environ["WEAPONS"].split()] or v for k,v in W.items()}
 HOLD=dict(escoffier=["[travel=1]","[travel=20]"],anastasya=["[hold=1]"],mitya=["[hold=1]"],yumemizukimizuki=["[travel=5]","[skip_ticks=2]","[travel=130,skip_ticks=1]"],luminecryo=["[travel=3]"],aethercryo=["[travel=20]"],rosaria=["[nobehind=1]"],jean=["[hold=1]","[hold=60]","[hold=90]"],tighnari=["[travel=12]"],mavuika=["[hold=1]"],diona=["[hold=1]","[hold=1]","[travel=15]"],dori=["[travel=20]"],shenhe=["[hold=1]"],zhongli=["[hold=1]","[hold=1]","[hold_nostele=1]"],mona=["[hold=1]"],ororon=["[travel=5]"],chevreuse=["[hold=1]","[hold=1]","[hold=40]"],kazuha=["[hold=1]","[glide_cancel=1]","[hold=1,glide_cancel=1]"],odette=["[hold=1]"],sandrone=["[travel=3]"],alyosha=["[hold=1]"],nahida=["[hold=1]","[hold=60]","[hold=300]"],bennett=["[hold=1]","[hold=2]","[hold_c4=1]"])
 def char(c):
     L=R.choice([1,20,40,50,60,70,80,90]); M=R.choice([m for m in(20,40,50,60,70,80,90) if m>=L][:2])
     o=[f"{c} char lvl={L}/{M} cons={R.choice([0,1,2,3,4,5,6,6])} talent={R.randint(1,10)},{R.randint(1,10)},{R.randint(1,10)}{R.choice(['']*6+[' start_hp%%=%d'%R.choice([1,20,35,50,70])])};",
-       f'{c} add weapon="{R.choice(W[C[c]])}" refine={R.randint(1,5)} lvl={R.choice(["1/20","20/40","50/60","70/70","80/90"]+["90/90"]*5)};'.replace('serpentspine"','serpentspine" +params=[stacks=%d]'%R.randint(0,5))]
+       f'{c} add weapon="{R.choice(W[C[c]])}" refine={R.randint(1,5)} lvl={R.choice(["1/20","20/40","50/60","70/70","80/90"]+["90/90"]*5)};'.replace('serpentspine"','serpentspine" +params=[stacks=%d]'%R.randint(0,5)).replace('sacrificialjade"','sacrificialjade" +params=[stacks=%d]'%R.randint(0,1)).replace('goldenmelody"','goldenmelody" +params=[buff_type=%d]'%R.randint(0,3))]
     if R.random()<.7: o.append(f'{c} add set="{R.choice(S)}" count=4;')
     elif R.random()<.8: o+= [f'{c} add set="{x}" count=2;' for x in R.sample(S,2)]
     st=["atk=311","hp=4780"]
