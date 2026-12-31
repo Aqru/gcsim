@@ -15,6 +15,7 @@ if os.environ.get("GEAR"): S=os.environ["GEAR"].split()
 if os.environ.get("WEAPONS"):
     W={k:[x for x in v if x in os.environ["WEAPONS"].split()] or v for k,v in W.items()}
 HOLD=dict(
+ dahlia=["[short_hold=1]"],
  skirk=["[hold=1]","[hold=1]","[hold=30]","[hold=300]"],
  sayu=["[short_hold=1]","[hold=1]","[hold=30]","[hold=200]","[hold=600]"],razor=["[hold=1]"],klee=["[bounce=3]","[bounce=2,mine=4]","[mine=0]","[mine_delay=60]","[release=0]","[bounce=0,mine=8,mine_delay=400]"],shikanoinheizou=["[hold=1]"],yunjin=["[hold=1]","[hold=1]","[hold=2]","[perfect=1]"],beidou=["[counter=1]","[counter=2]"],candace=["[hold=1]","[hold=1]","[perfect=1]"],amber=["[hold=1]","[hold=60]"],lanyan=["[hold=1]","[hold=30]","[hold=300]"],charlotte=["[hold=1]","[hold=1]","[hold=200]"],lynette=["[hold=1]","[hold=60]","[hold=200]"],kirara=["[short_hold=1]","[hold=100]","[hold=700]","[hold=1]"],mika=["[hold=1]"],lisa=["[hold=1]","[hold=1]","[hold=2]"],navia=["[hold=1]","[hold=30]","[hold=90]","[hold=300]"],illuga=["[hold=1]"],escoffier=["[travel=1]","[travel=20]"],anastasya=["[hold=1]"],mitya=["[hold=1]"],yumemizukimizuki=["[travel=5]","[skip_ticks=2]","[travel=130,skip_ticks=1]"],luminecryo=["[travel=3]"],aethercryo=["[travel=20]"],rosaria=["[nobehind=1]"],jean=["[hold=1]","[hold=60]","[hold=90]"],tighnari=["[travel=12]"],mavuika=["[hold=1]"],diona=["[hold=1]","[hold=1]","[travel=15]"],dori=["[travel=20]"],shenhe=["[hold=1]"],zhongli=["[hold=1]","[hold=1]","[hold_nostele=1]"],mona=["[hold=1]"],ororon=["[travel=5]"],chevreuse=["[hold=1]","[hold=1]","[hold=40]"],kazuha=["[hold=1]","[glide_cancel=1]","[hold=1,glide_cancel=1]"],odette=["[hold=1]"],sandrone=["[travel=3]"],alyosha=["[hold=1]"],nahida=["[hold=1]","[hold=60]","[hold=300]"],bennett=["[hold=1]","[hold=2]","[hold_c4=1]"])
 UPGRADES=dict(hexerei="klee razor fischl mona sucrose nicole durin".split(),revelation="diona yumemizukimizuki qiqi wriothesley yaemiko".split())
@@ -33,7 +34,8 @@ def params(c):
     return " +params=[%s]"%",".join(o) if o else ""
 def char(c):
     L=R.choice([1,20,40,50,60,70,80,90]); M=R.choice([m for m in(20,40,50,60,70,80,90) if m>=L][:2])
-    o=[f"{c} char lvl={L}/{M} cons={R.choice([0,1,2,3,4,5,6,6])} talent={R.randint(1,10)},{R.randint(1,10)},{R.randint(1,10)}{R.choice(['']*6+[' start_hp%%=%d'%R.choice([1,20,35,50,70])])}{params(c)};",
+    if c=="dahlia" and M<70 and R.random()<.95: L,M=R.choice([(60,70),(70,70),(80,90)]) # below ascension 4 he is refused
+    o=[f"{c} char lvl={L}/{M} cons={R.choice([0,1,2,3,4,5,6,6])} talent={R.randint(1,10)},{R.randint(1,10)},{R.randint(1,10)}{R.choice(['']*6+[' start_hp%%=%d'%R.choice([1,20,35,50,70]),' start_hp=1'])}{params(c)};",
        f'{c} add weapon="{R.choice(W[C[c]])}" refine={R.randint(1,5)} lvl={R.choice(["1/20","20/40","50/60","70/70","80/90"]+["90/90"]*5)};'.replace('serpentspine"','serpentspine" +params=[stacks=%d]'%R.randint(0,5)).replace('sacrificialjade"','sacrificialjade" +params=[stacks=%d]'%R.randint(0,1)).replace('sapwoodblade"','sapwoodblade"'+R.choice(['',' +params=[pickup_delay=%d]'%R.choice([0,1,60])])).replace('swordofdescension"','swordofdescension"'+R.choice(['',' +params=[passive=1]',' +params=[passive=1]'])).replace('exaiphanesblade"','exaiphanesblade"'+R.choice(['',' +params=[elements=%d]'%R.randint(0,9)])).replace('narzissenkreuz"','narzissenkreuz"'+R.choice(['',' +params=[arkhe=%d]'%R.randint(0,1)])).replace('goldenmelody"','goldenmelody" +params=[buff_type=%d]'%R.randint(0,3)).replace('alleyhunter"','alleyhunter" +params=[stacks=%d]'%R.randint(0,12)).replace('"predator"','"predator" +params=[passive=%d]'%R.randint(0,1)).replace('magicsword"','magicsword" +params=[melusines=%d]'%R.randint(0,8)).replace('forestregalia"','forestregalia" +params=[pickup_delay=%d]'%R.choice([0,1,120])).replace('"moonpiercer"','"moonpiercer" +params=[pickup_delay=%d]'%R.choice([0,60]))]
     if R.random()<.7: o.append(f'{c} add set="{R.choice(S)}" count=4;')
     elif R.random()<.8: o+= [f'{c} add set="{x}" count=2;' for x in R.sample(S,2)]
@@ -60,6 +62,17 @@ def act(c):
     if c=="amber" and .75<=x<.82: return R.choice(["aim[bunny=1]","aim[bunny=1,travel=3]","skill, aim[bunny=1]","skill, aim"])
     if c=="sethos" and .75<=x<.87: return "aim"+R.choice(["","","[hold=1]","[hold=0]","[weakspot=1]","[hold=1,weakspot=1]","[travel=%d]"%R.randint(1,30)])
     if c=="skirk" and .5<=x<.94: return R.choice(["skill, attack:%d"%R.randint(1,6),"skill, attack:5, attack:5","skill, burst, attack:5, attack:5","skill, attack:%d, charge"%R.randint(1,4),"skill, dash, attack:3, dash","charge","burst, attack:3","attack:%d, charge"%R.randint(1,4),"attack:5"]) if R.random()<.5 else R.choice(["attack:5, attack:5","charge","dash","attack:%d, charge"%R.randint(1,4)])
+    if c=="ifa" and .27<=x<.97 and R.random()<.8:
+        shot=lambda: R.choice(["attack:%d"%R.randint(1,6),"charge","charge, charge","charge, charge, charge, charge","charge[travel=%d]"%R.randint(1,20),"attack[travel=%d]"%R.randint(1,20),"dash"]); low="low_plunge"+R.choice(["","[collision=1]"])
+        return R.choice(["skill, "+", ".join(shot() for _ in range(R.randint(1,6))),"skill, "+shot()+", skill, "+low,"skill, "+shot()+", "+R.choice(["skill[hold=1]","skill[hold=1,collision=1]"])+", "+shot(),"skill, burst, "+shot(),"skill, dash:6, "+low,"skill, charge:15, "+low,"burst, "+shot(),"skill, "+shot()+", burst, skill","skill, walk","attack:%d, charge"%R.randint(1,3)])
+    if c=="varesa" and .27<=x<.97 and R.random()<.85:
+        high="high_plunge"+R.choice(["","","[collision=1]"]); go=lambda: R.choice(["charge","attack","charge"])+", "+high
+        return R.choice(["skill, "+go(),"skill, "+go()+", skill, "+go(),"skill, "+go()+", skill, "+go()+", burst","skill, "+go()+", skill, "+go()+", skill, "+go()+", burst, attack:3","skill, burst, "+go(),"burst, "+go()+", burst","burst, skill, "+go()+", burst, "+go(),"attack:%d, "%R.randint(1,5)+"charge, "+high,"charge","attack:%d"%R.randint(1,6),"burst, attack:%d"%R.randint(1,6),"charge, "+high+", dash","skill, "+go()+", attack:4"]+(["high_plunge","low_plunge"] if R.random()<.02 else []))
+    if c=="iansan" and .27<=x<.97 and R.random()<.6:
+        return R.choice(["skill, charge","skill, attack","skill, charge, burst","burst, skill, charge","skill, dash, jump, charge","burst, attack:3, dash, jump","skill, attack:%d, charge"%R.randint(2,4),"skill, burst, dash, dash, dash","burst","skill, dash:6","attack:%d, charge"%R.randint(1,3)])
+    if c=="chasca" and .27<=x<.97 and R.random()<.8:
+        aim=lambda: "aim"+R.choice(["","","","[bullets=%d]"%R.randint(1,6),"[weakspot=1]","[hold=0]"]); low="low_plunge"+R.choice(["","[collision=1]"])
+        return R.choice(["skill, "+", ".join(aim() for _ in range(R.randint(1,6))),"skill, attack:%d, "%R.randint(1,4)+aim(),"skill, "+aim()+", dash, "+aim()+", dash, attack","skill, burst, "+aim()+", skill, "+low,"skill, "+aim()+", skill, "+low,"skill, dash:6, "+low,"skill, attack:%d, skill, attack:2"%R.randint(1,20),"burst, "+low,aim()+", attack:3","skill, "+", ".join([aim()]*6)+", "+low,"skill, delay","burst, skill"]).replace("delay",R.choice(["attack","walk"]))
     if x<.27: return "skill"+(R.choice(HOLD[c]) if c in HOLD and R.random()<.4 else "")
     if x<.5: return "burst"+("[travel=%d]"%R.randint(1,30) if c=="durin" and R.random()<.3 else "")
     if x<.75: return f"attack:{R.randint(1,6)}"
@@ -72,14 +85,17 @@ def act(c):
     if x<.94: return "dash"
     return R.choice(["jump","attack, dash","jump, attack","walk","walk[f=%d], attack"%R.randint(1,40),"attack:2, walk"])
 GUARD=dict( # what a script asks before an action that is an error at the wrong moment
- skirk=("skill","!(.skirk.status.seven-phase-flash > 0)"),
+ skirk=dict(skill="!(.skirk.status.seven-phase-flash > 0)"),
+ ifa=dict(jump="!.ifa.nightsoul.state",low_plunge=".ifa.status.ifa-plunge-available > 0"),
+ iansan=dict(charge=".iansan.normal > 1 || .iansan.status.fast-skill > 0"),
+ chasca=dict(jump="!.chasca.nightsoul.state",low_plunge=".chasca.status.chasca-plunge-available > 0"),
 )
 def line(c):
     a=[act(c) for _ in range(R.randint(1,4))]
     if c in GUARD and R.random()<.98: a=[p for x in a for p in x.split(", ")]
     if c=="yumemizukimizuki": a=["walk" if x.startswith("walk") else x for x in a]
     # a burst that is not ready stops the fight until the energy comes: rare, but there
-    s=" ".join(f"if {GUARD[c][1]} {{ {c} {x}; }}" if c in GUARD and x.startswith(GUARD[c][0]) and R.random()<.995 else f"if .mitya.status.mitya-skill-recast {{ {c} {x}; }}" if x.startswith("skill[recast") and R.random()<.97 else f"if !(.sethos.status.sethos-burst > 0) {{ {c} {x}; }}" if c=="sethos" and x[:3]=="aim" and R.random()<.97 else f"if .{c}.burst.ready {{ {c} {x}; }}" if x[:5]=="burst" and R.random()<.95 else f"{c} {x};" for x in a)
+    s=" ".join(f"if {GUARD[c][x.split('[')[0]]} {{ {c} {x}; }}" if x.split("[")[0] in GUARD.get(c,()) and R.random()<.995 else f"if .mitya.status.mitya-skill-recast {{ {c} {x}; }}" if x.startswith("skill[recast") and R.random()<.97 else f"if !(.sethos.status.sethos-burst > 0) {{ {c} {x}; }}" if c=="sethos" and x[:3]=="aim" and R.random()<.97 else f"if .{c}.burst.ready {{ {c} {x}; }}" if x[:5]=="burst" and R.random()<.95 else f"{c} {x};" for x in a)
     x=R.random()
     if x<.25: return f"if .{c}.{R.choice(['skill','burst'])}.ready {{ {s} }}"
     if x<.33: return f"if .{c}.skill.ready && .{c}.burst.ready {{ {s} }} else {{ {line(c)} }}"
@@ -90,11 +106,15 @@ def line(c):
 ST=['a4-stacks', 'alley-flash-lockout', 'alyosha-a4', 'alyosha-burst', 'alyosha-c1', 'alyosha-c1-icd', 'alyosha-c6', 'alyosha-hunters-mark', 'alyosha-hunters-precision', 'alyosha-particle-icd', 'alyosha-ssc', 'archaic-2pc', 'archaic-4pc', 'bennett-c2', 'bennett-field', 'bennett-fire-weapon', 'bennett-hold-particle-icd', 'bennett-press-particle-icd', 'blackcliff-stack-1', 'blackcliff-stack-2', 'blackcliff-stack-3', 'blood-blossom', 'c6-count', 'center-of-attention', 'confirmation-of-purity', 'denial-of-darkness', 'dialoguesofthedesertsages-icd', 'durin-a1-black', 'durin-a1-hook-on-dmg', 'durin-burst-black', 'durin-burst-white', 'durin-c1', 'durin-c1-black-hook', 'durin-c1-white-hook', 'durin-c2-hook-on-dmg', 'durin-c4', 'durin-c6', 'durin-essential-transformation', 'durin-particle-icd', 'durin-skill', 'durin-skill-energy-icd', 'emblem-2pc', 'emblem-4pc', 'favonius-cd', 'freedom-dmg', 'freedom-sworn-cooldown', 'freedom-sworn-sigil-icd', 'furina-a1', 'furina-a4', 'furina-burst', 'furina-burst-damage-buff', 'furina-burst-heal-buff', 'furina-c2-hp', 'furina-c4', 'furina-c4-icd', 'furina-c6-icd', 'furina-c6-ousia-heal', 'furina-fanfare-debounce', 'furina-fanfare-on-heal', 'furina-fanfare-on-hp-drain', 'furina-skill', 'furina-skill-particle-icd', 'furnace-2pc', 'furnace-4pc', 'glad-2pc', 'glad-4pc', 'gleaming-moon-devotion-em', 'gleaming-moon-devotion-reaction', 'gleaming-moon-intent-cr', 'gleaming-moon-intent-reaction', 'golden-majesty', 'golden-majesty-icd', 'hutao-a1', 'hutao-a4', 'hutao-c4', 'hutao-c6', 'hutao-c6-icd', 'hutao-exit', 'mh-2pc', 'mh-4pc', 'nahida-a1', 'nahida-a4', 'nahida-c2', 'nahida-c2-def-shred-aggravate', 'nahida-c2-def-shred-quicken', 'nahida-c2-def-shred-spread', 'nahida-c2-lunarbloom', 'nahida-c2-reaction-dmg-buff', 'nahida-c4', 'nahida-c6', 'nahida-c6-icd', 'nahida-e', 'nahida-e-icd', 'nahida-e-particle-icd', 'nahida-q', 'nahida-q-within', 'nahida-tri-karma', 'nd-2pc', 'nd-4pc', 'nd-4pc-hydro', 'nd-burst', 'nd-charged', 'nd-normal', 'nd-plunge', 'nd-skill', 'nob-2pc', 'nob-4pc', 'paramita-ball-icd', 'pf-2pc', 'pf-4pc', 'pf-4pc-icd', 'raiden-a4', 'raiden-burst', 'raiden-burst-clear', 'raiden-c2-hook', 'raiden-c4', 'raiden-e', 'raiden-eye', 'raiden-particle-icd', 'raiden-particle-stacks', 'raiden-stacks', 'rainbow-serpent-bow', 'royal-icd', 'sacrificial-cd', 'silken-moon-2pc', 'silken-moon-4pc', 'skys-unveiling-2pc', 'skys-unveiling-4pc', 'song-of-the-vigil-atk', 'song-of-the-vigil-energy', 'song-of-the-vigil-energy-icd', 'spiritbreath-thorn-icd', 'sturdy-bone', 'surging-blade-icd', 'the-catch', 'toukaboushigure-cursed-parasol', 'toukaboushigure-icd', 'waveridingwhirl-buff', 'waveridingwhirl-icd', 'xiangling-a4', 'xiangling-c1', 'xiangling-c2', 'xiangling-c6', 'xiangling-particle-icd', 'xingqiu-a4', 'xingqiu-burst-icd', 'xingqiu-c2', 'xingqiu-c6', 'xingqiu-orbital', 'xingqiu-particle-icd', 'yelan-a1', 'yelan-a4', 'yelan-c4', 'yelan-particle-icd', 'yelan-skill-marked']
 NUM=["normal","swap.ready","dash.ready","skill.ready","weapon","energy","energymax","hpratio","hp","hpmax","cons","onfield","bol","bolratio","skill.cd","burst.cd","skill.charge"]
 OWN=dict(
+ chasca=["bullet1","bullet3","bullet6","nightsoul.state","nightsoul.points","nightsoul.duration"],
+ ifa=["nightsoul.state","nightsoul.points","nightsoul.duration"],
+ varesa=["nightsoul.state","nightsoul.points","nightsoul.duration"],
+ iansan=["nightsoul.state","nightsoul.points","nightsoul.duration"],
  skirk=["serpents_subtlety","void_rifts","a4_stacks","c6_stacks"],
  faruzan=["hurricane-count"],shikanoinheizou=["declension"],vodyanitsa=["lead-vocal","chorus"],nicole=["projections"],escoffier=["c2-count","c4-count","c6-count"],wriothesley=["gracious-rebuke","gracious-rebuke-unveiling"],mitya=["beacons","core"],durin=["a4-stacks"],luminecryo=["frostglow","icepoint"],aethercryo=["frostglow","icepoint"],
  navia=["shrapnel"],zhongli=["shielded"],mona=["astral-glow","c6-stacks"],fischl=["oz","oz-source"],yanfei=["seal-count"],chevreuse=["overcharged-ball"],mavuika=["nightsoul.state","nightsoul.points","fightingspirit"],
  danica=["will","form","purge-ready"],neuvillette=["droplets","droplets-c6"],odette=["a1-stacks-self","a1-stacks-other"])
-TRAVEL="faruzan gorou klee amber collei sethos diona ganyu kokomi yumemizukimizuki ororon kujousara tighnari yanfei yelan fischl vodyanitsa".split()
+TRAVEL="ifa chasca faruzan gorou klee amber collei sethos diona ganyu kokomi yumemizukimizuki ororon kujousara tighnari yanfei yelan fischl vodyanitsa".split()
 def num(t,d=0):
     x=R.random(); c=R.choice(t)
     if c in OWN and R.random()<.3: return f".{c}.{R.choice(OWN[c])}"
