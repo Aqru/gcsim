@@ -96,6 +96,9 @@ def act(c):
     if c=="nefer" and .1<=x<.9:
         ca=lambda: "charge"+R.choice(["","","[early_cancel=1]","[hold=%d]"%R.randint(1,160),"[hold=%d,early_cancel=1]"%R.randint(1,160),"[hold=150]"])
         return R.choice(["skill, walk[f=%d], "%R.randint(380,520)+ca()+", "+ca()+", "+ca()]*2+["skill, "+ca(),"skill, "+ca()+", "+ca(),"skill, "+ca()+", "+ca()+", "+ca(),"skill, "+ca()+", "+ca()+", "+ca()+", "+ca(),"skill, "+ca()+", burst, "+ca(),"attack:%d, "%R.randint(1,4)+ca(),"burst, "+ca(),ca()+", dash",ca(),"skill, burst","skill, skill","burst","attack:4, attack:2"])
+    if c=="zibai" and .1<=x<.9:
+        e=lambda: "attack:%d, skill"%R.randint(3,9)
+        return R.choice(["skill, "+e(),"skill, "+e()+", "+e(),"skill, "+", ".join(e() for _ in range(R.randint(3,6))),"skill, attack:%d, dash, attack:3"%R.randint(1,4),"skill, attack:3, charge, attack:3","skill, burst, "+e()+", attack:4","skill, attack:5","attack:4, attack:2","burst","attack:%d, charge"%R.randint(1,3),"dash"])
     if c=="danica" and .75<=x<.87: return R.choice(["attack[hold=1]","attack[hold=1], attack:3","skill, attack:4","attack:4, skill"])
     if c=="alhaitham" and .5<=x<.87 and R.random()<.5: return R.choice(["skill, attack:5","skill[hold=1], low_plunge","skill[hold=1], low_plunge[short=1]","skill[hold=1], low_plunge, attack:4, charge","attack:3, charge","burst, attack:5, attack:5, attack:5"]+["low_plunge"]*(R.random()<.02))
     if c=="cyno" and .5<=x<.94: return R.choice(["burst, attack:5, skill, attack:4, charge","burst, attack:3, skill, dash, attack:2, skill","skill, attack:4, charge","skill, attack:5, attack:4, skill","skill, attack:3, skill, attack:4","attack:4, charge","burst, attack:5, attack:5, skill, attack:5, attack:5, skill, attack:5, attack:5","dash"])
@@ -189,6 +192,7 @@ OWN=dict(
  iansan=["nightsoul.state","nightsoul.points","nightsoul.duration"],
  skirk=["serpents_subtlety","void_rifts","a4_stacks","c6_stacks"],
  navia=["shrapnel"],zhongli=["shielded"],mona=["astral-glow","c6-stacks"],fischl=["oz","oz-source"],yanfei=["seal-count"],chevreuse=["overcharged-ball"],mavuika=["nightsoul.state","nightsoul.points","fightingspirit"],
+ zibai=["radiance"],
  nefer=["veil","phantasm","shadow-dance"],
  columbina=["gravity","a1-stacks"],
  clorinde=["normal"],lyney=["propSurplusStacks"],aloy=["coil"],citlali=["stellar-blade","opal-fire","c6-stacks","nightsoul.state","nightsoul.points","nightsoul.duration"],
@@ -292,6 +296,8 @@ def job():
         t=["nilou"]+R.sample([x for x in C if x in BLOOM and x!="nilou"],3); R.shuffle(t)
     if {"lauma","nefer"}&set(NEW) and R.random()<.6: # they need hydro
         t=[x for x in t if x in NEW]; t+=R.sample([x for x in C if x in BLOOM+["columbina"] and x not in t],4-len(t)); R.shuffle(t)
+    if "zibai" in NEW and R.random()<.6: # she needs hydro and geo
+        t=[x for x in t if x in NEW]; t+=R.sample([x for x in C if x in BLOOM[:9]+"columbina illuga gorou zhongli albedo chiori kachina ningguang noelle navia yunjin xilonen itto ayato mualani sigewinne".split() and x not in t],4-len(t)); R.shuffle(t)
     if "luminecryo" in t and "aethercryo" in t: t[t.index("aethercryo")]=R.choice([x for x in C if x not in t])
     if known: t,known=R.choice(LIB)
     TEAM[:]=t

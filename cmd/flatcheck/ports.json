@@ -1160,6 +1160,13 @@
    "zhongli"
   ]
  },
+ "characters/zibai": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "zibai"
+  ]
+ },
  "weapons/bow/alley": {
   "kind": "weapon",
   "class": "bow",
