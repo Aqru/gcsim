@@ -2,7 +2,8 @@
 
 ports.py check <dir>...    these ports, e.g. characters/klee weapons/bow/rust; also when gcsim has changed since
 ports.py stamp <dir>...    the same, and stamps them if not one fight differs. `core` stamps the shared code after a run of everything
-ports.py changed <commit>  the ports whose files differ from that commit
+ports.py changed <commit>  checks the ports whose files differ from that commit
+ports.py list <commit>     only names them
 Options in the environment: TEAMS (6000) for each group, SEED (1)."""
 import json,os,re,subprocess,sys,tempfile
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(os.path.dirname(HERE))
@@ -32,7 +33,8 @@ def changed(ref):
     dirs={re.sub("^internal/","",os.path.dirname(x)) for x in files}
     with open(os.path.join(HERE,"ports.json")) as f: ports=json.load(f)
     return sorted(d for d in dirs if d in ports)
-if len(sys.argv)<3 or sys.argv[1] not in("check","stamp","changed"): sys.exit(__doc__)
+if len(sys.argv)<3 or sys.argv[1] not in("check","stamp","changed","list"): sys.exit(__doc__)
+if sys.argv[1]=="list": print(*changed(sys.argv[2]),sep="\n"); sys.exit(0)
 dirs=changed(sys.argv[2]) if sys.argv[1]=="changed" else [re.sub("^(./)?internal/","",d).strip("/") for d in sys.argv[2:]]
 if not dirs: sys.exit(0)
 check(dirs)
