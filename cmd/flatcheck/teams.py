@@ -55,6 +55,7 @@ def act(c):
     if c=="wriothesley" and .5<=x<.94: return R.choice(["skill, attack:5","skill, attack:5, charge","attack:5, charge","attack:3, charge","attack:2, dash, attack:3","attack:3, skill, attack:3","attack:5, attack:5","attack, charge","burst"]+["charge"]*(R.random()<.05))
     if c=="mitya" and .5<=x<.87: return R.choice(["charge","attack:2, charge","charge, charge","attack:3","skill[hold=1], charge","skill[recast=1]","skill, skill[recast=1], charge","burst, charge" if R.random()<.2 else "charge"])
     if c=="danica" and .75<=x<.87: return R.choice(["attack[hold=1]","attack[hold=1], attack:3","skill, attack:4","attack:4, skill"])
+    if c=="nilou" and .5<=x<.94: return R.choice(["skill, attack:3","skill, attack:3","skill, skill:3","skill, skill:3","skill, attack, skill:2","skill, skill:2, attack","skill, skill:2, burst","skill, attack:2, attack[travel=%d]"%R.randint(0,30),"attack:5","attack:3, charge"])
     if c=="amber" and .75<=x<.82: return R.choice(["aim[bunny=1]","aim[bunny=1,travel=3]","skill, aim[bunny=1]","skill, aim"])
     if c=="sethos" and .75<=x<.87: return "aim"+R.choice(["","","[hold=1]","[hold=0]","[weakspot=1]","[hold=1,weakspot=1]","[travel=%d]"%R.randint(1,30)])
     if x<.27: return "skill"+(R.choice(HOLD[c]) if c in HOLD and R.random()<.4 else "")
@@ -85,6 +86,7 @@ NUM=["normal","swap.ready","dash.ready","skill.ready","weapon","energy","energym
 OWN=dict(faruzan=["hurricane-count"],shikanoinheizou=["declension"],vodyanitsa=["lead-vocal","chorus"],nicole=["projections"],escoffier=["c2-count","c4-count","c6-count"],wriothesley=["gracious-rebuke","gracious-rebuke-unveiling"],mitya=["beacons","core"],durin=["a4-stacks"],luminecryo=["frostglow","icepoint"],aethercryo=["frostglow","icepoint"],
  navia=["shrapnel"],zhongli=["shielded"],mona=["astral-glow","c6-stacks"],fischl=["oz","oz-source"],yanfei=["seal-count"],chevreuse=["overcharged-ball"],mavuika=["nightsoul.state","nightsoul.points","fightingspirit"],
  danica=["will","form","purge-ready"],neuvillette=["droplets","droplets-c6"],odette=["a1-stacks-self","a1-stacks-other"])
+BLOOM="nilou barbara xingqiu kokomi mona yelan candace furina neuvillette collei kaveh kirara nahida tighnari yaoyao alhaitham baizhu emilie kinich".split()
 TRAVEL="faruzan gorou klee amber collei sethos diona ganyu kokomi yumemizukimizuki ororon kujousara tighnari yanfei yelan fischl vodyanitsa".split()
 def num(t,d=0):
     x=R.random(); c=R.choice(t)
@@ -168,6 +170,8 @@ def job():
     t=R.sample(list(C),4)
     if NEW:
         t=R.sample(NEW,R.randint(1,min(len(NEW),4))); t+=R.sample([x for x in C if x not in t],4-len(t)); R.shuffle(t)
+    if "nilou" in t and R.random()<.7: # her cores need a team of hydro and dendro
+        t=["nilou"]+R.sample([x for x in C if x in BLOOM and x!="nilou"],3); R.shuffle(t)
     if "luminecryo" in t and "aethercryo" in t: t[t.index("aethercryo")]=R.choice([x for x in C if x not in t])
     if known: t,known=R.choice(LIB)
     res=" ".join(f"{e}={R.choice([.1,.1,-.2,.5,.8])}" for e in "pyro hydro electro dendro anemo geo cryo physical".split())

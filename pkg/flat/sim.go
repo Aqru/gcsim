@@ -78,6 +78,8 @@ type Sim struct {
 	vars   []number
 	ret    number // of the last function of the script
 	reset  []func()
+	// Bountiful, if set, tells whether the dendro cores of a character are bountiful ones
+	Bountiful func(char int) bool
 	// Constructs counts the geo constructs that stand now; who builds them sets it
 	Constructs func() int
 

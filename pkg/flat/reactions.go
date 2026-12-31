@@ -596,6 +596,8 @@ type seed struct {
 	hitbox *info.Circle
 	born   int
 	char   int
+	life   int
+	big    bool  // bountiful: bursts early and reacts to nothing
 	self   bool  // the explosion reaches the player
 	place  int32 // in the order in which gadgets tick
 }
@@ -603,12 +605,18 @@ type seed struct {
 // arg is the one of the explosion for the character who sets it off.
 func (c *seed) arg(char int) int {
 	if c.self {
-		return char | coreSelf
+		char |= coreSelf
+	}
+	if c.big {
+		char |= coreBig
 	}
 	return char
 }
 
-const coreSelf = 1 << 8
+const (
+	coreSelf = 1 << 8
+	coreBig  = 1 << 9
+)
 
 func (s *Sim) reactionPatterns() {
 	t := s.Target()
@@ -629,8 +637,12 @@ func (s *Sim) addCore(char int) {
 		s.After(s.fnBloom, s.cores[0].arg(s.cores[0].char), 1)
 		s.removeCore(0)
 	}
-	self, _ := s.Player().AttackWillLand(info.AttackPattern{Shape: info.NewCircle(p, 5, info.DefaultDirection(), 360)})
-	s.cores = append(s.cores, seed{info.NewCircle(p, 2, info.DefaultDirection(), 360), s.F, char, self, s.newGadget()})
+	life, r, big := coreLife, 5.0, s.Bountiful != nil && s.Bountiful(char)
+	if big {
+		life, r = 0.4*60, 6.5
+	}
+	self, _ := s.Player().AttackWillLand(info.AttackPattern{Shape: info.NewCircle(p, r, info.DefaultDirection(), 360)})
+	s.cores = append(s.cores, seed{info.NewCircle(p, 2, info.DefaultDirection(), 360), s.F, char, life, big, self, s.newGadget()})
 }
 
 func (s *Sim) removeCore(i int) { s.cores = append(s.cores[:i], s.cores[i+1:]...) }
@@ -638,7 +650,7 @@ func (s *Sim) removeCore(i int) { s.cores = append(s.cores[:i], s.cores[i+1:]...
 func (s *Sim) expireCores() {
 	for i := 0; i < len(s.cores); {
 		c := &s.cores[i]
-		if c.born+coreLife > s.F {
+		if c.born+c.life > s.F {
 			i++
 			continue
 		}
@@ -655,17 +667,17 @@ func (s *Sim) expireCores() {
 
 // coresEnd is when the next core expires, if there is one.
 func (s *Sim) coresEnd() int {
-	f := s.cores[0].born
+	f := s.cores[0].born + s.cores[0].life
 	for i := range s.cores {
-		f = min(f, s.cores[i].born)
+		f = min(f, s.cores[i].born+s.cores[i].life)
 	}
-	return f + coreLife
+	return f
 }
 
 // RuptureCores lets the dendro cores in the area expire in the next frame. Only for tasks, which run after gadgets tick.
 func (s *Sim) RuptureCores(at *Pattern) {
 	for i := range s.cores {
-		if s.cores[i].hitbox.IntersectCircle(*at.circle) {
+		if !s.cores[i].big && s.cores[i].hitbox.IntersectCircle(*at.circle) {
 			s.cores[i].born = s.F + 1 - coreLife
 		}
 	}
@@ -683,6 +695,10 @@ func (s *Sim) hitCores(h *Hit) {
 	}
 	for i := 0; i < len(s.cores); {
 		c := s.cores[i].hitbox
+		if s.cores[i].big {
+			i++
+			continue
+		}
 		if h.At.circle != nil && c.IntersectCircle(*h.At.circle) || h.At.rect != nil && c.IntersectRectangle(*h.At.rect) {
 			s.After(fn, s.cores[i].arg(h.ActorIndex), delay)
 			s.removeCore(i)
@@ -711,7 +727,11 @@ func (s *Sim) coreHit(char int, tag attacks.AttackTag, icd attacks.ICDTag, abil 
 }
 
 func (s *Sim) bloom(arg int) {
-	s.coreHit(arg&^coreSelf, attacks.AttackTagBloom, attacks.ICDTagBloomDamage, info.ReactionTypeBloom, 2, arg&coreSelf != 0)
+	icd := attacks.ICDTagBloomDamage
+	if arg&coreBig != 0 {
+		icd = attacks.ICDTagBountifulCoreDamage
+	}
+	s.coreHit(arg&(coreSelf-1), attacks.AttackTagBloom, icd, info.ReactionTypeBloom, 2, arg&coreSelf != 0)
 }
 
 func (s *Sim) hyperbloom(arg int) {
