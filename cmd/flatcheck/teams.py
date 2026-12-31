@@ -15,6 +15,7 @@ C=dict(alyosha="spear",yelan="bow",nahida="catalyst",durin="sword",furina="sword
  sethos="bow",
  yaoyao="spear",
  collei="bow",
+ freminet="claymore",chongyun="claymore",
  lisa="catalyst",lynette="sword",kirara="sword",mika="spear",raidenshogun="spear",xiangling="spear",bennett="sword",qiqi="sword",yaemiko="catalyst",odette="sword",sandrone="claymore",fischl="bow",arlecchino="spear",kazuha="sword",neuvillette="catalyst",ayaka="sword",zhongli="spear",mona="catalyst",ororon="bow",chevreuse="spear",sucrose="catalyst",diona="bow",noelle="claymore",kokomi="catalyst",ganyu="bow",dori="claymore",shenhe="spear",mavuika="claymore",barbara="catalyst",jean="sword",keqing="sword",kujousara="bow",diluc="claymore",thoma="spear",yanfei="catalyst",tighnari="bow",rosaria="spear",kukishinobu="sword",yumemizukimizuki="catalyst",luminecryo="sword",aethercryo="sword",dehya="claymore",gaming="claymore",danica="claymore",mitya="catalyst",anastasya="bow",vodyanitsa="catalyst",nicole="catalyst",escoffier="spear",wriothesley="catalyst",illuga="spear",navia="claymore")
 import os
 NEW=os.environ.get("NEW","").split()
@@ -60,7 +61,7 @@ def act(c):
     if .5<=x and c=="dehya" and R.random()<.4: return R.choice(["dash, jump","attack:2, dash, jump","skill, skill","attack:4, dash","jump"])
     if x<.12 and c=="kazuha": return R.choice(["skill, high_plunge","skill[hold=1], high_plunge","skill, high_plunge[collision=1]","skill[hold=1], high_plunge[collision=1]"])
     if .75<=x<.87 and c=="ayaka" and R.random()<.93: x=.6
-    if .75<=x<.87 and c in('navia','noelle','dori','diluc','dehya','gaming'): x=.6
+    if .75<=x<.87 and c in('freminet','chongyun','navia','noelle','dori','diluc','dehya','gaming'): x=.6
     if c=="anastasya" and .5<=x<.94: return R.choice(["skill[hold=1], attack:5","skill[hold=1], burst, attack:5, attack:5","skill, burst","attack:5","dash","attack[travel=%d]"%R.randint(1,30),"burst","dash, jump","skill[hold=1], skill"]+(["aim","aim[hold=0]","aim[weakspot=1]","skill[unseal=%d]"%R.randint(1,4)] if R.random()<.15 else []))
     if c=="wriothesley" and .5<=x<.94: return R.choice(["skill, attack:5","skill, attack:5, charge","attack:5, charge","attack:3, charge","attack:2, dash, attack:3","attack:3, skill, attack:3","attack:5, attack:5","attack, charge","burst"]+["charge"]*(R.random()<.05))
     if c=="mitya" and .5<=x<.87: return R.choice(["charge","attack:2, charge","charge, charge","attack:3","skill[hold=1], charge","skill[recast=1]","skill, skill[recast=1], charge","burst, charge" if R.random()<.2 else "charge"])
