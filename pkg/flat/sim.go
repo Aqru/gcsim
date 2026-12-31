@@ -134,6 +134,8 @@ type state struct {
 	stellar    stellar
 	ticked     int // the last frame gadgets ticked in
 	gadgets    int32
+	droplets   [2 * MaxDroplets]droplet
+	dropletN   int
 	otherSwirl attributes.Element
 	hurtBy     attacks.AttackTag
 	airborne   bool // thrown up by a stellar vortex
@@ -248,8 +250,8 @@ func (s *Sim) EnemyHPRatio() float64 {
 	return s.enemy.hp / s.enemy.maxHP
 }
 
-func (s *Sim) OnEnemyHit(f func(h *Hit))     { s.on.hit = append(s.on.hit, f) }
-func (s *Sim) OnEnemyDamage(f func(h *Hit))  { s.on.damage = append(s.on.damage, f) }
+func (s *Sim) OnEnemyHit(f func(h *Hit))    { s.on.hit = append(s.on.hit, f) }
+func (s *Sim) OnEnemyDamage(f func(h *Hit)) { s.on.damage = append(s.on.damage, f) }
 
 // OnTick runs f at the end of every frame that is played; none is skipped while awake.
 func (s *Sim) OnTick(awake func() bool, f func()) {
@@ -388,10 +390,10 @@ type Char struct {
 	// N0Xingqiu and N0Yelan are the character's AnimationStartDelay
 	N0Xingqiu, N0Yelan int
 	// N0, if set, brings them up to date before somebody asks
-	N0                 func()
-	ParticleDelay      int
-	fnDash             Fn
-	dashLen, dashJump  int
+	N0                func()
+	ParticleDelay     int
+	fnDash            Fn
+	dashLen, dashJump int
 
 	talents [3]int
 	params  Params // of the character, until somebody asks for them

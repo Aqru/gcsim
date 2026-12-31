@@ -341,6 +341,13 @@
    "wandererstroupe"
   ]
  },
+ "characters/aloy": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "aloy"
+  ]
+ },
  "characters/alyosha": {
   "kind": "char",
   "class": "spear",
@@ -822,6 +829,13 @@
   "class": "spear",
   "names": [
    "shenhe"
+  ]
+ },
+ "characters/sigewinne": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "sigewinne"
   ]
  },
  "characters/sucrose": {
