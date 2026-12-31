@@ -6,7 +6,7 @@ import random,sys,json,gzip,os
 R=random.Random(int(sys.argv[1]))
 P=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"ports.json"))) # flatcheck -ports writes it
 NEW=os.environ.get("NEW","").split()
-SHORT=dict(kaedeharakazuha="kazuha",kamisatoayaka="ayaka",sangonomiyakokomi="kokomi")
+SHORT=dict(kaedeharakazuha="kazuha",kamisatoayato="ayato",kamisatoayaka="ayaka",sangonomiyakokomi="kokomi")
 def ported(kind): return [(SHORT.get(n,n),h.get("class")) for _,h in sorted(P.items()) if h["kind"]==kind for n in h["names"]]
 C=dict(ported("char"))
 W={k:[n for n,x in ported("weapon") if x==k] for k in ("spear","catalyst","bow","claymore","sword")}
@@ -15,10 +15,12 @@ if os.environ.get("GEAR"): S=os.environ["GEAR"].split()
 if os.environ.get("WEAPONS"):
     W={k:[x for x in v if x in os.environ["WEAPONS"].split()] or v for k,v in W.items()}
 HOLD=dict(sayu=["[short_hold=1]","[hold=1]","[hold=30]","[hold=200]","[hold=600]"],razor=["[hold=1]"],klee=["[bounce=3]","[bounce=2,mine=4]","[mine=0]","[mine_delay=60]","[release=0]","[bounce=0,mine=8,mine_delay=400]"],shikanoinheizou=["[hold=1]"],yunjin=["[hold=1]","[hold=1]","[hold=2]","[perfect=1]"],beidou=["[counter=1]","[counter=2]"],candace=["[hold=1]","[hold=1]","[perfect=1]"],amber=["[hold=1]","[hold=60]"],lanyan=["[hold=1]","[hold=30]","[hold=300]"],charlotte=["[hold=1]","[hold=1]","[hold=200]"],lynette=["[hold=1]","[hold=60]","[hold=200]"],kirara=["[short_hold=1]","[hold=100]","[hold=700]","[hold=1]"],mika=["[hold=1]"],lisa=["[hold=1]","[hold=1]","[hold=2]"],navia=["[hold=1]","[hold=30]","[hold=90]","[hold=300]"],illuga=["[hold=1]"],escoffier=["[travel=1]","[travel=20]"],anastasya=["[hold=1]"],mitya=["[hold=1]"],yumemizukimizuki=["[travel=5]","[skip_ticks=2]","[travel=130,skip_ticks=1]"],luminecryo=["[travel=3]"],aethercryo=["[travel=20]"],rosaria=["[nobehind=1]"],jean=["[hold=1]","[hold=60]","[hold=90]"],tighnari=["[travel=12]"],mavuika=["[hold=1]"],diona=["[hold=1]","[hold=1]","[travel=15]"],dori=["[travel=20]"],shenhe=["[hold=1]"],zhongli=["[hold=1]","[hold=1]","[hold_nostele=1]"],mona=["[hold=1]"],ororon=["[travel=5]"],chevreuse=["[hold=1]","[hold=1]","[hold=40]"],kazuha=["[hold=1]","[glide_cancel=1]","[hold=1,glide_cancel=1]"],odette=["[hold=1]"],sandrone=["[travel=3]"],alyosha=["[hold=1]"],nahida=["[hold=1]","[hold=60]","[hold=300]"],bennett=["[hold=1]","[hold=2]","[hold_c4=1]"])
+HOLD["ayato"]=["[illusion_delay=%d]"%x for x in (1,60,350,500)]
 UPGRADES=dict(hexerei="klee razor fischl mona sucrose nicole durin".split(),revelation="diona yumemizukimizuki qiqi wriothesley yaemiko".split())
 def params(c):
     o=[]
     up=[u+"=%d"%R.choice([0,0,0,1]) for u,cs in UPGRADES.items() if c in cs and R.random()<.5]
+    if c=="lyney" and R.random()<.4: up.append(R.choice(["c2_stacks=%d"%R.randint(-1,4),"pyrotechnic_travel=%d"%R.choice([0,1,20,60])]))
     if R.random()<.15: o.append("start_energy=%d"%R.choice([0,0,0,20,60,100,300]))
     if R.random()<.2: o+=["abyss_dmg_%s=%d"%(x,R.choice([10,20,35,75])) for x in R.sample(["normal","skill","burst"],R.randint(1,3))]
     if R.random()<.1: o.append("abyss_cdr=%d"%R.choice([10,15,30]))
@@ -52,6 +54,12 @@ def act(c):
     if .75<=x<.87 and c=="ayaka" and R.random()<.93: x=.6
     if .75<=x<.87 and c in('sayu','razor','freminet','chongyun','navia','noelle','dori','diluc','dehya','gaming','xinyan','beidou','kaveh'): x=.6
     if c=="anastasya" and .5<=x<.94: return R.choice(["skill[hold=1], attack:5","skill[hold=1], burst, attack:5, attack:5","skill, burst","attack:5","dash","attack[travel=%d]"%R.randint(1,30),"burst","dash, jump","skill[hold=1], skill"]+(["aim","aim[hold=0]","aim[weakspot=1]","skill[unseal=%d]"%R.randint(1,4)] if R.random()<.15 else []))
+    if c=="ayato" and x<.27: return R.choice(["skill","skill"+R.choice(HOLD[c])])+R.choice(["",", attack:%d"%R.randint(3,15)])
+    if c=="clorinde" and x<.35: return "skill, "+R.choice(["attack:3, skill, attack:3, skill, attack:3, skill","burst, skill, attack:2, skill","attack:%d, skill, attack:%d, skill"%(R.randint(1,6),R.randint(1,3)),"skill, attack:4","dash, attack:5, skill","attack:3"])
+    if c=="mualani" and x<.45: return ("walk, " if R.random()<.2 else "")+"skill, "+R.choice(["dash, attack, dash, attack, walk[f=30], attack","walk[f=%d], attack, jump, attack, dash, jump, attack"%R.randint(1,150),"walk[f=%d], attack, walk[f=%d], attack, walk[f=60], attack, dash"%(R.randint(20,150),R.randint(1,120)),"attack:3","skill","jump, dash, jump, attack, skill","burst, attack"]+["attack[travel=3], burst[travel=%d]"%R.randint(1,300)])
+    if c=="citlali" and .75<=x<.8: return "charge[travel=%d]"%R.randint(0,30)
+    if c=="lyney" and .5<=x<.9: return R.choice(["aim","aim, aim","aim, skill","aim[weakspot=1]","aim[travel=%d,c6_travel=%d]"%(R.randint(0,40),R.randint(0,40)),"aim[hold=1]","aim[hold=0,weakspot=1]","aim[hold=1,travel=%d,weakspot=1]"%R.randint(0,30),"attack:%d, aim"%R.randint(1,3)]+["attack:4, aim"]*(R.random()<.03))
+    if c=="lyney" and .27<=x<.4: return "burst, skill"
     if c=="wriothesley" and .5<=x<.94: return R.choice(["skill, attack:5","skill, attack:5, charge","attack:5, charge","attack:3, charge","attack:2, dash, attack:3","attack:3, skill, attack:3","attack:5, attack:5","attack, charge","burst"]+["charge"]*(R.random()<.05))
     if c=="mitya" and .5<=x<.87: return R.choice(["charge","attack:2, charge","charge, charge","attack:3","skill[hold=1], charge","skill[recast=1]","skill, skill[recast=1], charge","burst, charge" if R.random()<.2 else "charge"])
     if c=="danica" and .75<=x<.87: return R.choice(["attack[hold=1]","attack[hold=1], attack:3","skill, attack:4","attack:4, skill"])
@@ -72,7 +80,7 @@ def line(c):
     a=[act(c) for _ in range(R.randint(1,4))]
     if c=="yumemizukimizuki": a=["walk" if x.startswith("walk") else x for x in a]
     # a burst that is not ready stops the fight until the energy comes: rare, but there
-    s=" ".join(f"if .mitya.status.mitya-skill-recast {{ {c} {x}; }}" if x.startswith("skill[recast") and R.random()<.97 else f"if !(.sethos.status.sethos-burst > 0) {{ {c} {x}; }}" if c=="sethos" and x[:3]=="aim" and R.random()<.97 else f"if .{c}.burst.ready {{ {c} {x}; }}" if x[:5]=="burst" and R.random()<.95 else f"{c} {x};" for x in a)
+    s=" ".join(f"if .mitya.status.mitya-skill-recast {{ {c} {x}; }}" if x.startswith("skill[recast") and R.random()<.97 else f"if !(.clorinde.status.clorinde-night-watch > 0) {{ {c} {x}; }}" if c=="clorinde" and "charge" in x and R.random()<.97 else f"if !(.mualani.nightsoul.state) {{ {c} {x}; }}" if c=="mualani" and "charge" in x and R.random()<.97 else f"if !(.ayato.status.soukaikanka > 0) {{ {c} {x}; }}" if c=="ayato" and "charge" in x and R.random()<.97 else f"if !(.sethos.status.sethos-burst > 0) {{ {c} {x}; }}" if c=="sethos" and x[:3]=="aim" and R.random()<.97 else f"if .{c}.burst.ready {{ {c} {x}; }}" if x[:5]=="burst" and R.random()<.95 else f"{c} {x};" for x in a)
     x=R.random()
     if x<.25: return f"if .{c}.{R.choice(['skill','burst'])}.ready {{ {s} }}"
     if x<.33: return f"if .{c}.skill.ready && .{c}.burst.ready {{ {s} }} else {{ {line(c)} }}"
@@ -84,8 +92,10 @@ ST=['a4-stacks', 'alley-flash-lockout', 'alyosha-a4', 'alyosha-burst', 'alyosha-
 NUM=["normal","swap.ready","dash.ready","skill.ready","weapon","energy","energymax","hpratio","hp","hpmax","cons","onfield","bol","bolratio","skill.cd","burst.cd","skill.charge"]
 OWN=dict(faruzan=["hurricane-count"],shikanoinheizou=["declension"],vodyanitsa=["lead-vocal","chorus"],nicole=["projections"],escoffier=["c2-count","c4-count","c6-count"],wriothesley=["gracious-rebuke","gracious-rebuke-unveiling"],mitya=["beacons","core"],durin=["a4-stacks"],luminecryo=["frostglow","icepoint"],aethercryo=["frostglow","icepoint"],
  navia=["shrapnel"],zhongli=["shielded"],mona=["astral-glow","c6-stacks"],fischl=["oz","oz-source"],yanfei=["seal-count"],chevreuse=["overcharged-ball"],mavuika=["nightsoul.state","nightsoul.points","fightingspirit"],
+ clorinde=["normal"],lyney=["propSurplusStacks"],citlali=["stellar-blade","opal-fire","c6-stacks","nightsoul.state","nightsoul.points","nightsoul.duration"],
+ mualani=["momentum","nightsoul.state","nightsoul.points","nightsoul.duration"],
  danica=["will","form","purge-ready"],neuvillette=["droplets","droplets-c6"],odette=["a1-stacks-self","a1-stacks-other"])
-TRAVEL="faruzan gorou klee amber collei sethos diona ganyu kokomi yumemizukimizuki ororon kujousara tighnari yanfei yelan fischl vodyanitsa".split()
+TRAVEL="citlali lyney faruzan gorou klee amber collei sethos diona ganyu kokomi yumemizukimizuki ororon kujousara tighnari yanfei yelan fischl vodyanitsa".split()
 def num(t,d=0):
     x=R.random(); c=R.choice(t)
     if c in OWN and R.random()<.3: return f".{c}.{R.choice(OWN[c])}"

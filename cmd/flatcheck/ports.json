@@ -376,6 +376,13 @@
    "kamisatoayaka"
   ]
  },
+ "characters/ayato": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "kamisatoayato"
+  ]
+ },
  "characters/barbara": {
   "kind": "char",
   "class": "catalyst",
@@ -423,6 +430,13 @@
   "class": "claymore",
   "names": [
    "chongyun"
+  ]
+ },
+ "characters/clorinde": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "clorinde"
   ]
  },
  "characters/collei": {
@@ -675,6 +689,13 @@
   "class": "catalyst",
   "names": [
    "mona"
+  ]
+ },
+ "characters/mualani": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "mualani"
   ]
  },
  "characters/nahida": {

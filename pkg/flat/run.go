@@ -72,6 +72,9 @@ func (s *Sim) frame() bool {
 		s.lastEnergy = s.F + d
 		s.energyDrop(float64(en.Amount), d)
 	}
+	for _, f := range s.on.tick {
+		f()
+	}
 	s.over = s.F >= s.end || s.enemy.dead
 	return s.over
 }
@@ -92,6 +95,11 @@ func (s *Sim) step(n int) bool {
 func (s *Sim) quiet(n int) int {
 	if s.enemy.frozen > 0 || s.enemy.live&(1<<auFrozen) != 0 || len(s.ring.late) > 0 {
 		return 0
+	}
+	for _, f := range s.on.awake {
+		if f() {
+			return 0
+		}
 	}
 	next := min(s.enemy.queue.next, s.gq.next, s.cq.next)
 	if len(s.cores) > 0 {

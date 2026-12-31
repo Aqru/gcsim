@@ -170,6 +170,8 @@ type handlers struct {
 	vortex    []func()
 	detonate  []func()
 	exec      []func(char int, a action.Action)
+	tick      []func()
+	awake     []func() bool
 	use       [action.EndActionType][]func()
 }
 
@@ -248,6 +250,12 @@ func (s *Sim) EnemyHPRatio() float64 {
 
 func (s *Sim) OnEnemyHit(f func(h *Hit))     { s.on.hit = append(s.on.hit, f) }
 func (s *Sim) OnEnemyDamage(f func(h *Hit))  { s.on.damage = append(s.on.damage, f) }
+
+// OnTick runs f at the end of every frame that is played; none is skipped while awake.
+func (s *Sim) OnTick(awake func() bool, f func()) {
+	s.on.awake = append(s.on.awake, awake)
+	s.on.tick = append(s.on.tick, f)
+}
 func (s *Sim) OnSwap(f func(prev, next int)) { s.on.swap = append(s.on.swap, f) }
 
 // StateChange tells everybody about a change that no action makes.
@@ -365,8 +373,8 @@ type Char struct {
 	ReadyWith func(a action.Action, p Params) (ready, known bool)
 	// Blocked, if set, makes an action not ready whatever its cooldown is
 	Blocked func(a action.Action) bool
-	// NoHeal, if set, tells when a heal gives the character nothing
-	NoHeal  func() bool
+	// NoHeal, if set, tells when a heal of so much gives the character nothing
+	NoHeal  func(amt float64) bool
 	Fields  map[string]func() int     // what Condition of gcsim knows about this character
 	Numbers map[string]func() float64 // the same, not whole
 	// Alias, if set, says whose cooldown is meant when somebody asks for that of an action
@@ -379,6 +387,8 @@ type Char struct {
 	FreeCharge bool
 	// N0Xingqiu and N0Yelan are the character's AnimationStartDelay
 	N0Xingqiu, N0Yelan int
+	// N0, if set, brings them up to date before somebody asks
+	N0                 func()
 	ParticleDelay      int
 	fnDash             Fn
 	dashLen, dashJump  int
@@ -402,7 +412,7 @@ type charState struct {
 	hp            float64 // ratio
 	debt          float64 // bond of life
 	frozen        int
-	cd            [action.ActionBurst + 1]cooldown
+	cd            [action.ActionAttack + 1]cooldown // who has one for attacks blocks them, see Blocked
 	infusion      infusion
 	dashCD        int
 	dashLock      bool
@@ -718,7 +728,7 @@ func (c *Char) heal(caller, to int, hp, bonus float64) {
 	amt := hp * (1 + c.healBonus() + bonus)
 	prev := c.HP()
 	heal := 0.0
-	if c.NoHeal == nil || !c.NoHeal() {
+	if c.NoHeal == nil || !c.NoHeal(amt) {
 		heal = max(amt-c.debt, 0)
 		c.AddDebt(-amt)
 		c.setHP(c.HP() + heal)
