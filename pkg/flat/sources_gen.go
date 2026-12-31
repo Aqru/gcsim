@@ -10,6 +10,7 @@ var live = map[string]bool{
 	"027d34889c58dfa6": true,
 	"0694df19ed243578": true,
 	"06d7406a7d474264": true,
+	"07974d7e50745b60": true,
 	"07cf68fc785c6bc5": true,
 	"0a118469c8809f7d": true,
 	"0adf1bad62f58115": true,
@@ -205,5 +206,6 @@ var live = map[string]bool{
 	"fb6a56a108f14be0": true,
 	"fc2d499b946918f2": true,
 	"fc674ad7416a2820": true,
+	"fcd9dc322ffc338e": true,
 	"fe908666579e2cf2": true,
 }
