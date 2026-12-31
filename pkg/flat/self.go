@@ -1,0 +1,178 @@
+package flat
+
+import (
+	"github.com/genshinsim/gcsim/pkg/core/attacks"
+	"github.com/genshinsim/gcsim/pkg/core/attributes"
+	"github.com/genshinsim/gcsim/pkg/core/info"
+)
+
+// selfAura is an element on the player. It can be absorbed or swirled by SwirlSelf.
+type selfAura struct {
+	dur, decay float64
+	at, gcd    int
+}
+
+func (s *Sim) selfAura(e attributes.Element) *selfAura {
+	a := &s.self[e]
+	for ; a.at < s.F && a.dur > zero; a.at++ {
+		if a.dur -= a.decay; a.dur <= zero {
+			a.dur = 0
+		}
+	}
+	a.at = s.F
+	return a
+}
+
+// ApplySelfInfusion is gcsim's; only for tasks and actions, which run after the player ticks.
+func (s *Sim) ApplySelfInfusion(e attributes.Element, dur float64, frames int) {
+	a := s.selfAura(e)
+	if a.dur > zero {
+		a.dur = max(a.dur, dur)
+		return
+	}
+	a.dur, a.decay = dur, dur/float64(frames)
+}
+
+// SelfAuras is how many elements the player carries.
+func (s *Sim) SelfAuras() int {
+	n := 0
+	for e := range s.self {
+		if s.self[e].dur > zero && s.selfAura(attributes.Element(e)).dur > zero {
+			n++
+		}
+	}
+	return n
+}
+
+// SwirlSelf is ReactWithSelf of gcsim for an anemo hit: the wearer of the elements is not hurt, but
+// the area around takes the swirl.
+func (s *Sim) SwirlSelf(char int, dur float64) {
+	try := func(r React) {
+		w := &swirls[r]
+		if dur < zero || s.selfAura(w.ele).dur < zero {
+			return
+		}
+		a := &s.self[w.ele]
+		used := min(dur*0.5, a.dur)
+		a.dur -= used
+		used /= 0.5
+		ai := Info{
+			ActorIndex:       char,
+			Abil:             string(w.name) + " (aoe)",
+			AttackTag:        w.tag,
+			ICDTag:           w.icd,
+			ICDGroup:         attacks.ICDGroupReactionA,
+			StrikeType:       attacks.StrikeTypeDefault,
+			Element:          w.ele,
+			IgnoreDefPercent: 1,
+			Durability:       1.25*(dur-1) + 25,
+			At:               s.self5,
+		}
+		if used < dur {
+			ai.Durability = 1.25*(0.5*used-1) + 25
+		}
+		dur -= used
+		s.worn.Info = Info{ActorIndex: char, Element: attributes.Anemo, Durability: dur}
+		s.emit(OtherSwirl, &s.worn)
+		if s.F < a.gcd {
+			return
+		}
+		a.gcd = s.F + 6
+		em := s.reactionInfo(&ai, 0.6)
+		if w.ele == attributes.Hydro {
+			ai.FlatDmg = 0
+		}
+		s.reactionHit(&ai, em, s.Chars[char].Base.Level, 5)
+	}
+	had := dur
+	try(SwirlElectro)
+	if dur < had {
+		try(SwirlHydro)
+	}
+	try(SwirlPyro)
+	try(SwirlHydro)
+	try(SwirlCryo)
+}
+
+// Lure is a thing on the ground that carries an element for a while, as Guoba does.
+type Lure struct {
+	Ele  attributes.Element
+	Dur  float64 // of the element
+	Body *info.Circle
+	From *Pattern // where its swirl hits
+	on   int
+	gcd  int
+}
+
+// AddLure is called while the team is built.
+func (s *Sim) AddLure(l Lure) *Lure {
+	p := Keep(s, &l)
+	s.lures = append(s.lures, p)
+	return p
+}
+
+// Light turns the element on for a number of frames.
+func (s *Sim) Light(l *Lure, frames int) {
+	l.on++
+	for i := range s.lures {
+		if s.lures[i] == l {
+			s.After(s.fnDim, i, frames)
+		}
+	}
+}
+
+func (s *Sim) dim(i int) { s.lures[i].on-- }
+
+func (l *Lure) reached(at *Pattern) bool {
+	return l.on > 0 && (at.circle != nil && l.Body.IntersectCircle(*at.circle) || at.rect != nil && l.Body.IntersectRectangle(*at.rect))
+}
+
+// swirlLures lets an anemo hit swirl what the lures carry, with a durability of 50. The damage
+// comes from where the lure stands.
+func (s *Sim) swirlLures(h *Hit) {
+	for _, l := range s.lures {
+		if !l.reached(h.At) {
+			continue
+		}
+		s.emit(OtherSwirl, h)
+		if s.F < l.gcd {
+			continue
+		}
+		l.gcd = s.F + 6
+		w := &swirls[SwirlPyro]
+		ai := Info{
+			ActorIndex:       h.ActorIndex,
+			Abil:             string(w.name) + " (aoe)",
+			AttackTag:        w.tag,
+			ICDTag:           w.icd,
+			ICDGroup:         attacks.ICDGroupReactionA,
+			StrikeType:       attacks.StrikeTypeDefault,
+			Element:          w.ele,
+			IgnoreDefPercent: 1,
+		}
+		em := s.reactionInfo(&ai, 0.6)
+		used := min(50*0.5, l.Dur) / 0.5
+		ai.Durability = 1.25*(50-1) + 25
+		if used < 50 {
+			ai.Durability = 1.25*(0.5*used-1) + 25
+		}
+		ai.At = l.From
+		s.reactionHit(&ai, em, s.Chars[ai.ActorIndex].Base.Level, 5)
+	}
+}
+
+// Absorb is AbsorbCheck of gcsim: the first element of the list that the enemy, a lure or the
+// player carries inside the area.
+func (s *Sim) Absorb(at *Pattern, ele ...attributes.Element) attributes.Element {
+	for _, e := range ele {
+		if !at.miss && s.AuraContains(e) || at.self && s.selfAura(e).dur > zero {
+			return e
+		}
+		for _, l := range s.lures {
+			if l.Ele == e && l.reached(at) {
+				return e
+			}
+		}
+	}
+	return attributes.NoElement
+}
