@@ -138,17 +138,21 @@ func (s *Sim) due(t timer) bool {
 type queue struct {
 	t    []task // by frame, equal frames by order of adding
 	next int32
+	cur  int32 // seq of the running task
 }
 
-func (q *queue) add(f int, fn Fn, arg, delay int) {
+func (q *queue) add(f int, fn Fn, arg, delay int) { q.addAs(0, f, fn, arg, delay) }
+
+// addAs puts the task before those of the same frame with a greater seq.
+func (q *queue) addAs(seq int32, f int, fn Fn, arg, delay int) {
 	at := int32(f + delay)
 	i := len(q.t)
 	q.t = append(q.t, task{})
-	for i > 0 && q.t[i-1].at > at {
+	for i > 0 && (q.t[i-1].at > at || q.t[i-1].at == at && q.t[i-1].seq > seq) {
 		q.t[i] = q.t[i-1]
 		i--
 	}
-	q.t[i] = task{fn: fn, arg: arg, at: at}
+	q.t[i] = task{fn: fn, arg: arg, at: at, seq: seq}
 	q.next = q.t[0].at
 }
 
@@ -158,8 +162,10 @@ func (q *queue) run(f int) {
 		copy(q.t, q.t[1:])
 		q.t = q.t[:len(q.t)-1]
 		q.sync()
+		q.cur = t.seq
 		t.fn(t.arg)
 	}
+	q.cur = 0
 }
 
 func (q *queue) sync() {

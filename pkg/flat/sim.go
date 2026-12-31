@@ -125,7 +125,8 @@ type state struct {
 	geoSrc    int // geo resonance
 	geoOn     bool
 	stellar   stellar
-	ticked    int  // the last frame gadgets ticked in
+	ticked    int // the last frame gadgets ticked in
+	gadgets   int32
 	airborne  bool // thrown up by a stellar vortex
 	jumpMod   int  // bits of characters whose jumps a vortex has changed
 }
@@ -488,7 +489,15 @@ func (s *Sim) StamPercent(a action.Action) float64 {
 func (s *Sim) SetSwapCD(n int) { s.swapCD = n }
 
 // QueueGadgetTask runs fn when gadgets tick: after the enemy, before the characters.
-func (s *Sim) QueueGadgetTask(fn Fn, arg, delay int) { s.gq.add(s.F, fn, arg, delay) }
+func (s *Sim) QueueGadgetTask(fn Fn, arg, delay int) {
+	s.gq.addAs(s.newGadget(), s.F, fn, arg, delay)
+}
+
+// newGadget is the place of a new gadget in the order in which they tick.
+func (s *Sim) newGadget() int32 {
+	s.gadgets++
+	return s.gadgets
+}
 
 // QueueTouchTask runs fn when gcsim looks which gadgets touch the player or the enemy: before
 // everything else in a frame.

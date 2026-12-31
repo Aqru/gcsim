@@ -40,6 +40,7 @@ type (
 	// stellar is what superconduct and cryo swirl leave behind once a character has made them stellar.
 	stellar struct {
 		fieldBorn, fieldEnd int // frames of the gadget; no field if the end is 0
+		fieldSeq            int32
 		records             bool
 		record, stacks      int
 
@@ -114,14 +115,18 @@ func (s *Sim) stellarConduct() {
 func (s *Sim) SetField(dur int) {
 	st := &s.stellar
 	last := s.lastGadgetTick()
+	if s.gq.cur != 0 && s.gq.cur < st.fieldSeq { // an older gadget ticks, the turn of the field is to come
+		last = s.F - 1
+	}
 	if st.fieldEnd > last {
 		st.fieldEnd = last + dur
 		return
 	}
-	st.fieldBorn, st.fieldEnd = last, last+dur
+	last = s.lastGadgetTick()
+	st.fieldBorn, st.fieldEnd, st.fieldSeq = last, last+dur, s.newGadget()
 	st.records = true
 	s.fieldBuffs()
-	s.gq.add(last, s.fnField, last, fieldThink)
+	s.gq.addAs(st.fieldSeq, last, s.fnField, last, fieldThink)
 }
 
 func (s *Sim) thinkField(born int) {
@@ -130,7 +135,7 @@ func (s *Sim) thinkField(born int) {
 		return
 	}
 	s.fieldBuffs()
-	s.gq.add(s.F, s.fnField, born, fieldThink)
+	s.gq.addAs(st.fieldSeq, s.F, s.fnField, born, fieldThink)
 }
 
 func (s *Sim) fieldBuffs() {
@@ -194,7 +199,7 @@ func (s *Sim) tryStellarSwirl(h *Hit, m aura) bool {
 			s.StatusAdd(s.stK.init, 60)
 			st.vortexStacks = max(st.vortexStacks, n)
 		}
-		s.gq.add(last, s.fnVortex, last+1, vortexLife)
+		s.gq.addAs(s.newGadget(), last, s.fnVortex, last+1, vortexLife)
 		for _, f := range s.on.vortex {
 			f()
 		}
