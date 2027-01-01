@@ -1,5 +1,14 @@
 # CLAUDE.md
 
+## This repository
+
+This is `Aqru/gcsim`, a modified version of `genshinsim/gcsim`. Where the sections below say otherwise, this section wins.
+
+- Branch from `lab` and open pull requests here, with base `lab`. Open nothing in `genshinsim/gcsim`: no issues, no pull requests, no comments.
+- `main` mirrors the original, do not commit to it. Never rewrite the history of `lab`.
+- Every pull request adds its own line to "What this version adds" in `README.md`, with a link to itself: what was wrong and what it is now.
+  A pull request with nothing to tell a user puts its number into the comment at the end of that section. `internal/tests/changes` fails when a merged one is missing.
+
 ## Skills
 
 Project skills live in `.claude/skills/` and work without any external plugin installed:
