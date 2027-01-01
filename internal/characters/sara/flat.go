@@ -12,7 +12,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.KujouSara, newFlat, "528f24f3aa9a9b0d") }
+func init() { flat.RegisterChar(keys.KujouSara, newFlat, "c71696b790fb40ce") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 80
@@ -20,7 +20,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.N0Xingqiu = 14
 	cons, asc := c.Cons, c.Base.Ascension
 	var (
-		cover   = s.Key(coverKey)
+		cover   = s.PublicStatus(coverKey)
 		partICD = s.Key(particleICDKey)
 		a4ICD   = s.Key(a4ICDKey)
 		c1ICD   = s.Key(c1ICDKey)
@@ -246,5 +246,14 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		c.ConsumeEnergy(50)
 		return flat.AbilAnim(burstFrames, burstFrames[action.ActionSwap], action.BurstState)
 	}
-	return nil
+	if cons < 6 {
+		return nil
+	}
+	return func() {
+		s.OnContribution(func(h *flat.Hit) {
+			if h.AttackTag == attacks.AttackTagReactionLunarCharge && s.Chars[h.ActorIndex].AttackModIsActive(c6) {
+				h.Stats[attributes.CD] += 0.6
+			}
+		})
+	}
 }

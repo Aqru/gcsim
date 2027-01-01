@@ -8,7 +8,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.DragonspineSpear, newFlat, "e29a9fffe7de2c83") }
+func init() { flat.RegisterWeapon(keys.DragonspineSpear, newFlat, "a5ed075dff9ba3ab") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	r, icd := float64(c.Refine), s.Key("dragonspine-spear-icd")

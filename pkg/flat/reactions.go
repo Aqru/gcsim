@@ -360,7 +360,11 @@ func (s *Sim) react(h *Hit) {
 		s.trySwirl(h, auFrozen, SwirlCryo)
 	case attributes.Geo:
 		s.tryCrystallize(h, attributes.Electro, CrystallizeElectro, auElectro)
-		s.tryCrystallize(h, attributes.Hydro, CrystallizeHydro, auHydro)
+		if s.moon.crystal {
+			s.lunarCrystallize(h)
+		} else {
+			s.tryCrystallize(h, attributes.Hydro, CrystallizeHydro, auHydro)
+		}
 		s.tryCrystallize(h, attributes.Cryo, CrystallizeCryo, auCryo)
 		if s.enemy.max(auPyro) > zero || s.enemy.max(auBurning) > zero {
 			s.tryCrystallize(h, attributes.Pyro, CrystallizePyro, auPyro, auBurning)
@@ -463,6 +467,10 @@ func (s *Sim) tryEC(h *Hit) {
 		e.attach(own, h.Durability, h.ActorIndex)
 	}
 	h.Reacted = true
+	if s.moon.charged {
+		s.lunarCharge(h)
+		return
+	}
 	s.emit(ElectroCharged, h)
 	e.ecAtk = Info{
 		ActorIndex:       h.ActorIndex,
@@ -570,7 +578,7 @@ func (s *Sim) tryBloom(h *Hit) {
 	}
 	h.spend(used)
 	s.After(s.fnCore, h.ActorIndex, coreDelay)
-	s.emit(Bloom, h)
+	s.emit(s.bloomed(), h)
 }
 
 func (s *Sim) quickenBloom(i int) {
@@ -583,7 +591,7 @@ func (s *Sim) quickenBloom(i int) {
 	used := e.reduce(e.max(auQuicken), 2, auHydro)
 	e.reduceMod(auQuicken, used)
 	s.After(s.fnCore, h.ActorIndex, coreDelay)
-	s.emit(Bloom, h)
+	s.emit(s.bloomed(), h)
 }
 
 const (
@@ -596,7 +604,35 @@ type seed struct {
 	hitbox *info.Circle
 	born   int
 	char   int
+	life   int
+	big    bool  // bountiful: bursts early and reacts to nothing
+	dud    bool  // a Seed of Deceit, see PlantSeeds; big too
+	self   bool  // the explosion reaches the player
+	miss   bool  // and not the enemy
+	place  int32 // in the order in which gadgets tick
 }
+
+// arg is the one of the explosion for the character who sets it off.
+func (c *seed) arg(char int) int {
+	if c.self {
+		char |= coreSelf
+	}
+	if c.big {
+		char |= coreBig
+	}
+	if c.miss {
+		char |= coreMiss
+	}
+	return char
+}
+
+const (
+	coreSelf = 1 << 8
+	coreBig  = 1 << 9
+	// coreOther is a core that comes from a decoy
+	coreOther = 1 << 10
+	coreMiss  = 1 << 11
+)
 
 func (s *Sim) reactionPatterns() {
 	t := s.Target()
@@ -607,30 +643,113 @@ func (s *Sim) reactionPatterns() {
 	s.around5.miss = true
 	s.self1, _ = s.Player().AttackWillLand(p1)
 	s.self5 = s.Pattern(combat.NewCircleHitOnTarget(s.Player(), nil, 5))
-	// a core lies 0.5 behind the edge of the enemy, its explosion is 5 wide
-	r := t.Shape().(*info.Circle).Radius() + 0.5
-	if d := t.Pos().Sub(s.Player().Pos()).Magnitude(); d+r > 5 {
-		Refuse("the enemy is too far")
-	}
 }
 
 func (s *Sim) addCore(char int) {
 	t := s.Target().Shape().(*info.Circle)
+	if char&coreOther != 0 {
+		char, t = char&^coreOther, s.coreFrom
+	}
 	r := t.Radius() + 0.5
 	p := info.CalcRandomPointFromCenter(t.Pos(), r, r, s.Rand)
 	if len(s.cores) == maxCores {
-		s.After(s.fnBloom, s.cores[0].char, 1)
+		if !s.cores[0].dud {
+			s.After(s.fnBloom, s.cores[0].arg(s.cores[0].char), 1)
+		}
 		s.removeCore(0)
 	}
-	s.cores = append(s.cores, seed{info.NewCircle(p, 2, info.DefaultDirection(), 360), s.F, char})
+	life, r, big := coreLife, 5.0, s.Bountiful != nil && s.Bountiful(char)
+	if big {
+		life, r = 0.4*60, 6.5
+	}
+	blast := info.AttackPattern{Shape: info.NewCircle(p, r, info.DefaultDirection(), 360)}
+	self, _ := s.Player().AttackWillLand(blast)
+	hits, _ := s.Target().AttackWillLand(blast)
+	s.cores = append(s.cores, seed{info.NewCircle(p, 2, info.DefaultDirection(), 360), s.F, char, life, big, false, self, !hits, s.newGadget()})
+	for _, f := range s.on.core {
+		f()
+	}
 }
 
 func (s *Sim) removeCore(i int) { s.cores = append(s.cores[:i], s.cores[i+1:]...) }
 
 func (s *Sim) expireCores() {
-	for len(s.cores) > 0 && s.cores[0].born+coreLife <= s.F {
-		s.After(s.fnBloom, s.cores[0].char, 1)
-		s.removeCore(0)
+	for i := 0; i < len(s.cores); {
+		c := &s.cores[i]
+		if c.born+c.life > s.F {
+			i++
+			continue
+		}
+		if q := &s.gq; q.next <= int32(s.F) && q.t[0].seq < c.place {
+			q.step() // of an older gadget
+			q.cur = 0
+			i = 0
+			continue
+		}
+		if !c.dud {
+			s.After(s.fnBloom, c.arg(c.char), 1)
+		}
+		s.removeCore(i)
+	}
+}
+
+// Cores calls f for every dendro core, a Seed of Deceit too, oldest first: these are the gadgets that attacks look for.
+// A core has the same id as long as it lives, never 0.
+func (s *Sim) Cores(f func(id int, body *info.Circle)) {
+	for i := range s.cores {
+		f(int(s.cores[i].place), s.cores[i].hitbox)
+	}
+}
+
+// NewestCore is the last of Cores, for OnCore.
+func (s *Sim) NewestCore() (id int, body *info.Circle) {
+	c := &s.cores[len(s.cores)-1]
+	return int(c.place), c.hitbox
+}
+
+// OnCoreAlone is the pattern of an attack on a single dendro core.
+func OnCoreAlone(id int) Pattern { return Pattern{miss: true, core: int32(id)} }
+
+// OnCore runs after a dendro core has appeared.
+func (s *Sim) OnCore(f func()) { s.on.core = append(s.on.core, f) }
+
+// PlantSeeds turns all dendro cores into Seeds of Deceit, which only take their place, for some frames from now on.
+func (s *Sim) PlantSeeds(life int) {
+	for i := range s.cores {
+		if c := &s.cores[i]; !c.dud {
+			c.born, c.life, c.big, c.dud = s.F, life, true, true
+		}
+	}
+}
+
+// TakeSeeds removes them and says how many there were.
+func (s *Sim) TakeSeeds() (n int) {
+	for i := 0; i < len(s.cores); {
+		if s.cores[i].dud {
+			s.removeCore(i)
+			n++
+		} else {
+			i++
+		}
+	}
+	return n
+}
+
+// coresEnd is when the next core expires, if there is one.
+func (s *Sim) coresEnd() int {
+	f := s.cores[0].born + s.cores[0].life
+	for i := range s.cores {
+		f = min(f, s.cores[i].born+s.cores[i].life)
+	}
+	return f
+}
+
+// RuptureCores lets the dendro cores in the area expire in the next frame. Only for tasks, which run after gadgets tick.
+func (s *Sim) RuptureCores(at *Pattern) {
+	for i := range s.cores {
+		if !s.cores[i].big && s.cores[i].hitbox.IntersectCircle(*at.circle) {
+			s.cores[i].born = s.F + 1 - coreLife
+		}
 	}
 }
 
@@ -646,8 +765,12 @@ func (s *Sim) hitCores(h *Hit) {
 	}
 	for i := 0; i < len(s.cores); {
 		c := s.cores[i].hitbox
-		if h.At.circle != nil && c.IntersectCircle(*h.At.circle) || h.At.rect != nil && c.IntersectRectangle(*h.At.rect) {
-			s.After(fn, h.ActorIndex, delay)
+		if s.cores[i].big {
+			i++
+			continue
+		}
+		if h.At.core != 0 && h.At.core == s.cores[i].place || h.At.circle != nil && c.IntersectCircle(*h.At.circle) || h.At.rect != nil && c.IntersectRectangle(*h.At.rect) {
+			s.After(fn, s.cores[i].arg(h.ActorIndex), delay)
 			s.removeCore(i)
 			s.emit(r, h)
 			continue
@@ -656,7 +779,10 @@ func (s *Sim) hitCores(h *Hit) {
 	}
 }
 
-func (s *Sim) coreHit(char int, tag attacks.AttackTag, icd attacks.ICDTag, abil info.ReactionType, mult float64, self bool) {
+var nowhere = &Pattern{miss: true}
+
+func (s *Sim) coreHit(arg int, tag attacks.AttackTag, icd attacks.ICDTag, abil info.ReactionType, mult float64, self bool) {
+	char := arg & (coreSelf - 1)
 	ai := Info{
 		ActorIndex:       char,
 		Element:          attributes.Dendro,
@@ -667,22 +793,30 @@ func (s *Sim) coreHit(char int, tag attacks.AttackTag, icd attacks.ICDTag, abil 
 		Abil:             string(abil),
 		IgnoreDefPercent: 1,
 	}
+	if arg&coreMiss != 0 {
+		ai.At = nowhere
+	}
 	em := s.reactionInfo(&ai, mult)
 	s.reactionHit(&ai, em, s.Chars[char].Base.Level, 0)
+	ai.At = nil
 	ai.FlatDmg = 0.02 * ai.FlatDmg
 	s.hitPlayer(&ai, self)
 }
 
-func (s *Sim) bloom(char int) {
-	s.coreHit(char, attacks.AttackTagBloom, attacks.ICDTagBloomDamage, info.ReactionTypeBloom, 2, true)
+func (s *Sim) bloom(arg int) {
+	icd := attacks.ICDTagBloomDamage
+	if arg&coreBig != 0 {
+		icd = attacks.ICDTagBountifulCoreDamage
+	}
+	s.coreHit(arg, attacks.AttackTagBloom, icd, info.ReactionTypeBloom, 2, arg&coreSelf != 0)
 }
 
-func (s *Sim) hyperbloom(char int) {
-	s.coreHit(char, attacks.AttackTagHyperbloom, attacks.ICDTagHyperbloomDamage, info.ReactionTypeHyperbloom, 3, s.self1)
+func (s *Sim) hyperbloom(arg int) {
+	s.coreHit(arg&^coreMiss, attacks.AttackTagHyperbloom, attacks.ICDTagHyperbloomDamage, info.ReactionTypeHyperbloom, 3, s.self1)
 }
 
-func (s *Sim) burgeon(char int) {
-	s.coreHit(char, attacks.AttackTagBurgeon, attacks.ICDTagBurgeonDamage, info.ReactionTypeBurgeon, 3, true)
+func (s *Sim) burgeon(arg int) {
+	s.coreHit(arg, attacks.AttackTagBurgeon, attacks.ICDTagBurgeonDamage, info.ReactionTypeBurgeon, 3, arg&coreSelf != 0)
 }
 
 // hitPlayer is the part of a reaction that hits the active character.
@@ -697,6 +831,7 @@ func (s *Sim) hitPlayer(ai *Info, lands bool) {
 	if !lands {
 		return
 	}
+	s.hurtBy = ai.AttackTag
 	for _, f := range s.on.playerHit {
 		f()
 	}
@@ -710,6 +845,7 @@ func (s *Sim) hitPlayer(ai *Info, lands bool) {
 // HurtSelf is damage that c does to itself: a hit without a crit roll that shields can stop.
 func (s *Sim) HurtSelf(c *Char, dmg float64, ele attributes.Element) {
 	if c.Index == s.active {
+		s.hurtBy = attacks.AttackTagNone
 		for _, f := range s.on.playerHit {
 			f()
 		}
@@ -768,8 +904,14 @@ func (a *auras) attachFuel(dur, mult float64, src int) {
 
 func (s *Sim) burnDmg(h *Hit) {
 	e := &s.enemy
-	e.burnAtk = Info{
-		ActorIndex:       h.ActorIndex,
+	e.burnAtk = burnInfo(h.ActorIndex)
+	e.burnAtk.At = s.near1
+	e.burnEM, e.burnLvl = s.reactionInfo(&e.burnAtk, 0.25), s.Chars[h.ActorIndex].Base.Level
+}
+
+func burnInfo(char int) Info {
+	return Info{
+		ActorIndex:       char,
 		Abil:             string(info.ReactionTypeBurning),
 		AttackTag:        attacks.AttackTagBurningDamage,
 		ICDTag:           attacks.ICDTagBurningDamage,
@@ -778,9 +920,7 @@ func (s *Sim) burnDmg(h *Hit) {
 		Element:          attributes.Pyro,
 		Durability:       25,
 		IgnoreDefPercent: 1,
-		At:               s.near1,
 	}
-	e.burnEM, e.burnLvl = s.reactionInfo(&e.burnAtk, 0.25), s.Chars[h.ActorIndex].Base.Level
 }
 
 func (s *Sim) burnTick(arg int) {

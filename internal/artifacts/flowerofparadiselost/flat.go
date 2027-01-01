@@ -7,7 +7,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterSet(keys.FlowerOfParadiseLost, newFlat, "e0c7bdf10a920030") }
+func init() { flat.RegisterSet(keys.FlowerOfParadiseLost, newFlat, "937fb3ab26c1a3b7") }
 
 func newFlat(s *flat.Sim, c *flat.Char, count int) func() {
 	if count >= 2 {
@@ -39,6 +39,6 @@ func newFlat(s *flat.Sim, c *flat.Char, count int) func() {
 		}
 		st.n = min(st.n+1, 4)
 		c.AddReactBonusMod(buff, 10*60, true, more)
-	}, flat.Bloom, flat.Hyperbloom, flat.Burgeon)
+	}, flat.Bloom, flat.LunarBloom, flat.Hyperbloom, flat.Burgeon)
 	return nil
 }

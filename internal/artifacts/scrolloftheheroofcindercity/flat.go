@@ -10,9 +10,8 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterSet(keys.ScrollOfTheHeroOfCinderCity, newFlat, "df9a5686389939a8") }
+func init() { flat.RegisterSet(keys.ScrollOfTheHeroOfCinderCity, newFlat, "348f957cf5181532") }
 
-// flatReact is reactToElements without the lunar reactions, which flat refuses.
 var flatReact = map[flat.React]info.ReactionType{
 	flat.Overload:           info.ReactionTypeOverload,
 	flat.Superconduct:       info.ReactionTypeSuperconduct,
@@ -21,6 +20,9 @@ var flatReact = map[flat.React]info.ReactionType{
 	flat.Vaporize:           info.ReactionTypeVaporize,
 	flat.Freeze:             info.ReactionTypeFreeze,
 	flat.ElectroCharged:     info.ReactionTypeElectroCharged,
+	flat.LunarCharged:       info.ReactionTypeLunarCharged,
+	flat.LunarBloom:         info.ReactionTypeLunarBloom,
+	flat.LunarCrystallize:   info.ReactionTypeLunarCrystallize,
 	flat.SwirlHydro:         info.ReactionTypeSwirlHydro,
 	flat.SwirlCryo:          info.ReactionTypeSwirlCryo,
 	flat.StellarSwirl:       info.ReactionTypeStellarSwirl,

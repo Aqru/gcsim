@@ -1,6 +1,7 @@
 package flat
 
 import (
+	"errors"
 	"maps"
 	"math/rand"
 	"slices"
@@ -12,6 +13,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/info"
 	"github.com/genshinsim/gcsim/pkg/core/keys"
+	"github.com/genshinsim/gcsim/pkg/core/player"
 	"github.com/genshinsim/gcsim/pkg/gcs/ast"
 )
 
@@ -29,7 +31,7 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 	}()
 	st := &cfg.Settings
 	switch {
-	case coreSource != liveCore:
+	case coreSource != liveCore && !PlayStale:
 		Refuse("the core of gcsim has changed since the port")
 	case st.IgnoreBurstEnergy, st.LateDecision:
 		Refuse("settings")
@@ -66,6 +68,7 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 	s.fnReady = s.ready
 	s.fnDim = s.dim
 	s.fnDrain = s.drain
+	s.fnDrainPart = func(x int) { s.Chars[x&15].SpendEnergy(float64(x >> 4)) }
 	s.fnWane = s.wane
 	s.fnECTick = s.ecTicker
 	s.fnCore = s.addCore
@@ -78,6 +81,8 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 	s.fnGeo = s.geoTick
 	s.superKey = s.Key("superconduct-phys-shred")
 	s.stellarInit()
+	s.lunarInit()
+	s.lifted = s.Key(player.XianyunAirborneBuff)
 	s.nightsoul = s.Key(nightsoulBlessing)
 	s.reactionPatterns()
 	s.gq.next, s.cq.next = never, never
@@ -135,6 +140,7 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 	}
 	s.resonance()
 	s.normalEnergy()
+	s.startEnergy(cfg.Characters)
 	for _, f := range inits {
 		f()
 	}
@@ -142,7 +148,7 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 		f()
 	}
 	s.nightsoulBurst()
-	s.startEnergy(cfg.Characters)
+	s.ascendantGleam()
 	s.fightParams(cfg.Characters)
 	for _, c := range s.Chars {
 		if c.Attack == nil || c.EnergyMax != c.Ref.EnergyMax || c.NormalHits != c.Ref.NormalHitNum {
@@ -151,8 +157,15 @@ func New(ref *core.Core, cfg *info.ActionList, script ast.Node) (s *Sim, err err
 		c.hp = 1
 	}
 	s.compile(script)
-	if s.stellarSwirl && s.jumps && s.plunges {
-		Refuse("a plunge of a character that a stellar vortex may have thrown up")
+	if s.stellarSwirl { // Jean's field would make a stellar swirl of the cryo on the player
+		var jean, cryo bool
+		for _, c := range s.Chars {
+			jean = jean || c.Base.Key == keys.Jean
+			cryo = cryo || c.Base.Key == keys.Layla || c.Base.Key == keys.Citlali
+		}
+		if jean && cryo {
+			Refuse("jean's stellar swirl of the player's own cryo")
+		}
 	}
 	s.keep()
 	return s, nil
@@ -204,6 +217,7 @@ func (s *Sim) keep() {
 	keepSlice(s, &s.cores)
 	keepSlice(s, &s.shields)
 	keepSlice(s, &s.shards)
+	keepSlice(s, &s.built)
 	keepSlice(s, &s.pulled)
 	keepSlice(s, &s.shieldMods.m)
 	keepSlice(s, &s.enemy.res.m)
@@ -230,7 +244,7 @@ var used = sync.Pool{New: func() any { return &Sim{Rand: rand.New(&rng{})} }}
 func blank() *Sim {
 	s := used.Get().(*Sim)
 	*s = Sim{
-		Rand: s.Rand, keys: s.keys, hits: s.hits, free: s.free[:0], cores: s.cores[:0], shields: s.shields[:0], shards: s.shards[:0], pulled: s.pulled[:0], gq: queue{t: s.gq.t[:0]}, cq: queue{t: s.cq.t[:0]},
+		Rand: s.Rand, keys: s.keys, hits: s.hits, free: s.free[:0], cores: s.cores[:0], shields: s.shields[:0], shards: s.shards[:0], built: s.built[:0], pulled: s.pulled[:0], gq: queue{t: s.gq.t[:0]}, cq: queue{t: s.cq.t[:0]},
 		ring:  ring{pool: s.ring.pool[:0], late: s.ring.late[:0]},
 		enemy: enemy{queue: queue{t: s.enemy.queue.t[:0]}},
 		reset: s.reset[:0],
@@ -249,8 +263,21 @@ func blank() *Sim {
 // Release gives the memory back. The Sim must not be used after that.
 func (s *Sim) Release() { used.Put(s) }
 
+// broken is a panic that gcsim has at the same place, and makes an error of.
+type broken string
+
 // Run plays the fight of the seed. The error is one of the script that gcsim meets too.
-func (s *Sim) Run(seed int64) (float64, error) {
+func (s *Sim) Run(seed int64) (dmg float64, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			b, ok := r.(broken)
+			if !ok {
+				panic(r)
+			}
+			s.gq.cur, s.cq.cur = 0, 0
+			dmg, err = s.Total, errors.New(string(b))
+		}
+	}()
 	s.err = nil
 	for _, f := range s.reset {
 		f()
@@ -260,6 +287,9 @@ func (s *Sim) Run(seed int64) (float64, error) {
 		s.free = append(s.free, int32(i))
 	}
 	s.Rand.Seed(seed)
+	for _, f := range s.draws {
+		f()
+	}
 	if !s.frame() && s.script(s) != flowStop {
 		if s.enemy.mortal { // such a fight ends with the script
 			s.frame()
@@ -299,7 +329,7 @@ func (s *Sim) resonance() {
 				}
 				s.distribute(particle{1, attributes.Electro})
 				s.resLast = s.F
-			}, Overload, Superconduct, StellarConduct, ElectroCharged, Quicken, Aggravate, Hyperbloom)
+			}, Overload, Superconduct, StellarConduct, ElectroCharged, LunarCharged, Quicken, Aggravate, Hyperbloom)
 		case attributes.Cryo:
 			s.cryoResonance()
 		case attributes.Anemo:
@@ -314,17 +344,13 @@ func (s *Sim) resonance() {
 	}
 }
 
-// NoGadgets refuses a team that may leave gadgets on the field, for those whose attacks look for them.
-func (s *Sim) NoGadgets(who string) {
-	has := map[attributes.Element]bool{}
+// NoOddGadgets refuses a team with the things on the ground, other than dendro cores, that attacks look for: Lynette's box
+// and the lamp of the dendro Traveler. All others, as Guoba or the crystallize shards, are of the player and nobody aims at them.
+func (s *Sim) NoOddGadgets(who string) {
 	for _, x := range s.Ref.Player.Chars() {
-		has[x.Base.Element] = true
 		switch x.Base.Key {
-		case keys.Xiangling, keys.Neuvillette, keys.Odette, keys.Sandrone, keys.Lynette:
+		case keys.Lynette, keys.AetherDendro, keys.LumineDendro:
 			Refuse("%v beside %v", who, x.Base.Key)
 		}
-	}
-	if has[attributes.Geo] || has[attributes.Dendro] && has[attributes.Hydro] {
-		Refuse("%v among gadgets", who)
 	}
 }

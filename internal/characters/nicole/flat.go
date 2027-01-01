@@ -15,7 +15,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Nicole, newFlat, "5ae29065f814d1cf") }
+func init() { flat.RegisterChar(keys.Nicole, newFlat, "bb68ae73e562e5df") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.Switch("hexerei") // in c.Ref.IsHexerei

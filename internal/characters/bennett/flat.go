@@ -12,7 +12,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Bennett, newFlat, "200c56750bbb8c1a") }
+func init() { flat.RegisterChar(keys.Bennett, newFlat, "ff80381c9168852c") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.ParticleDelay = 80
@@ -27,13 +27,23 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		return snap[attributes.Heal]
 	}
 	var (
-		burstOn  = s.Key(burstKey)
+		burstOn  = s.PublicStatus(burstKey)
 		field    = s.Key(burstFieldKey)
 		fieldE   = s.Key(burstFieldKey + "-pyro")
 		infuse   = s.Key("bennett-fire-weapon")
 		pressICD = s.Key(pressParticleICDKey)
 		holdICD  = s.Key(holdParticleICDKey)
 	)
+
+	// the plunge under the burst of Xianyun
+	level := c.TalentAttack()
+	c.LowPlunge, c.HighPlunge = c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionDash], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[level]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionDash], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[level]},
+		Touch:   collision[level],
+		TouchAt: collisionHitmark,
+		TouchY:  1,
+	})
 
 	// attack
 	var normals [normalHitNum]flat.Info

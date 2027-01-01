@@ -7,7 +7,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.WaveridingWhirl, newFlat, "ab5fd81258e850fb") }
+func init() { flat.RegisterWeapon(keys.WaveridingWhirl, newFlat, "f3df990dcedb06d5") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	r, n := float64(c.Refine), 0

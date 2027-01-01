@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.IronSting, newFlat, "cb49629c87a170bb") }
+func init() { flat.RegisterWeapon(keys.IronSting, newFlat, "69723f5334a0e01d") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	st := flat.Keep(s, &struct{ n int }{})

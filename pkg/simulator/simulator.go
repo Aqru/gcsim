@@ -196,6 +196,17 @@ func run(ctx context.Context, file *ast.File, cfg string, simcfg *info.ActionLis
 
 // Note: this generation should be iteration independent (iterations do not change output)
 func GenerateResult(cfg string, simcfg *info.ActionList) (*model.SimulationResult, error) {
+	out := Describe(cfg, simcfg)
+	charDetails, err := GenerateCharacterDetails(simcfg)
+	if err != nil {
+		return out, err
+	}
+	out.CharacterDetails = charDetails
+	return out, nil
+}
+
+// Describe is GenerateResult without the details of the characters, for which the team has to be built once more.
+func Describe(cfg string, simcfg *info.ActionList) *model.SimulationResult {
 	out := &model.SimulationResult{
 		// THIS MUST ALWAYS BE IN SYNC WITH THE VIEWER UPGRADE DIALOG IN UI
 		// ONLY CHANGE SCHEMA WHEN THE RESULTS SCHEMA CHANGES. THIS INCLUDES AGG RESULTS CHANGES
@@ -276,19 +287,13 @@ func GenerateResult(cfg string, simcfg *info.ActionList) (*model.SimulationResul
 		out.Mode = model.SimMode_TTK_MODE
 	}
 
-	charDetails, err := GenerateCharacterDetails(simcfg)
-	if err != nil {
-		return out, err
-	}
-	out.CharacterDetails = charDetails
-
 	for i := range simcfg.Characters {
 		if !result.IsCharacterComplete(simcfg.Characters[i].Base.Key) {
 			out.IncompleteCharacters = append(out.IncompleteCharacters, simcfg.Characters[i].Base.Key.String())
 		}
 	}
 
-	return out, nil
+	return out
 }
 
 // cryptoRandSeed generates a random seed using crypo rand

@@ -13,7 +13,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Arlecchino, newFlat, "01c1b22c4f9fe819") }
+func init() { flat.RegisterChar(keys.Arlecchino, newFlat, "4072c8967543c262") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 60
@@ -44,7 +44,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	if cons >= 2 && asc >= 1 {
 		firstLevel = 2
 	}
-	c.NoHeal = func() bool { return !st.healing }
+	c.NoHeal = func(float64) bool { return !st.healing }
 	c.Invalid = func(a action.Action) error {
 		if s.Active() != c.Index && a != action.ActionSwap {
 			return errOffField
@@ -70,6 +70,22 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		} else {
 			c.DeleteStatus(masked)
 		}
+	})
+
+	// the plunge under the burst of Xianyun
+	talent := c.TalentAttack()
+	c.LowPlunge, c.HighPlunge = c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionBurst], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[talent]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionAttack], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[talent]},
+		Touch:   collision[talent],
+		TouchAt: collisionHitmark,
+		TouchY:  1,
+		Change: func(ai *flat.Info) flat.CB {
+			if c.StatusIsActive(masked) {
+				ai.Element, ai.IgnoreInfusion = attributes.Pyro, true
+			}
+			return nil
+		},
 	})
 
 	// attack

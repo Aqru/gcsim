@@ -12,7 +12,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Vodyanitsa, newFlat, "cce17b7537aea964") }
+func init() { flat.RegisterChar(keys.Vodyanitsa, newFlat, "b09b15fb7a005873") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 60
@@ -289,7 +289,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			})
 		}
 		if asc >= 4 {
-			s.OnContribution(func(h *flat.Hit) {
+			s.OnStellarContribution(func(h *flat.Hit) {
 				if !c.StatusIsActive(a4K) || *stackOf(h.ActorIndex) <= 0 || !recentWandering() {
 					return
 				}
@@ -338,7 +338,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			})
 		}
 		if cons >= 2 {
-			s.OnContribution(func(h *flat.Hit) {
+			s.OnStellarContribution(func(h *flat.Hit) {
 				if cons < 6 && h.ActorIndex != s.Active() {
 					return
 				}
@@ -353,7 +353,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 					h.Elevation += 0.25
 				}
 			})
-			s.OnContribution(func(h *flat.Hit) {
+			s.OnStellarContribution(func(h *flat.Hit) {
 				if c.StatusIsActive(skillK) {
 					h.Elevation += 0.25
 				}

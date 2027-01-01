@@ -12,7 +12,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.HuTao, newFlat, "91dbbb6e1a6dc023") }
+func init() { flat.RegisterChar(keys.HuTao, newFlat, "ab6a0afc65e3e775") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 60
@@ -97,6 +97,41 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			*s.EnemyTag(blossom) = int32(s.F)
 		}
 		s.EnemyStatus(blossom, 570, true)
+	}
+
+	// the plunge under the burst of Xianyun
+	level := c.TalentAttack()
+	low, high := c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionAttack], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[level]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionAttack], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[level]},
+		Touch:   collision[level],
+		TouchAt: collisionHitmark,
+		TouchY:  1,
+	})
+	hotLow, hotHigh := c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFramesB, Hitmark: lowPlungeHitmarkB, CanQueue: lowPlungeFramesB[action.ActionAttack], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[level]},
+		High:    flat.Fall{Frames: highPlungeFramesB, Hitmark: highPlungeHitmarkB, CanQueue: highPlungeFramesB[action.ActionBurst], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[level]},
+		Touch:   collision[level],
+		TouchAt: collisionHitmarkB,
+		TouchY:  1,
+		Edit: func(ai *flat.Info) {
+			ai.Element, ai.IgnoreInfusion = attributes.Pyro, true
+			if ai.Durability > 0 {
+				ai.Abil += " (Paramita Papilio)"
+			}
+		},
+	})
+	c.LowPlunge = func(p flat.Params) flat.Anim {
+		if c.StatModIsActive(papilio) {
+			return hotLow(p)
+		}
+		return low(p)
+	}
+	c.HighPlunge = func(p flat.Params) flat.Anim {
+		if c.StatModIsActive(papilio) {
+			return hotHigh(p)
+		}
+		return high(p)
 	}
 
 	// attack

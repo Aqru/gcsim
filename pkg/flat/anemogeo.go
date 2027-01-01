@@ -166,12 +166,41 @@ func (s *Sim) PickUp(ele attributes.Element, anyEle bool) bool {
 	return false
 }
 
+// PickUpAll takes every shard within some meters of the player that can be picked up now.
+func (s *Sim) PickUpAll(within float64) {
+	s.oldShards()
+	for i := 0; i < len(s.shards); {
+		x := s.shards[i]
+		if x.away > within || s.F < x.born+shardPickup {
+			i++
+			continue
+		}
+		s.shards = append(s.shards[:i], s.shards[i+1:]...)
+		s.shardShield(&x)
+	}
+}
+
 func (s *Sim) shardShield(x *shard) {
 	t := crystallize.NewShield(x.char, x.ele, x.born, s.Chars[x.char].Base.Level, x.em, 0)
 	s.AddShield(Shield{
 		Type: shield.Crystallize, Owner: x.char, Target: -1, Ele: t.Ele, HP: t.HP, Expires: s.F + 906,
 		Bonus: (40.0 / 9.0) * (x.em / (1400 + x.em)),
 	})
+}
+
+// PullShard draws in the oldest shard within some meters that can be picked up when it arrives.
+func (s *Sim) PullShard(within float64) {
+	s.oldShards()
+	for i := range s.shards {
+		x := &s.shards[i]
+		at := s.F + int(math.Ceil(x.away/0.4))
+		if x.away > within || at < x.born+shardPickup {
+			continue
+		}
+		s.pulled = append(s.pulled, *x)
+		s.After(s.fnPull, len(s.pulled)-1, at-s.F)
+		return
+	}
 }
 
 // PullShards draws in the shards within 12m that arrive before the frame, 0.4m per frame.
@@ -397,7 +426,7 @@ func (s *Sim) geoTick(src int) {
 	if s.geoSrc != src {
 		return
 	}
-	s.geoOn = s.IsShielded(s.active)
+	s.geoOn = s.IsShielded(s.active) || s.Moondrifts() > 0
 	s.ActiveChar().QueueTask(s.fnGeo, src, 60)
 }
 
@@ -413,6 +442,6 @@ func (s *Sim) dendroResonance() {
 			}
 		}
 	}
-	s.OnReact(all(k30, 30), Burning, Bloom, Quicken)
+	s.OnReact(all(k30, 30), Burning, Bloom, LunarBloom, Quicken)
 	s.OnReact(all(k20, 20), Aggravate, Spread, Hyperbloom, Burgeon)
 }

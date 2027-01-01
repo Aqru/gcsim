@@ -1,16 +1,20 @@
 package flat
 
 import (
+	"cmp"
 	_ "embed"
+	"maps"
 	"path"
 	"runtime"
+	"slices"
 	"strings"
+	"sync"
 
 	"github.com/genshinsim/gcsim/pkg/core/keys"
 )
 
 // coreSource is the hash of the gcsim code that this package repeats, see cmd/flathash.
-const coreSource = "56ddca44c19bf5f7"
+const coreSource = "a039fde62c22f09e"
 
 type port struct {
 	setup Setup
@@ -40,17 +44,25 @@ func made(f Setup, source string) port {
 //go:embed names.txt
 var names string
 
+var homesOf sync.Map // name -> []string, what foreign has found in names
+
 // foreign tells that gcsim has the status only in code that nobody on the team runs.
 func (s *Sim) foreign(name string) bool {
-	for line := range strings.Lines(names) {
-		pattern, homes, _ := strings.Cut(strings.TrimSpace(line), " ")
-		if ok, _ := path.Match(pattern, name); !ok {
-			continue
-		}
-		for h := range strings.FieldsSeq(homes) {
-			if h == "pkg" || s.homes[h] {
-				return false
+	v, ok := homesOf.Load(name)
+	if !ok {
+		var hs []string
+		for line := range strings.Lines(names) {
+			pattern, homes, _ := strings.Cut(strings.TrimSpace(line), " ")
+			if ok, _ := path.Match(pattern, name); ok {
+				hs = append(hs, strings.Fields(homes)...)
 			}
+		}
+		v = hs
+		homesOf.Store(name, v)
+	}
+	for _, h := range v.([]string) {
+		if h == "pkg" || s.homes[h] {
+			return false
 		}
 	}
 	return true
@@ -69,7 +81,7 @@ func (p port) get(kind string, k interface{ String() string }) Setup {
 	if p.setup == nil {
 		Refuse("%v %v", kind, k)
 	}
-	if p.stale {
+	if p.stale && !PlayStale {
 		Refuse("%v %v: gcsim has changed since the port", kind, k)
 	}
 	return p.setup
@@ -77,3 +89,24 @@ func (p port) get(kind string, k interface{ String() string }) Setup {
 
 // NoEffect is a weapon without an effect.
 func NoEffect(*Sim, *Char, int) func() { return nil }
+
+// PlayStale lets ports play whose gcsim code has changed, for the check that comes before a new stamp.
+var PlayStale bool
+
+// Port is what has a port and the directory under internal where it is.
+type Port[K any] struct {
+	Key  K
+	Home string
+}
+
+func Ported() ([]Port[keys.Char], []Port[keys.Weapon], []Port[keys.Set]) {
+	return list(chars), list(weapons), list(sets)
+}
+
+func list[K cmp.Ordered](m map[K]port) []Port[K] {
+	r := make([]Port[K], 0, len(m))
+	for _, k := range slices.Sorted(maps.Keys(m)) {
+		r = append(r, Port[K]{k, m[k].home})
+	}
+	return r
+}

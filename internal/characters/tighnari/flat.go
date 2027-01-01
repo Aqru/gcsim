@@ -12,7 +12,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Tighnari, newFlat, "c48065a42045666b") }
+func init() { flat.RegisterChar(keys.Tighnari, newFlat, "20999d101db5c044") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 40
@@ -270,7 +270,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 				if h.ActorIndex == c.Index && h.AttackTag == attacks.AttackTagElementalBurst {
 					give(120)
 				}
-			}, flat.Burning, flat.Bloom, flat.Quicken, flat.Spread)
+			}, flat.Burning, flat.Bloom, flat.LunarBloom, flat.Quicken, flat.Spread)
 		}
 	}
 }

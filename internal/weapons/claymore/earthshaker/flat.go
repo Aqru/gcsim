@@ -7,7 +7,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.EarthShaker, newFlat, "17a610805ef85aa4") }
+func init() { flat.RegisterWeapon(keys.EarthShaker, newFlat, "81b61319c77dc8d9") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	buff, amt := s.Key("earth-shaker"), 0.12+float64(c.Refine)*0.04

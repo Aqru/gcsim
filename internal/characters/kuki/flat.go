@@ -12,7 +12,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.KukiShinobu, newFlat, "e2081d14c661d8b6") }
+func init() { flat.RegisterChar(keys.KukiShinobu, newFlat, "c5a679b8fb76e48e") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 60
@@ -25,7 +25,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	}{})
 	var (
 		partICD = s.Key(particleICDKey)
-		ring    = s.Key(ringKey)
+		ring    = s.PublicStatus(ringKey)
 		c4ICD   = s.Key("kuki-c4-icd")
 		c6ICD   = s.Key("kuki-c6-icd")
 	)

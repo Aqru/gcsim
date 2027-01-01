@@ -1,7 +1,6 @@
 package gaming
 
 import (
-	"errors"
 	"fmt"
 
 	"github.com/genshinsim/gcsim/pkg/core/action"
@@ -13,7 +12,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Gaming, newFlat, "909b5c5092b052d9") }
+func init() { flat.RegisterChar(keys.Gaming, newFlat, "c256c48c5152bf7a") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 60
@@ -39,6 +38,15 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		}
 	}
 	heal := func(part float64) { s.Heal(c.Index, c.Index, c.MaxHP()*part, c.Stat(attributes.Heal)) }
+
+	// the plunge under the burst of Xianyun
+	level := c.TalentAttack()
+	usualLow, usualHigh := c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionDash], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[level]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionDash], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[level]},
+		Touch:   collision[level],
+		TouchAt: collisionHitmark,
+	})
 
 	// attack
 	var normals [normalHitNum]flat.Info
@@ -159,12 +167,10 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			st.walk = v
 		}
 	}
-	plunge := func(name string) func(flat.Params) flat.Anim {
-		err := errors.New(name + " can only be used while airborne")
+	plunge := func(usual func(flat.Params) flat.Anim) func(flat.Params) flat.Anim {
 		return func(p flat.Params) flat.Anim {
 			if _, last := s.LastAction(); last != action.ActionSkill {
-				s.Fail(err)
-				return flat.Anim{}
+				return usual(p)
 			}
 			walk(p, 92)
 			s.QueueAttack(&aiPlunge, specialPlungeHitmark, specialPlungeHitmark, particle, onA1, onC4)
@@ -172,7 +178,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			return flat.AbilAnim(specialPlungeFrames, specialPlungeFrames[action.ActionDash], action.PlungeAttackState)
 		}
 	}
-	c.LowPlunge, c.HighPlunge = plunge("low_plunge"), plunge("high_plunge")
+	c.LowPlunge, c.HighPlunge = plunge(usualLow), plunge(usualHigh)
 
 	// burst
 	aiBurst := flat.Info{

@@ -12,7 +12,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Lynette, newFlat, "1ab6682088a0581b") }
+func init() { flat.RegisterChar(keys.Lynette, newFlat, "7e3f42238765bb9a") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 70
@@ -51,6 +51,16 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			At:         s.Pattern(ap),
 		}
 	}
+
+	// the plunge under the burst of Xianyun
+	level := c.TalentAttack()
+	c.LowPlunge, c.HighPlunge = c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionDash], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[level]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionDash], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[level]},
+		Touch:   collision[level],
+		TouchAt: collisionHitmark,
+		TouchY:  1,
+	})
 
 	// attack
 	var normals [normalHitNum][]flat.Info
@@ -219,7 +229,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	}
 	box = s.AddDecoy(flat.Decoy{
 		Body: info.NewCircle(pos, 1, info.DefaultDirection(), 360),
-		Hit: func(ele attributes.Element) {
+		Hit: func(_ *flat.Hit, ele attributes.Element) {
 			switch ele {
 			case attributes.Cryo, attributes.Pyro, attributes.Hydro, attributes.Electro:
 				absorb(ele)

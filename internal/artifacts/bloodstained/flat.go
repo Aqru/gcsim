@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterSet(keys.BloodstainedChivalry, newFlat, "81f74eabeebfe321") }
+func init() { flat.RegisterSet(keys.BloodstainedChivalry, newFlat, "4f64c7b586554639") }
 
 func newFlat(s *flat.Sim, c *flat.Char, count int) func() {
 	// the buff of four needs a killed enemy, and here nobody dies

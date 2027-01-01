@@ -12,7 +12,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Mika, newFlat, "259695dc8c6f5bc4") }
+func init() { flat.RegisterChar(keys.Mika, newFlat, "210132a385dcc4a6") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 70
@@ -33,7 +33,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		most++
 	}
 	if cons >= 1 {
-		icd = int(float64(icd) * (1.0 - atkSpdBuff[c.TalentSkill()]))
+		icd = int(float64(icd) * (1.0 - atkSpdBuff[c.InitTalentSkill()]))
 	}
 	if cons >= 6 {
 		most++
@@ -138,7 +138,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	if cons >= 2 && asc >= 1 {
 		c2 = func(*flat.Hit) { addStack() }
 	}
-	speed := flat.StatMod{Key: wind, Dur: skillBuffDuration, Hitlag: true, Stat: attributes.AtkSpd, Val: atkSpdBuff[c.TalentSkill()]}
+	speed := flat.StatMod{Key: wind, Dur: skillBuffDuration, Hitlag: true, Stat: attributes.AtkSpd, Val: atkSpdBuff[c.InitTalentSkill()]}
 	c6 := s.Key("mika-c6")
 	var detector []flat.StatMod
 	var crits []func(*flat.Hit)

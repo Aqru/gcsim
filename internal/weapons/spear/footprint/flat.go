@@ -7,7 +7,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.FootprintOfTheRainbow, newFlat, "532c927df8ec46bb") }
+func init() { flat.RegisterWeapon(keys.FootprintOfTheRainbow, newFlat, "267d098dc8e6864b") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	m := flat.StatMod{Key: s.Key("footprint-def"), Dur: 15 * 60, Hitlag: true, Stat: attributes.DEFP, Val: 0.12 + float64(c.Refine)*0.04}

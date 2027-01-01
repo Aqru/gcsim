@@ -38,12 +38,18 @@ func (s *Sim) frame() bool {
 			s.tickFrozen()
 		}
 	}
-	if len(s.cores) > 0 && s.cores[0].born+coreLife <= s.F {
+	s.ticked = s.F
+	if len(s.cores) > 0 && s.coresEnd() <= s.F {
 		s.expireCores()
 	}
-	s.ticked = s.F
 	if s.gq.next <= int32(s.F) {
 		s.gq.run(s.F)
+	}
+	if s.lunar.driftEnd == s.F {
+		s.lunar.driftEnd = 0
+	}
+	if len(s.built) > 0 {
+		s.expireConstructs()
 	}
 
 	if s.stam < maxStam && s.F-s.lastStam > stamCDFrames {
@@ -58,9 +64,13 @@ func (s *Sim) frame() bool {
 	if s.busy {
 		s.tickAnim()
 	}
+	if s.lunar.dewEnd >= s.F {
+		s.GainPartialDew(1)
+	}
 	for _, c := range s.Chars {
 		if c.frozen > 0 {
 			c.frozen--
+			c.lag++
 		}
 		if c.queue.next <= int32(s.F) {
 			c.queue.run(s.F)
@@ -71,6 +81,9 @@ func (s *Sim) frame() bool {
 		d := s.Rand.Intn(max(en.End-en.Start, 1))
 		s.lastEnergy = s.F + d
 		s.energyDrop(float64(en.Amount), d)
+	}
+	for _, f := range s.on.tick {
+		f()
 	}
 	s.over = s.F >= s.end || s.enemy.dead
 	return s.over
@@ -93,12 +106,20 @@ func (s *Sim) quiet(n int) int {
 	if s.enemy.frozen > 0 || s.enemy.live&(1<<auFrozen) != 0 || len(s.ring.late) > 0 {
 		return 0
 	}
+	for _, f := range s.on.awake {
+		if f() {
+			return 0
+		}
+	}
 	next := min(s.enemy.queue.next, s.gq.next, s.cq.next)
 	if len(s.cores) > 0 {
-		next = min(next, int32(s.cores[0].born+coreLife))
+		next = min(next, int32(s.coresEnd()))
 	}
 	for i := range s.shields {
 		next = min(next, int32(s.shields[i].Expires))
+	}
+	for i := range s.built {
+		next = min(next, int32(s.built[i].Expiry))
 	}
 	for _, c := range s.Chars {
 		if c.frozen > 0 {
@@ -112,6 +133,9 @@ func (s *Sim) quiet(n int) int {
 	}
 	if s.busy {
 		n = min(n, s.anim.Length-s.passed)
+		if s.anim.Queued != nil {
+			n = min(n, s.anim.QueuedAt-s.passed-1)
+		}
 		if s.swapTo >= 0 {
 			n = min(n, s.cfg.Settings.Delays.Swap-s.passed-1)
 		}
@@ -124,6 +148,9 @@ func (s *Sim) skip(n int) {
 		for f := max(s.F+1, s.lastStam+stamCDFrames+1); f <= s.F+n && s.stam < maxStam; f++ {
 			s.stam = min(s.stam+25.0/60, maxStam)
 		}
+	}
+	if s.lunar.dewEnd > s.F {
+		s.dewFrames(n)
 	}
 	s.F += n
 	s.ring.done = int32(s.F)
@@ -151,6 +178,10 @@ func (s *Sim) tickAnim() {
 	}
 	if s.swapTo >= 0 && s.passed >= s.cfg.Settings.Delays.Swap {
 		s.swap()
+	}
+	if f := s.anim.Queued; f != nil && s.passed >= s.anim.QueuedAt {
+		s.anim.Queued = nil
+		f()
 	}
 	if s.passed > s.anim.Length {
 		if s.anim.OnRemoved != nil {
@@ -191,7 +222,9 @@ func (s *Sim) swap() {
 
 func (s *Sim) resetNormals() {
 	for _, c := range s.Chars {
-		c.NormalCounter = 0
+		if c.KeepsNormals == nil || !c.KeepsNormals() {
+			c.NormalCounter = 0
+		}
 	}
 }
 
@@ -263,18 +296,24 @@ func (s *Sim) canAct(char int, a action.Action, p Params) bool {
 		if x := s.Chars[char]; x.Sealed && x != c {
 			return x.SealBreaker != nil && s.canAct(s.active, action.ActionSkill, x.SealBreaker)
 		}
-		return char == s.active || s.swapCD == 0
+		return (c.Blocked == nil || !c.Blocked(a)) && (char == s.active || s.swapCD == 0)
 	}
 	if c.ReadyWith != nil {
 		if ready, known := c.ReadyWith(a, p); known {
 			return ready
 		}
 	}
+	if a == action.ActionCharge && c.NoStam != nil && c.NoStam(p) {
+		return true
+	}
 	return c.ActionReady(a)
 }
 
 // wait is how many frames the action surely stays impossible if no task runs.
 func (s *Sim) wait(a action.Action) int {
+	if a == action.ActionCharge && s.lunar.dewEnd > s.F { // the dew may change its frames
+		return 1
+	}
 	if s.busy {
 		if s.anim.Normalized != nil && s.anim.Normalized(a) {
 			if n := s.animFrames(a) - s.passedNor; n > 0 {
@@ -339,7 +378,7 @@ func (s *Sim) do(char int, a action.Action, p Params) bool {
 			}
 		}
 	}
-	if s.airborne { // nobody who can be thrown up can plunge, see New
+	if s.airborne != player.Grounded && a != action.ActionLowPlunge && a != action.ActionHighPlunge {
 		s.err = player.ErrInvalidAirborneAction
 		return false
 	}
@@ -383,18 +422,22 @@ func (s *Sim) exec(char int, a action.Action, p Params) {
 		n = Anim{Frames: s.swapFr, Length: s.cfg.Settings.Delays.Swap, CanQueue: s.cfg.Settings.Delays.Swap, State: action.SwapState, free: true}
 	} else {
 		if a == action.ActionCharge {
-			s.useStam(c.stamCost(a))
+			if c.NoStam != nil && c.NoStam(p) {
+				s.useStam(0)
+			} else {
+				s.useStam(c.stamCost(a))
+			}
 		}
 		for _, f := range s.on.use[a] {
 			f()
 		}
 		n = c.act(a)(p)
+		if a == action.ActionLowPlunge || a == action.ActionHighPlunge {
+			s.airborne = player.Grounded
+		}
 		if s.err != nil {
 			return
 		}
-	}
-	if s.OnAct != nil {
-		s.OnAct(s.active, a)
 	}
 	if s.busy && s.anim.OnRemoved != nil {
 		s.anim.OnRemoved(n.State)
@@ -417,10 +460,24 @@ func (s *Sim) exec(char int, a action.Action, p Params) {
 	for _, f := range s.on.exec {
 		f(s.active, a)
 	}
+	if s.OnAct != nil {
+		s.OnAct(s.active, a)
+	}
 }
 
 // Exec starts an action of the active character that no script asked for.
 func (s *Sim) Exec(a action.Action, p Params) { s.exec(s.active, a, p) }
+
+// ForceSwap is a swap that no script asked for; it does not wait for the cooldown.
+func (s *Sim) ForceSwap(char int) {
+	if s.airborne != player.Grounded || char == s.active {
+		return
+	}
+	if x := s.Chars[char]; !x.Sealed || x.SealBreaker == nil {
+		s.swapCD = 0
+	}
+	s.exec(char, action.ActionSwap, nil)
+}
 
 func (c *Char) act(a action.Action) func(Params) Anim {
 	switch a {
@@ -460,10 +517,15 @@ func (s *Sim) StartsNormal() bool { return s.starting }
 // NormalAnim is the animation of the current normal attack.
 func (c *Char) NormalAnim(fr [][]int, canQueue int) Anim {
 	f := fr[c.NormalCounter]
+	return Anim{Frames: f, AtkSpd: c.AttackSpeed(), Length: f[action.InvalidAction], CanQueue: canQueue, State: action.NormalAttackState}
+}
+
+// AttackSpeed is for animations that ask for it again and again, as Frames of gcsim that read the stat themselves.
+func (c *Char) AttackSpeed() float64 {
 	c.S.starting = true
-	speed := c.Stat(attributes.AtkSpd)
+	v := c.Stat(attributes.AtkSpd)
 	c.S.starting = false
-	return Anim{Frames: f, AtkSpd: speed, Length: f[action.InvalidAction], CanQueue: canQueue, State: action.NormalAttackState}
+	return v
 }
 
 // AbilAnim is any other one.
@@ -504,7 +566,7 @@ func (c *Char) defaultMoves() {
 	dash[action.ActionJump] = girl
 	c.dashLen, c.dashJump = length, girl
 	c.fnDash = func(int) { s.useStam(c.stamCost(action.ActionDash)) }
-	// on the ground, where everybody is without Xianyun, a plunge is an error; scripts have one for when she is there
+	// on the ground a plunge is an error; scripts have one for when Xianyun is there, see Plunges
 	c.LowPlunge = func(Params) Anim {
 		s.Fail(errGrounded)
 		return Anim{}
@@ -529,18 +591,22 @@ func (c *Char) defaultMoves() {
 		}
 		return Anim{Fn: func(action.Action) int { return n }, Length: n, CanQueue: n, State: action.WalkState}
 	}
-	// a stellar vortex can throw a jumping character up, and then only a plunge is left
-	high := func(action.Action) int { return 60 }
+	// Xianyun or a stellar vortex can throw a jumping character up, and then only a plunge is left
+	high := c.jumpFrames
 	maybe := func(f []int) func(action.Action) int {
 		return func(a action.Action) int {
-			if s.airborne && s.jumpMod>>c.Index&1 != 0 {
-				return 60
+			if s.airborne == player.AirborneStellarSwirl && s.jumpMod>>c.Index&1 != 0 {
+				return high(a)
 			}
 			return f[a]
 		}
 	}
 	plainHigh, afterHigh := maybe(plain), maybe(after)
 	c.Jump = func(Params) Anim {
+		if s.lifts && c.Lifted() {
+			s.airborne = player.AirborneXianyun
+			return Anim{Fn: high, Length: 60, CanQueue: low, State: action.JumpState}
+		}
 		f := plain
 		if s.last.action == action.ActionDash {
 			f = after
@@ -549,7 +615,7 @@ func (c *Char) defaultMoves() {
 			return Anim{Frames: f, Length: 60, CanQueue: low, State: action.JumpState}
 		}
 		if s.StatusDuration(s.stK.thrown) > 0 {
-			s.airborne = true
+			s.airborne = player.AirborneStellarSwirl
 			s.StatusDelete(s.stK.thrown)
 			return Anim{Fn: high, Length: 60, CanQueue: low, State: action.JumpState}
 		}

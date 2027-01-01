@@ -267,23 +267,47 @@ func (s *Sim) blessings(profiles []info.CharacterProfile) {
 		if params == nil {
 			continue
 		}
-		// what it gives to Lunar-Crystallize nobody here can use
-		v, dur, pick := float64(params[x.name])/100, params[x.name+"_sec"]*60, params[x.name+"_pick"]*60
-		key, geo := s.Key(x.name), s.Key(x.name+" geo")
+		pick := params[x.name+"_pick"] * 60
+		mercy := s.crystalMercy(x.name, x.stat, params)
 		waits := Keep(s, new(bool))
-		mercy := Fn(func(int) {
+		collect := Fn(func(int) {
 			*waits = false
-			for _, c := range s.Chars {
-				c.AddStatMod(StatMod{Key: key, Dur: dur, Hitlag: true, Stat: x.stat, Val: v})
-				c.AddStatMod(StatMod{Key: geo, Dur: dur, Hitlag: true, Stat: attributes.GeoP, Val: v})
-			}
+			mercy()
 		})
 		s.OnReact(func(*Hit) {
 			if *waits {
 				return
 			}
 			*waits = true
-			s.After(mercy, 0, pick-s.F%max(pick, 1))
+			s.After(collect, 0, pick-s.F%max(pick, 1))
 		}, x.react)
+		for i := len(profiles) - 1; i >= 0; i-- { // the last one that says something of Lunar-Crystallize too
+			if p := profiles[i].Params; p[x.name] > 0 && p[x.name+"_lunar"] > 0 {
+				mercy := s.crystalMercy(x.name, x.stat, p)
+				s.OnReact(func(*Hit) { mercy() }, LunarCrystallize)
+				break
+			}
+		}
+	}
+}
+
+// crystalMercy is what a party gets for the shards of one element.
+func (s *Sim) crystalMercy(name string, stat attributes.Stat, params map[string]int) func() {
+	v, dur, lunar := float64(params[name])/100, params[name+"_sec"]*60, float64(params[name+"_lunar"])/100
+	key, geo, moon := s.Key(name), s.Key(name+" geo"), s.Key(name+"-lunar")
+	raise := func(ai *Info) float64 {
+		if reactGroups["lunarcrystallize"](ai.AttackTag) {
+			return lunar
+		}
+		return 0
+	}
+	return func() {
+		for _, c := range s.Chars {
+			c.AddStatMod(StatMod{Key: key, Dur: dur, Hitlag: true, Stat: stat, Val: v})
+			c.AddStatMod(StatMod{Key: geo, Dur: dur, Hitlag: true, Stat: attributes.GeoP, Val: v})
+			if lunar > 0 {
+				c.AddReactBonusMod(moon, dur, true, raise)
+			}
+		}
 	}
 }

@@ -12,7 +12,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.KamisatoAyaka, newFlat, "82b33f187ceaf3f9") }
+func init() { flat.RegisterChar(keys.KamisatoAyaka, newFlat, "a61605ef8e1933b5") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 80
@@ -42,7 +42,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		if a != action.ActionCharge {
 			return
 		}
-		s.NoGadgets("ayaka's charged attack") // it also hits around every gadget near the enemy
+		s.NoOddGadgets("ayaka's charged attack")
 	}
 
 	var onC1, onC4, onC6 flat.CB
@@ -85,6 +85,16 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			}
 		}
 	}
+
+	// the plunge under the burst of Xianyun
+	level := c.TalentAttack()
+	c.LowPlunge, c.HighPlunge = c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionDash], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[level]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionSkill], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[level]},
+		Touch:   collision[level],
+		TouchAt: collisionHitmark,
+		TouchY:  1,
+	})
 
 	// attack
 	var normals [normalHitNum][]flat.Info
@@ -139,6 +149,21 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	}
 	near := s.Ref.Combat.EnemiesWithinArea(combat.NewCircleHitOnTarget(s.Player(), nil, 5), nil) != nil
 	cut := flat.Fn(func(int) { s.QueueAttack(&aiCharge, 0, 0, onC1, onC6) })
+	// it also cuts around up to 4 dendro cores near the enemy
+	var around [32]flat.Info
+	for i := range around {
+		around[i] = aiCharge
+		around[i].At = s.Pattern(combat.NewCircleHitOnTarget(s.Target().Pos(), nil, 1))
+	}
+	places := flat.Keep(s, new(struct {
+		at [len(around)]info.Point
+		n  int
+	}))
+	cutCore := flat.Fn(func(i int) {
+		s.MovePattern(around[i].At, places.at[i])
+		s.QueueAttack(&around[i], 0, 0, onC1, onC6)
+	})
+	area := info.NewCircle(s.Target().Pos(), 4, info.DefaultDirection(), 360)
 	look := flat.Fn(func(int) {
 		if !near {
 			return
@@ -146,6 +171,19 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		for _, m := range chargeHitmarks {
 			s.After(cut, 0, m-chargeHitmarks[0]+1)
 		}
+		cores := 0
+		s.Cores(func(_ int, body *info.Circle) {
+			if cores == 4 || !area.PointInShape(body.Pos()) {
+				return
+			}
+			cores++
+			i := places.n % len(around)
+			places.n++
+			places.at[i] = body.Pos()
+			for _, m := range chargeHitmarks {
+				s.After(cutCore, i, m-chargeHitmarks[0]+1)
+			}
+		})
 	})
 	c.Charge = func(flat.Params) flat.Anim {
 		s.After(look, 0, chargeHitmarks[0]-1)

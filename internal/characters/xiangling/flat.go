@@ -13,7 +13,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/gadget"
 )
 
-func init() { flat.RegisterChar(keys.Xiangling, newFlat, "f6f1e77512b4254b") }
+func init() { flat.RegisterChar(keys.Xiangling, newFlat, "3e54c86c0d5a35d4") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 80
@@ -34,8 +34,8 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		c1Key   = s.Key("xiangling-c1")
 		c6Key   = s.Key("xiangling-c6")
 		guobaOn = s.Key("xianglingguoba")
-		spinOn  = s.Key("xianglingburst")
-		c6On    = s.Key("xlc6")
+		spinOn  = s.PublicStatus("xianglingburst")
+		c6On    = s.PublicStatus("xlc6")
 	)
 
 	// c2
@@ -58,6 +58,16 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			s.EnemyStatus(oil, 120, true)
 		}
 	}
+
+	// the plunge under the burst of Xianyun
+	level := c.TalentAttack()
+	c.LowPlunge, c.HighPlunge = c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionBurst], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[level]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionAttack], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[level]},
+		Touch:   collision[level],
+		TouchAt: collisionHitmark,
+		TouchY:  1,
+	})
 
 	// attack
 	var normals [normalHitNum][]flat.Info

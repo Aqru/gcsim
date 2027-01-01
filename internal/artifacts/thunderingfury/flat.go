@@ -8,7 +8,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterSet(keys.ThunderingFury, newFlat, "5b5583e0b3ccd96b") }
+func init() { flat.RegisterSet(keys.ThunderingFury, newFlat, "501fba14892be724") }
 
 func newFlat(s *flat.Sim, c *flat.Char, count int) func() {
 	if count >= 2 {
@@ -36,6 +36,6 @@ func newFlat(s *flat.Sim, c *flat.Char, count int) func() {
 		}
 		c.AddStatus(icd, 48, true)
 		c.ReduceCD(action.ActionSkill, 60)
-	}, flat.Overload, flat.ElectroCharged, flat.Superconduct, flat.StellarConduct, flat.Hyperbloom, flat.Quicken, flat.Aggravate)
+	}, flat.Overload, flat.ElectroCharged, flat.LunarCharged, flat.Superconduct, flat.StellarConduct, flat.Hyperbloom, flat.Quicken, flat.Aggravate)
 	return nil
 }

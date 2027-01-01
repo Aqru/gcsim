@@ -14,7 +14,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Mavuika, newFlat, "fb4b8868d79c8d1f") }
+func init() { flat.RegisterChar(keys.Mavuika, newFlat, "207971685133fad0") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 0
@@ -37,6 +37,12 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		saved           int // the normal attack the bike was at
 		// the charged attack of the bike
 		start, frames, skipped, lastHit, src int
+		// and what it does to dendro cores
+		hook  bool // she meets the new ones too
+		cores [64]metCore
+		nCore int
+		alone [32]flat.Pattern
+		nHit  int
 	}{spirit: float64(spirit)})
 	var (
 		ns       = c.NewNightsoul()
@@ -84,16 +90,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			}
 		}
 		if a == action.ActionCharge {
-			has := map[attributes.Element]bool{}
-			for _, x := range s.Ref.Player.Chars() {
-				has[x.Base.Element] = true
-				if x.Base.Key == keys.Lynette {
-					flat.Refuse("mavuika's charged attack beside lynette's box")
-				}
-			}
-			if has[attributes.Dendro] && has[attributes.Hydro] {
-				flat.Refuse("mavuika's charged attack among dendro cores")
-			}
+			s.NoOddGadgets("mavuika's charged attack")
 		}
 	}
 	met, err := ref.buildValidTargetList()
@@ -390,7 +387,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		}
 		return 0
 	}
-	forget := func() { st.start, st.frames, st.skipped, st.lastHit, st.src = 0, 0, 0, 0, 0 }
+	forget := func() { st.start, st.frames, st.skipped, st.lastHit, st.src, st.nCore = 0, 0, 0, 0, 0, 0 }
 	var frs []int
 	meets := func(dur int) []int {
 		frs = frs[:0]
@@ -400,12 +397,78 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		ref.caState.StartFrame, ref.caState.cAtkFrames, ref.caState.skippedWindupF = st.start, st.frames, st.skipped
 		return collisions(frs, s.F, &ref.caState, dur, met[0].CollFrames, st.lastHit)
 	}
+	// the dendro cores she rides over; a core that lives on, as a bountiful one, is met only once unless again is set
+	facing := ref.DirectionOffsetToPrimaryTarget()
+	spinCore := flat.Fn(func(i int) {
+		ai := aiSpin
+		ai.FlatDmg = bonus(burstCABonus, 0.9)
+		ai.At = &st.alone[i]
+		s.QueueAttack(&ai, 0, 0)
+	})
+	rideOver := func(id int, body *info.Circle, dur, skipped, lastHit int) int {
+		coll := [2]int{-1, -1}
+		if ok, _ := ref.BikeHitboxIntersectionAngles(onGround{body: body}, coll[:], facing); !ok {
+			return -1
+		}
+		last := -1
+		ref.caState.StartFrame, ref.caState.cAtkFrames, ref.caState.skippedWindupF = st.start, st.frames, st.skipped
+		frs = collisions(frs[:0], s.F, &ref.caState, dur, coll, lastHit)
+		for _, f := range frs {
+			i := st.nHit % len(st.alone)
+			st.nHit++
+			st.alone[i] = flat.OnCoreAlone(id)
+			s.After(spinCore, i, f-skipped)
+			last = f
+		}
+		return last
+	}
+	metCoreOf := func(id int) *metCore {
+		for i := range st.nCore {
+			if st.cores[i].id == id {
+				return &st.cores[i]
+			}
+		}
+		if st.nCore == len(st.cores) {
+			panic("mavuika: too many dendro cores in one charged attack")
+		}
+		st.cores[st.nCore] = metCore{id: id}
+		st.nCore++
+		return &st.cores[st.nCore-1]
+	}
+	around := info.NewCircle(s.Player().Pos(), 8, info.DefaultDirection(), 360)
+	rideCores := func(dur, skipped int, again bool) {
+		s.Cores(func(id int, body *info.Circle) {
+			if !around.PointInShape(body.Pos()) {
+				return
+			}
+			m := metCoreOf(id)
+			if m.last > 0 && !again {
+				return
+			}
+			if f := rideOver(id, body, dur, skipped, m.last); f >= 0 {
+				m.last += f + (st.frames - m.last)
+			}
+		})
+	}
+	s.OnCore(func() {
+		if !st.hook || !st.bike && !ns.HasBlessing() {
+			return
+		}
+		id, body := s.NewestCore()
+		coll := [2]int{-1, -1}
+		if ok, _ := ref.BikeHitboxIntersectionAngles(onGround{body: body}, coll[:], facing); !ok {
+			return
+		}
+		rideOver(id, body, st.frames-(s.F-st.start), 0, 0)
+		metCoreOf(id).last += s.F
+	})
+	unhook := flat.Fn(func(int) { st.hook = false })
 	spin := flat.Fn(func(int) {
 		ai := aiSpin
 		ai.FlatDmg = bonus(burstCABonus, 0.9)
 		s.QueueAttack(&ai, 0, 0)
 	})
-	hold := func(dur, skipped int) {
+	hold := func(dur, skipped int, again bool) {
 		last := -1
 		for _, f := range meets(dur) {
 			s.After(spin, 0, f-skipped)
@@ -414,6 +477,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		if last >= 0 {
 			st.lastHit += last + (st.frames - st.lastHit)
 		}
+		rideCores(dur, skipped, again)
 	}
 	finish := flat.Fn(func(src int) {
 		if s.Active() != c.Index || st.src != src || !st.bike {
@@ -439,11 +503,12 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		}
 		fr += n
 		hitmark := bikeChargeFinalHitmark + fr
-		hold(n, skipped)
+		hold(n, skipped, false)
 		c.QueueTask(finish, st.src, hitmark)
 		if left := soulLeft(); left <= hitmark {
 			c.QueueTask(outOfSoul, 0, left)
 		}
+		s.After(unhook, 0, fr)
 		return flat.Anim{
 			Fn:       func(next action.Action) int { return bikeChargeFinalFrames[next] + fr },
 			Length:   bikeChargeFinalFrames[action.InvalidAction] + fr,
@@ -459,6 +524,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	removed := func(next action.AnimationState) {
 		if next != action.ChargeAttackState {
 			forget()
+			st.hook = false
 		}
 	}
 	c.Charge = func(p flat.Params) flat.Anim {
@@ -470,7 +536,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		skipped := 0
 		if s.State() != action.ChargeAttackState || st.start == 0 {
 			forget()
-			st.start = s.F
+			st.start, st.hook = s.F, true
 			skipped = windup()
 			if skipped < 15 {
 				s.StateChange(action.NormalAttackState, action.NormalAttackState)
@@ -485,10 +551,10 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		switch {
 		case dur > 0 && st.frames > 0:
 			dur = min(dur, bikeChargeAttackSpinFrames, left, bikeChargeAttackMaximumDuration-st.frames)
-			hold(dur, skipped)
+			hold(dur, skipped, false)
 		case len(met) == 0:
 			dur = maxBufferedBikeChargeFrames + 2
-			hold(dur, skipped)
+			hold(dur, skipped, false)
 		default:
 			dur = min(left+skipped, bikeChargeAttackMaximumDuration-st.frames)
 			if st.start == s.F {
@@ -497,7 +563,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			if x := meets(dur); len(x) > 0 {
 				dur = x[0]
 			}
-			hold(dur, skipped)
+			hold(dur, skipped, true)
 		}
 		st.frames += dur
 		dur -= skipped
@@ -571,7 +637,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	// a jump of the bike in motion; the plunge after it is refused with all plunges of hers
 	jump := c.Jump
 	c.Jump = func(p flat.Params) flat.Anim {
-		if riding() && s.State() == action.WalkState {
+		if riding() && s.State() == action.WalkState && !c.Lifted() {
 			return flat.AbilAnim(bikeJumpFrames, bikeJumpFrames[action.ActionLowPlunge], action.JumpState)
 		}
 		return jump(p)
@@ -750,6 +816,18 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		}
 	}
 }
+
+// metCore is LastHit of a dendro core.
+type metCore struct{ id, last int }
+
+// onGround is a dendro core for BikeHitboxIntersectionAngles.
+type onGround struct {
+	info.Target
+	body *info.Circle
+}
+
+func (g onGround) Shape() info.Shape { return g.body }
+func (g onGround) Pos() info.Point   { return g.body.Pos() }
 
 // collisions is CalculateValidCollisionFrames, F and the place for the answer apart.
 func collisions(out []int, F int, st *ChargeState, dur int, coll [2]int, lastHit int) []int {

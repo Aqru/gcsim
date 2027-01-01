@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.WolfsGravestone, newFlat, "4170e015c931e6ec") }
+func init() { flat.RegisterWeapon(keys.WolfsGravestone, newFlat, "c999e45263369a25") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.AddStatMod(flat.StatMod{Key: s.Key("wolf-flat"), Dur: -1, Stat: attributes.ATKP, Val: 0.15 + 0.05*float64(c.Refine)})

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"regexp"
 	"slices"
 	"strings"
@@ -51,3 +52,14 @@ func TestUnknownParamIsRefused(t *testing.T) {
 
 // A line of a character without params.
 var charLine = regexp.MustCompile(`(?m)^\w+ char lvl=[^;\[]*;`)
+
+// A new port has to reach teams.py, or no random team would ever have it.
+func TestPortsFile(t *testing.T) {
+	b, err := os.ReadFile(portsFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.ReplaceAll(string(b), "\r\n", "\n") != string(portsJSON()) {
+		t.Error("ports.json is old: go run ./cmd/flatcheck -ports > cmd/flatcheck/ports.json")
+	}
+}

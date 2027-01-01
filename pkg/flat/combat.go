@@ -39,6 +39,7 @@ type (
 		ExtraTag             attacks.AttackTag // gcsim's AdditionalTags, one of them
 		UseHP, UseDef, UseEM bool
 		IgnoreInfusion       bool
+		NoImpulse            bool // of the attack, or the enemy was frozen before the hit
 		SourceIsSim          bool
 		Amped, Catalyzed     bool
 		// SwirlsLures lets an anemo hit swirl what the lures carry
@@ -51,14 +52,14 @@ type (
 
 	Hit struct {
 		Info
-		Stats     attributes.Stats
-		Lvl       int
-		Reacted   bool
-		NoImpulse bool // the enemy was frozen before the hit
-		Crit      bool
-		Dmg       float64
-		cb        [maxCB]CB
-		index     int32
+		Stats   attributes.Stats
+		Lvl     int
+		From    int // the frame of the snapshot
+		Reacted bool
+		Crit    bool
+		Dmg     float64
+		cb      [maxCB]CB
+		index   int32
 	}
 )
 
@@ -72,7 +73,7 @@ func (s *Sim) newHit(ai *Info, cb []CB) *Hit {
 		s.hits = append(s.hits, h)
 	}
 	h.Info = *ai
-	h.Reacted, h.NoImpulse = false, false
+	h.Reacted = false
 	h.cb = [maxCB]CB{}
 	n := 0
 	for _, f := range cb {
@@ -114,9 +115,10 @@ func (s *Sim) snapThen(arg int) {
 	s.queueDmg(h, arg>>16)
 }
 
+// QueueAttackWithSnap takes the snapshot for one of this frame, see Hit.From.
 func (s *Sim) QueueAttackWithSnap(ai *Info, st *attributes.Stats, lvl, dmgDelay int, cb ...CB) {
 	h := s.newHit(ai, cb)
-	h.Stats, h.Lvl = *st, lvl
+	h.Stats, h.Lvl, h.From = *st, lvl, s.F
 	s.queueDmg(h, dmgDelay)
 }
 
@@ -137,12 +139,15 @@ func (c *Char) Snapshot(ai *Info, st *attributes.Stats) {
 	if c.Infuse != nil {
 		c.Infuse(ai)
 	}
+	if c.InSnapshot != nil {
+		c.InSnapshot(ai, st)
+	}
 }
 
 func (s *Sim) snapshot(h *Hit) {
 	c := s.Chars[h.ActorIndex]
 	c.Snapshot(&h.Info, &h.Stats)
-	h.Lvl = c.Base.Level
+	h.Lvl, h.From = c.Base.Level, s.F
 }
 
 func (s *Sim) drop(h *Hit) { s.free = append(s.free, h.index) }
@@ -203,7 +208,7 @@ func (s *Sim) handle(h *Hit) {
 		s.Chars[h.ActorIndex].applyAttackMods(h)
 	}
 	if e.live&(1<<auFrozen) != 0 {
-		h.NoImpulse = e.max(auFrozen) > zero
+		h.NoImpulse = h.NoImpulse || e.max(auFrozen) > zero
 		s.shatter(h)
 	}
 	if h.Durability > 0 {
@@ -323,6 +328,9 @@ func (s *Sim) land(i int) {
 		if e.hp <= 0 {
 			e.dead = true
 			h.Dmg = dmg
+			for _, f := range s.on.killed {
+				f(h)
+			}
 		}
 	}
 	if h.Durability > 0 && !h.Reacted && h.Element != attributes.Physical && !s.enemy.dead {

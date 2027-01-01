@@ -1,0 +1,3095 @@
+{
+ "artifacts/adaycarvedfromrisingwinds": {
+  "kind": "set",
+  "names": [
+   "adaycarvedfromrisingwinds"
+  ]
+ },
+ "artifacts/archaic": {
+  "kind": "set",
+  "names": [
+   "archaicpetra"
+  ]
+ },
+ "artifacts/aubade": {
+  "kind": "set",
+  "names": [
+   "aubadeofmorningstarandmoon"
+  ]
+ },
+ "artifacts/berserker": {
+  "kind": "set",
+  "names": [
+   "berserker"
+  ]
+ },
+ "artifacts/blizzard": {
+  "kind": "set",
+  "names": [
+   "blizzardstrayer"
+  ]
+ },
+ "artifacts/bloodstained": {
+  "kind": "set",
+  "names": [
+   "bloodstainedchivalry"
+  ]
+ },
+ "artifacts/bolide": {
+  "kind": "set",
+  "names": [
+   "retracingbolide"
+  ]
+ },
+ "artifacts/braveheart": {
+  "kind": "set",
+  "names": [
+   "braveheart"
+  ]
+ },
+ "artifacts/celestialgift": {
+  "kind": "set",
+  "names": [
+   "celestialgift"
+  ]
+ },
+ "artifacts/crimson": {
+  "kind": "set",
+  "names": [
+   "crimsonwitchofflames"
+  ]
+ },
+ "artifacts/deepwood": {
+  "kind": "set",
+  "names": [
+   "deepwoodmemories"
+  ]
+ },
+ "artifacts/defenderswill": {
+  "kind": "set",
+  "names": [
+   "defenderswill"
+  ]
+ },
+ "artifacts/desertpavilionchronicle": {
+  "kind": "set",
+  "names": [
+   "desertpavilionchronicle"
+  ]
+ },
+ "artifacts/disenchantmentindeepshadow": {
+  "kind": "set",
+  "names": [
+   "disenchantmentindeepshadow"
+  ]
+ },
+ "artifacts/echoes": {
+  "kind": "set",
+  "names": [
+   "echoesofanoffering"
+  ]
+ },
+ "artifacts/emblem": {
+  "kind": "set",
+  "names": [
+   "emblemofseveredfate"
+  ]
+ },
+ "artifacts/empyrean": {
+  "kind": "set",
+  "names": [
+   "empyreansojourn"
+  ]
+ },
+ "artifacts/epochal": {
+  "kind": "set",
+  "names": [
+   "epochaladvent"
+  ]
+ },
+ "artifacts/exile": {
+  "kind": "set",
+  "names": [
+   "theexile"
+  ]
+ },
+ "artifacts/finaleofthedeepgalleries": {
+  "kind": "set",
+  "names": [
+   "finaleofthedeepgalleries"
+  ]
+ },
+ "artifacts/flowerofparadiselost": {
+  "kind": "set",
+  "names": [
+   "flowerofparadiselost"
+  ]
+ },
+ "artifacts/fragmentofharmonicwhimsy": {
+  "kind": "set",
+  "names": [
+   "fragmentofharmonicwhimsy"
+  ]
+ },
+ "artifacts/gambler": {
+  "kind": "set",
+  "names": [
+   "gambler"
+  ]
+ },
+ "artifacts/gildeddreams": {
+  "kind": "set",
+  "names": [
+   "gildeddreams"
+  ]
+ },
+ "artifacts/gladiator": {
+  "kind": "set",
+  "names": [
+   "gladiatorsfinale"
+  ]
+ },
+ "artifacts/goldentroupe": {
+  "kind": "set",
+  "names": [
+   "goldentroupe"
+  ]
+ },
+ "artifacts/heartofdepth": {
+  "kind": "set",
+  "names": [
+   "heartofdepth"
+  ]
+ },
+ "artifacts/heartofthefurnace": {
+  "kind": "set",
+  "names": [
+   "heartofthefurnace"
+  ]
+ },
+ "artifacts/huskofopulentdreams": {
+  "kind": "set",
+  "names": [
+   "huskofopulentdreams"
+  ]
+ },
+ "artifacts/instructor": {
+  "kind": "set",
+  "names": [
+   "instructor"
+  ]
+ },
+ "artifacts/lavawalker": {
+  "kind": "set",
+  "names": [
+   "lavawalker"
+  ]
+ },
+ "artifacts/longnightsoath": {
+  "kind": "set",
+  "names": [
+   "longnightsoath"
+  ]
+ },
+ "artifacts/maiden": {
+  "kind": "set",
+  "names": [
+   "maidenbeloved"
+  ]
+ },
+ "artifacts/marechausseehunter": {
+  "kind": "set",
+  "names": [
+   "marechausseehunter"
+  ]
+ },
+ "artifacts/martialartist": {
+  "kind": "set",
+  "names": [
+   "martialartist"
+  ]
+ },
+ "artifacts/nightoftheskysunveiling": {
+  "kind": "set",
+  "names": [
+   "nightoftheskysunveiling"
+  ]
+ },
+ "artifacts/nighttimewhispersintheechoingwoods": {
+  "kind": "set",
+  "names": [
+   "nighttimewhispersintheechoingwoods"
+  ]
+ },
+ "artifacts/noblesse": {
+  "kind": "set",
+  "names": [
+   "noblesseoblige"
+  ]
+ },
+ "artifacts/nymphsdream": {
+  "kind": "set",
+  "names": [
+   "nymphsdream"
+  ]
+ },
+ "artifacts/obsidiancodex": {
+  "kind": "set",
+  "names": [
+   "obsidiancodex"
+  ]
+ },
+ "artifacts/oceanhuedclam": {
+  "kind": "set",
+  "names": [
+   "oceanhuedclam"
+  ]
+ },
+ "artifacts/paleflame": {
+  "kind": "set",
+  "names": [
+   "paleflame"
+  ]
+ },
+ "artifacts/reminiscence": {
+  "kind": "set",
+  "names": [
+   "shimenawasreminiscence"
+  ]
+ },
+ "artifacts/scarletproof": {
+  "kind": "set",
+  "names": [
+   "scarletproof"
+  ]
+ },
+ "artifacts/scholar": {
+  "kind": "set",
+  "names": [
+   "scholar"
+  ]
+ },
+ "artifacts/scrolloftheheroofcindercity": {
+  "kind": "set",
+  "names": [
+   "scrolloftheheroofcindercity"
+  ]
+ },
+ "artifacts/silkenmoonsserenade": {
+  "kind": "set",
+  "names": [
+   "silkenmoonsserenade"
+  ]
+ },
+ "artifacts/sojourner": {
+  "kind": "set",
+  "names": [
+   "resolutionofsojourner"
+  ]
+ },
+ "artifacts/songofdayspast": {
+  "kind": "set",
+  "names": [
+   "songofdayspast"
+  ]
+ },
+ "artifacts/tenacity": {
+  "kind": "set",
+  "names": [
+   "tenacityofthemillelith"
+  ]
+ },
+ "artifacts/thunderingfury": {
+  "kind": "set",
+  "names": [
+   "thunderingfury"
+  ]
+ },
+ "artifacts/thundersoother": {
+  "kind": "set",
+  "names": [
+   "thundersoother"
+  ]
+ },
+ "artifacts/unfinishedreverie": {
+  "kind": "set",
+  "names": [
+   "unfinishedreverie"
+  ]
+ },
+ "artifacts/vermillion": {
+  "kind": "set",
+  "names": [
+   "vermillionhereafter"
+  ]
+ },
+ "artifacts/viridescent": {
+  "kind": "set",
+  "names": [
+   "viridescentvenerer"
+  ]
+ },
+ "artifacts/vourukashasglow": {
+  "kind": "set",
+  "names": [
+   "vourukashasglow"
+  ]
+ },
+ "artifacts/wanderer": {
+  "kind": "set",
+  "names": [
+   "wandererstroupe"
+  ]
+ },
+ "characters/aino": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "aino"
+  ]
+ },
+ "characters/albedo": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "albedo"
+  ]
+ },
+ "characters/alhaitham": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "alhaitham"
+  ]
+ },
+ "characters/aloy": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "aloy"
+  ]
+ },
+ "characters/alyosha": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "alyosha"
+  ]
+ },
+ "characters/amber": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "amber"
+  ]
+ },
+ "characters/anastasya": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "anastasya"
+  ]
+ },
+ "characters/arlecchino": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "arlecchino"
+  ]
+ },
+ "characters/ayaka": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "kamisatoayaka"
+  ]
+ },
+ "characters/ayato": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "kamisatoayato"
+  ]
+ },
+ "characters/baizhu": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "baizhu"
+  ]
+ },
+ "characters/barbara": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "barbara"
+  ]
+ },
+ "characters/beidou": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "beidou"
+  ]
+ },
+ "characters/bennett": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "bennett"
+  ]
+ },
+ "characters/candace": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "candace"
+  ]
+ },
+ "characters/charlotte": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "charlotte"
+  ]
+ },
+ "characters/chasca": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "chasca"
+  ]
+ },
+ "characters/chevreuse": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "chevreuse"
+  ]
+ },
+ "characters/chiori": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "chiori"
+  ]
+ },
+ "characters/chongyun": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "chongyun"
+  ]
+ },
+ "characters/citlali": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "citlali"
+  ]
+ },
+ "characters/clorinde": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "clorinde"
+  ]
+ },
+ "characters/collei": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "collei"
+  ]
+ },
+ "characters/columbina": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "columbina"
+  ]
+ },
+ "characters/cyno": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "cyno"
+  ]
+ },
+ "characters/dahlia": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "dahlia"
+  ]
+ },
+ "characters/danica": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "danica"
+  ]
+ },
+ "characters/dehya": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "dehya"
+  ]
+ },
+ "characters/diluc": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "diluc"
+  ]
+ },
+ "characters/diona": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "diona"
+  ]
+ },
+ "characters/dori": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "dori"
+  ]
+ },
+ "characters/durin": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "durin"
+  ]
+ },
+ "characters/emilie": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "emilie"
+  ]
+ },
+ "characters/escoffier": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "escoffier"
+  ]
+ },
+ "characters/eula": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "eula"
+  ]
+ },
+ "characters/faruzan": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "faruzan"
+  ]
+ },
+ "characters/fischl": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "fischl"
+  ]
+ },
+ "characters/flins": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "flins"
+  ]
+ },
+ "characters/freminet": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "freminet"
+  ]
+ },
+ "characters/furina": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "furina"
+  ]
+ },
+ "characters/gaming": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "gaming"
+  ]
+ },
+ "characters/ganyu": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "ganyu"
+  ]
+ },
+ "characters/gorou": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "gorou"
+  ]
+ },
+ "characters/heizou": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "shikanoinheizou"
+  ]
+ },
+ "characters/hutao": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "hutao"
+  ]
+ },
+ "characters/iansan": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "iansan"
+  ]
+ },
+ "characters/ifa": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "ifa"
+  ]
+ },
+ "characters/illuga": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "illuga"
+  ]
+ },
+ "characters/ineffa": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "ineffa"
+  ]
+ },
+ "characters/itto": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "aratakiitto"
+  ]
+ },
+ "characters/jahoda": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "jahoda"
+  ]
+ },
+ "characters/jean": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "jean"
+  ]
+ },
+ "characters/kachina": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "kachina"
+  ]
+ },
+ "characters/kaeya": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "kaeya"
+  ]
+ },
+ "characters/kaveh": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "kaveh"
+  ]
+ },
+ "characters/kazuha": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "kaedeharakazuha"
+  ]
+ },
+ "characters/keqing": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "keqing"
+  ]
+ },
+ "characters/kinich": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "kinich"
+  ]
+ },
+ "characters/kirara": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "kirara"
+  ]
+ },
+ "characters/klee": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "klee"
+  ]
+ },
+ "characters/kokomi": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "sangonomiyakokomi"
+  ]
+ },
+ "characters/kuki": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "kukishinobu"
+  ]
+ },
+ "characters/lanyan": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "lanyan"
+  ]
+ },
+ "characters/lauma": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "lauma"
+  ]
+ },
+ "characters/layla": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "layla"
+  ]
+ },
+ "characters/linnea": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "linnea"
+  ]
+ },
+ "characters/lisa": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "lisa"
+  ]
+ },
+ "characters/lohen": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "lohen"
+  ]
+ },
+ "characters/lynette": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "lynette"
+  ]
+ },
+ "characters/lyney": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "lyney"
+  ]
+ },
+ "characters/mavuika": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "mavuika"
+  ]
+ },
+ "characters/mika": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "mika"
+  ]
+ },
+ "characters/mitya": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "mitya"
+  ]
+ },
+ "characters/mizuki": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "yumemizukimizuki"
+  ]
+ },
+ "characters/mona": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "mona"
+  ]
+ },
+ "characters/mualani": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "mualani"
+  ]
+ },
+ "characters/nahida": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "nahida"
+  ]
+ },
+ "characters/navia": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "navia"
+  ]
+ },
+ "characters/nefer": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "nefer"
+  ]
+ },
+ "characters/neuvillette": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "neuvillette"
+  ]
+ },
+ "characters/nicole": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "nicole"
+  ]
+ },
+ "characters/nilou": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "nilou"
+  ]
+ },
+ "characters/ningguang": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "ningguang"
+  ]
+ },
+ "characters/noelle": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "noelle"
+  ]
+ },
+ "characters/odette": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "odette"
+  ]
+ },
+ "characters/ororon": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "ororon"
+  ]
+ },
+ "characters/prune": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "prune"
+  ]
+ },
+ "characters/qiqi": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "qiqi"
+  ]
+ },
+ "characters/raiden": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "raidenshogun"
+  ]
+ },
+ "characters/razor": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "razor"
+  ]
+ },
+ "characters/rosaria": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "rosaria"
+  ]
+ },
+ "characters/sandrone": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "sandrone"
+  ]
+ },
+ "characters/sara": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "kujousara"
+  ]
+ },
+ "characters/sayu": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "sayu"
+  ]
+ },
+ "characters/sethos": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "sethos"
+  ]
+ },
+ "characters/shenhe": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "shenhe"
+  ]
+ },
+ "characters/sigewinne": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "sigewinne"
+  ]
+ },
+ "characters/skirk": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "skirk"
+  ]
+ },
+ "characters/sucrose": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "sucrose"
+  ]
+ },
+ "characters/tartaglia": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "tartaglia"
+  ]
+ },
+ "characters/thoma": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "thoma"
+  ]
+ },
+ "characters/tighnari": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "tighnari"
+  ]
+ },
+ "characters/traveler/anemo/aether": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "aetheranemo"
+  ]
+ },
+ "characters/traveler/anemo/lumine": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "lumineanemo"
+  ]
+ },
+ "characters/traveler/cryo/aether": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "aethercryo"
+  ]
+ },
+ "characters/traveler/cryo/lumine": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "luminecryo"
+  ]
+ },
+ "characters/traveler/dendro/aether": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "aetherdendro"
+  ]
+ },
+ "characters/traveler/dendro/lumine": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "luminedendro"
+  ]
+ },
+ "characters/traveler/electro/aether": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "aetherelectro"
+  ]
+ },
+ "characters/traveler/electro/lumine": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "lumineelectro"
+  ]
+ },
+ "characters/traveler/geo/aether": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "aethergeo"
+  ]
+ },
+ "characters/traveler/geo/lumine": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "luminegeo"
+  ]
+ },
+ "characters/traveler/hydro/aether": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "aetherhydro"
+  ]
+ },
+ "characters/traveler/hydro/lumine": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "luminehydro"
+  ]
+ },
+ "characters/traveler/pyro/aether": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "aetherpyro"
+  ]
+ },
+ "characters/traveler/pyro/lumine": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "luminepyro"
+  ]
+ },
+ "characters/valeriy": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "valeriy"
+  ]
+ },
+ "characters/varesa": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "varesa"
+  ]
+ },
+ "characters/varka": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "varka"
+  ]
+ },
+ "characters/venti": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "venti"
+  ]
+ },
+ "characters/vesna": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "vesna"
+  ]
+ },
+ "characters/vodyanitsa": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "vodyanitsa"
+  ]
+ },
+ "characters/wanderer": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "wanderer"
+  ]
+ },
+ "characters/wriothesley": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "wriothesley"
+  ]
+ },
+ "characters/xiangling": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "xiangling"
+  ]
+ },
+ "characters/xianyun": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "xianyun"
+  ]
+ },
+ "characters/xiao": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "xiao"
+  ]
+ },
+ "characters/xilonen": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "xilonen"
+  ]
+ },
+ "characters/xingqiu": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "xingqiu"
+  ]
+ },
+ "characters/xinyan": {
+  "kind": "char",
+  "class": "claymore",
+  "names": [
+   "xinyan"
+  ]
+ },
+ "characters/yaemiko": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "yaemiko"
+  ]
+ },
+ "characters/yanfei": {
+  "kind": "char",
+  "class": "catalyst",
+  "names": [
+   "yanfei"
+  ]
+ },
+ "characters/yaoyao": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "yaoyao"
+  ]
+ },
+ "characters/yelan": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "yelan"
+  ]
+ },
+ "characters/yoimiya": {
+  "kind": "char",
+  "class": "bow",
+  "names": [
+   "yoimiya"
+  ]
+ },
+ "characters/yunjin": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "yunjin"
+  ]
+ },
+ "characters/zhongli": {
+  "kind": "char",
+  "class": "spear",
+  "names": [
+   "zhongli"
+  ]
+ },
+ "characters/zibai": {
+  "kind": "char",
+  "class": "sword",
+  "names": [
+   "zibai"
+  ]
+ },
+ "weapons/bow/alley": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "alleyhunter"
+  ]
+ },
+ "weapons/bow/amos": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "amosbow"
+  ]
+ },
+ "weapons/bow/aqua": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "aquasimulacra"
+  ]
+ },
+ "weapons/bow/astralvulturescrimsonplumage": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "astralvulturescrimsonplumage"
+  ]
+ },
+ "weapons/bow/blackcliff": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "blackcliffwarbow"
+  ]
+ },
+ "weapons/bow/breezebornerefrain": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "breezebornerefrain"
+  ]
+ },
+ "weapons/bow/chainbreaker": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "chainbreaker"
+  ]
+ },
+ "weapons/bow/cloudforged": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "cloudforged"
+  ]
+ },
+ "weapons/bow/compound": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "compoundbow"
+  ]
+ },
+ "weapons/bow/covenantoffrostandsnow": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "covenantoffrostandsnow"
+  ]
+ },
+ "weapons/bow/daybreakchronicles": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "thedaybreakchronicles"
+  ]
+ },
+ "weapons/bow/elegy": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "elegyfortheend"
+  ]
+ },
+ "weapons/bow/endoftheline": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "endoftheline"
+  ]
+ },
+ "weapons/bow/favonius": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "favoniuswarbow"
+  ]
+ },
+ "weapons/bow/firstgreatmagic": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "thefirstgreatmagic"
+  ]
+ },
+ "weapons/bow/flowerwreathedfeathers": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "flowerwreathedfeathers"
+  ]
+ },
+ "weapons/bow/goldenfrostboundoath": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "goldenfrostboundoath"
+  ]
+ },
+ "weapons/bow/hamayumi": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "hamayumi"
+  ]
+ },
+ "weapons/bow/heartstrings": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "silvershowerheartstrings"
+  ]
+ },
+ "weapons/bow/huntersbow": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "huntersbow"
+  ]
+ },
+ "weapons/bow/hunterspath": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "hunterspath"
+  ]
+ },
+ "weapons/bow/ibispiercer": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "ibispiercer"
+  ]
+ },
+ "weapons/bow/jadevista": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "jadevista"
+  ]
+ },
+ "weapons/bow/kingssquire": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "kingssquire"
+  ]
+ },
+ "weapons/bow/messenger": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "messenger"
+  ]
+ },
+ "weapons/bow/mitternachtswaltz": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "mitternachtswaltz"
+  ]
+ },
+ "weapons/bow/mouunsmoon": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "mouunsmoon"
+  ]
+ },
+ "weapons/bow/polarstar": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "polarstar"
+  ]
+ },
+ "weapons/bow/predator": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "predator"
+  ]
+ },
+ "weapons/bow/prototype": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "prototypecrescent"
+  ]
+ },
+ "weapons/bow/rainbow": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "rainbowserpentsrainbow"
+  ]
+ },
+ "weapons/bow/rangegauge": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "rangegauge"
+  ]
+ },
+ "weapons/bow/raven": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "ravenbow"
+  ]
+ },
+ "weapons/bow/recurve": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "recurvebow"
+  ]
+ },
+ "weapons/bow/royal": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "royalbow"
+  ]
+ },
+ "weapons/bow/rust": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "rust"
+  ]
+ },
+ "weapons/bow/sacrificial": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "sacrificialbow"
+  ]
+ },
+ "weapons/bow/scionoftheblazingsun": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "scionoftheblazingsun"
+  ]
+ },
+ "weapons/bow/seasonedhuntersbow": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "seasonedhuntersbow"
+  ]
+ },
+ "weapons/bow/sequenceofsolitude": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "sequenceofsolitude"
+  ]
+ },
+ "weapons/bow/sharpshooter": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "sharpshootersoath"
+  ]
+ },
+ "weapons/bow/silverdawn": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "silverdawn"
+  ]
+ },
+ "weapons/bow/skyward": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "skywardharp"
+  ]
+ },
+ "weapons/bow/slingshot": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "slingshot"
+  ]
+ },
+ "weapons/bow/snarehook": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "snarehook"
+  ]
+ },
+ "weapons/bow/songofstillness": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "songofstillness"
+  ]
+ },
+ "weapons/bow/stringless": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "thestringless"
+  ]
+ },
+ "weapons/bow/thundering": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "thunderingpulse"
+  ]
+ },
+ "weapons/bow/twilight": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "fadingtwilight"
+  ]
+ },
+ "weapons/bow/viridescent": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "theviridescenthunt"
+  ]
+ },
+ "weapons/bow/windblume": {
+  "kind": "weapon",
+  "class": "bow",
+  "names": [
+   "windblumeode"
+  ]
+ },
+ "weapons/catalyst/angelosheptades": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "angelosheptades"
+  ]
+ },
+ "weapons/catalyst/apprentice": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "apprenticesnotes"
+  ]
+ },
+ "weapons/catalyst/ashgraven": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "ashgravendrinkinghorn"
+  ]
+ },
+ "weapons/catalyst/athousandfloatingdreams": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "athousandfloatingdreams"
+  ]
+ },
+ "weapons/catalyst/balladoftheboundlessblue": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "balladoftheboundlessblue"
+  ]
+ },
+ "weapons/catalyst/blackcliff": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "blackcliffagate"
+  ]
+ },
+ "weapons/catalyst/blackmarrowlantern": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "blackmarrowlantern"
+  ]
+ },
+ "weapons/catalyst/cashflow": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "cashflowsupervision"
+  ]
+ },
+ "weapons/catalyst/clashofkings": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "clashofkings"
+  ]
+ },
+ "weapons/catalyst/cranesechoingcall": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "cranesechoingcall"
+  ]
+ },
+ "weapons/catalyst/dawningfrost": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "dawningfrost"
+  ]
+ },
+ "weapons/catalyst/dodoco": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "dodocotales"
+  ]
+ },
+ "weapons/catalyst/echoesoftheheart": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "echoesoftheheart"
+  ]
+ },
+ "weapons/catalyst/emeraldorb": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "emeraldorb"
+  ]
+ },
+ "weapons/catalyst/eternalflow": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "tomeoftheeternalflow"
+  ]
+ },
+ "weapons/catalyst/etherlightspindlelute": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "etherlightspindlelute"
+  ]
+ },
+ "weapons/catalyst/favonius": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "favoniuscodex"
+  ]
+ },
+ "weapons/catalyst/flowingpurity": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "flowingpurity"
+  ]
+ },
+ "weapons/catalyst/frostbearer": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "frostbearer"
+  ]
+ },
+ "weapons/catalyst/fruitoffulfillment": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "fruitoffulfillment"
+  ]
+ },
+ "weapons/catalyst/hakushin": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "hakushinring"
+  ]
+ },
+ "weapons/catalyst/jadefallssplendor": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "jadefallssplendor"
+  ]
+ },
+ "weapons/catalyst/kagura": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "kagurasverity"
+  ]
+ },
+ "weapons/catalyst/maelstrom": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "hymnofthemaelstrom"
+  ]
+ },
+ "weapons/catalyst/magicguide": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "magicguide"
+  ]
+ },
+ "weapons/catalyst/mappa": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "mappamare"
+  ]
+ },
+ "weapons/catalyst/memory": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "memoryofdust"
+  ]
+ },
+ "weapons/catalyst/moonglow": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "everlastingmoonglow"
+  ]
+ },
+ "weapons/catalyst/nightweavers": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "nightweaverslookingglass"
+  ]
+ },
+ "weapons/catalyst/nocturnes": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "nocturnescurtaincall"
+  ]
+ },
+ "weapons/catalyst/oathsworneye": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "oathsworneye"
+  ]
+ },
+ "weapons/catalyst/otherworldly": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "otherworldlystory"
+  ]
+ },
+ "weapons/catalyst/perception": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "eyeofperception"
+  ]
+ },
+ "weapons/catalyst/pocket": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "pocketgrimoire"
+  ]
+ },
+ "weapons/catalyst/prayer": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "lostprayertothesacredwinds"
+  ]
+ },
+ "weapons/catalyst/prototype": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "prototypeamber"
+  ]
+ },
+ "weapons/catalyst/reliquary": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "reliquaryoftruth"
+  ]
+ },
+ "weapons/catalyst/ringofyaxche": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "ringofyaxche"
+  ]
+ },
+ "weapons/catalyst/royal": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "royalgrimoire"
+  ]
+ },
+ "weapons/catalyst/sacrificial": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "sacrificialfragments"
+  ]
+ },
+ "weapons/catalyst/sacrificialjade": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "sacrificialjade"
+  ]
+ },
+ "weapons/catalyst/skyward": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "skywardatlas"
+  ]
+ },
+ "weapons/catalyst/solar": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "solarpearl"
+  ]
+ },
+ "weapons/catalyst/starcallerswatch": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "starcallerswatch"
+  ]
+ },
+ "weapons/catalyst/starsealed": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "starsealededict"
+  ]
+ },
+ "weapons/catalyst/sunnymorning": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "sunnymorningsleepin"
+  ]
+ },
+ "weapons/catalyst/surfsup": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "surfsup"
+  ]
+ },
+ "weapons/catalyst/thrilling": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "thrillingtalesofdragonslayers"
+  ]
+ },
+ "weapons/catalyst/tulaytullahsremembrance": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "tulaytullahsremembrance"
+  ]
+ },
+ "weapons/catalyst/twin": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "twinnephrite"
+  ]
+ },
+ "weapons/catalyst/vividnotions": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "vividnotions"
+  ]
+ },
+ "weapons/catalyst/wanderingevenstar": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "wanderingevenstar"
+  ]
+ },
+ "weapons/catalyst/waveridingwhirl": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "waveridingwhirl"
+  ]
+ },
+ "weapons/catalyst/widsith": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "thewidsith"
+  ]
+ },
+ "weapons/catalyst/wine": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "wineandsong"
+  ]
+ },
+ "weapons/catalyst/wintersheavyheart": {
+  "kind": "weapon",
+  "class": "catalyst",
+  "names": [
+   "wintersheavyheart"
+  ]
+ },
+ "weapons/claymore/akuoumaru": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "akuoumaru"
+  ]
+ },
+ "weapons/claymore/aquamarine": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "makhairaaquamarine"
+  ]
+ },
+ "weapons/claymore/ateaspoonoftranscendence": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "ateaspoonoftranscendence"
+  ]
+ },
+ "weapons/claymore/athousandblazingsuns": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "athousandblazingsuns"
+  ]
+ },
+ "weapons/claymore/beacon": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "beaconofthereedsea"
+  ]
+ },
+ "weapons/claymore/bell": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "thebell"
+  ]
+ },
+ "weapons/claymore/blackcliff": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "blackcliffslasher"
+  ]
+ },
+ "weapons/claymore/bladeofatonement": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "bladeofatonement"
+  ]
+ },
+ "weapons/claymore/bloodtainted": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "bloodtaintedgreatsword"
+  ]
+ },
+ "weapons/claymore/debateclub": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "debateclub"
+  ]
+ },
+ "weapons/claymore/earthshaker": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "earthshaker"
+  ]
+ },
+ "weapons/claymore/fangofthemountainking": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "fangofthemountainking"
+  ]
+ },
+ "weapons/claymore/favonius": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "favoniusgreatsword"
+  ]
+ },
+ "weapons/claymore/ferrousshadow": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "ferrousshadow"
+  ]
+ },
+ "weapons/claymore/flameforgedinsight": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "flameforgedinsight"
+  ]
+ },
+ "weapons/claymore/forestregalia": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "forestregalia"
+  ]
+ },
+ "weapons/claymore/forgedbythegoldenmelody": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "forgedbythegoldenmelody"
+  ]
+ },
+ "weapons/claymore/fruitfulhook": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "fruitfulhook"
+  ]
+ },
+ "weapons/claymore/gestofthemightywolf": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "gestofthemightywolf"
+  ]
+ },
+ "weapons/claymore/lithic": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "lithicblade"
+  ]
+ },
+ "weapons/claymore/mailedflower": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "mailedflower"
+  ]
+ },
+ "weapons/claymore/masterkey": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "masterkey"
+  ]
+ },
+ "weapons/claymore/nagamasa": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "katsuragikirinagamasa"
+  ]
+ },
+ "weapons/claymore/oldmercspal": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "oldmercspal"
+  ]
+ },
+ "weapons/claymore/pines": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "songofbrokenpines"
+  ]
+ },
+ "weapons/claymore/powersaw": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "portablepowersaw"
+  ]
+ },
+ "weapons/claymore/prototype": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "prototypearchaic"
+  ]
+ },
+ "weapons/claymore/rainslasher": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "rainslasher"
+  ]
+ },
+ "weapons/claymore/redhorn": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "redhornstonethresher"
+  ]
+ },
+ "weapons/claymore/royal": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "royalgreatsword"
+  ]
+ },
+ "weapons/claymore/sacrificial": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "sacrificialgreatsword"
+  ]
+ },
+ "weapons/claymore/sealord": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "luxurioussealord"
+  ]
+ },
+ "weapons/claymore/skyrider": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "skyridergreatsword"
+  ]
+ },
+ "weapons/claymore/skyward": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "skywardpride"
+  ]
+ },
+ "weapons/claymore/spine": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "serpentspine"
+  ]
+ },
+ "weapons/claymore/starsilver": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "snowtombedstarsilver"
+  ]
+ },
+ "weapons/claymore/talkingstick": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "talkingstick"
+  ]
+ },
+ "weapons/claymore/tidalshadow": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "tidalshadow"
+  ]
+ },
+ "weapons/claymore/torrents": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "torrentsofspring"
+  ]
+ },
+ "weapons/claymore/ultimateoverlordsmegamagicsword": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "ultimateoverlordsmegamagicsword"
+  ]
+ },
+ "weapons/claymore/unforged": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "theunforged"
+  ]
+ },
+ "weapons/claymore/verdict": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "verdict"
+  ]
+ },
+ "weapons/claymore/waster": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "wastergreatsword"
+  ]
+ },
+ "weapons/claymore/whiteblind": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "whiteblind"
+  ]
+ },
+ "weapons/claymore/whiteiron": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "whiteirongreatsword"
+  ]
+ },
+ "weapons/claymore/wolf": {
+  "kind": "weapon",
+  "class": "claymore",
+  "names": [
+   "wolfsgravestone"
+  ]
+ },
+ "weapons/spear/balladofthefjords": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "balladofthefjords"
+  ]
+ },
+ "weapons/spear/beginners": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "beginnersprotector"
+  ]
+ },
+ "weapons/spear/blackcliff": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "blackcliffpole"
+  ]
+ },
+ "weapons/spear/blacktassel": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "blacktassel"
+  ]
+ },
+ "weapons/spear/bloodsoakedruins": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "bloodsoakedruins"
+  ]
+ },
+ "weapons/spear/calamity": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "calamityqueller"
+  ]
+ },
+ "weapons/spear/catch": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "thecatch"
+  ]
+ },
+ "weapons/spear/crescent": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "crescentpike"
+  ]
+ },
+ "weapons/spear/crimsonmoonssemblance": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "crimsonmoonssemblance"
+  ]
+ },
+ "weapons/spear/deathmatch": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "deathmatch"
+  ]
+ },
+ "weapons/spear/dialoguesofthedesertsages": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "dialoguesofthedesertsages"
+  ]
+ },
+ "weapons/spear/disasterandremorse": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "disasterandremorse"
+  ]
+ },
+ "weapons/spear/dragonbane": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "dragonsbane"
+  ]
+ },
+ "weapons/spear/dragonspine": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "dragonspinespear"
+  ]
+ },
+ "weapons/spear/engulfing": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "engulfinglightning"
+  ]
+ },
+ "weapons/spear/favonius": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "favoniuslance"
+  ]
+ },
+ "weapons/spear/footprint": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "footprintoftherainbow"
+  ]
+ },
+ "weapons/spear/fracturedhalo": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "fracturedhalo"
+  ]
+ },
+ "weapons/spear/frostbreath": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "frostbreath"
+  ]
+ },
+ "weapons/spear/halberd": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "halberd"
+  ]
+ },
+ "weapons/spear/homa": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "staffofhoma"
+  ]
+ },
+ "weapons/spear/ironpoint": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "ironpoint"
+  ]
+ },
+ "weapons/spear/kitain": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "kitaincrossspear"
+  ]
+ },
+ "weapons/spear/lithic": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "lithicspear"
+  ]
+ },
+ "weapons/spear/lumidouceelegy": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "lumidouceelegy"
+  ]
+ },
+ "weapons/spear/missive": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "missivewindspear"
+  ]
+ },
+ "weapons/spear/moonpiercer": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "moonpiercer"
+  ]
+ },
+ "weapons/spear/mountainbracingbolt": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "mountainbracingbolt"
+  ]
+ },
+ "weapons/spear/primordial": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "primordialjadewingedspear"
+  ]
+ },
+ "weapons/spear/prospectorsdrill": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "prospectorsdrill"
+  ]
+ },
+ "weapons/spear/prospectorsshovel": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "prospectorsshovel"
+  ]
+ },
+ "weapons/spear/prototype": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "prototypestarglitter"
+  ]
+ },
+ "weapons/spear/rightfulreward": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "rightfulreward"
+  ]
+ },
+ "weapons/spear/royal": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "royalspear"
+  ]
+ },
+ "weapons/spear/sacrificersstaff": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "sacrificersstaff"
+  ]
+ },
+ "weapons/spear/scarletsands": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "staffofthescarletsands"
+  ]
+ },
+ "weapons/spear/skyward": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "skywardspine"
+  ]
+ },
+ "weapons/spear/songofthevigil": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "songofthevigil"
+  ]
+ },
+ "weapons/spear/symphonist": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "symphonistofscents"
+  ]
+ },
+ "weapons/spear/tamayuratei": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "tamayurateinoohanashi"
+  ]
+ },
+ "weapons/spear/vortex": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "vortexvanquisher"
+  ]
+ },
+ "weapons/spear/wavebreaker": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "wavebreakersfin"
+  ]
+ },
+ "weapons/spear/whitetassel": {
+  "kind": "weapon",
+  "class": "spear",
+  "names": [
+   "whitetassel"
+  ]
+ },
+ "weapons/sword/absolution": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "absolution"
+  ]
+ },
+ "weapons/sword/alley": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "thealleyflash"
+  ]
+ },
+ "weapons/sword/amenoma": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "amenomakageuchi"
+  ]
+ },
+ "weapons/sword/aquila": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "aquilafavonia"
+  ]
+ },
+ "weapons/sword/athameartis": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "athameartis"
+  ]
+ },
+ "weapons/sword/azurelight": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "azurelight"
+  ]
+ },
+ "weapons/sword/beyondthechrysalis": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "beyondthechrysalis"
+  ]
+ },
+ "weapons/sword/blackcliff": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "blackclifflongsword"
+  ]
+ },
+ "weapons/sword/blacksword": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "theblacksword"
+  ]
+ },
+ "weapons/sword/calamityofeshu": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "calamityofeshu"
+  ]
+ },
+ "weapons/sword/cinnabar": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "cinnabarspindle"
+  ]
+ },
+ "weapons/sword/coolsteel": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "coolsteel"
+  ]
+ },
+ "weapons/sword/darkironsword": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "darkironsword"
+  ]
+ },
+ "weapons/sword/dockhand": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "thedockhandsassistant"
+  ]
+ },
+ "weapons/sword/dullblade": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "dullblade"
+  ]
+ },
+ "weapons/sword/emberwell": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "emberwell"
+  ]
+ },
+ "weapons/sword/exaiphanesblade": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "exaiphanesblade"
+  ]
+ },
+ "weapons/sword/favonius": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "favoniussword"
+  ]
+ },
+ "weapons/sword/festering": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "festeringdesire"
+  ]
+ },
+ "weapons/sword/filletblade": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "filletblade"
+  ]
+ },
+ "weapons/sword/finaleofthedeep": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "finaleofthedeep"
+  ]
+ },
+ "weapons/sword/fleuvecendreferryman": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "fleuvecendreferryman"
+  ]
+ },
+ "weapons/sword/flute": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "theflute"
+  ]
+ },
+ "weapons/sword/fluteofezpitzal": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "fluteofezpitzal"
+  ]
+ },
+ "weapons/sword/foliar": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "lightoffoliarincision"
+  ]
+ },
+ "weapons/sword/freedom": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "freedomsworn"
+  ]
+ },
+ "weapons/sword/haran": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "harangeppakufutsu"
+  ]
+ },
+ "weapons/sword/harbinger": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "harbingerofdawn"
+  ]
+ },
+ "weapons/sword/hereticsmoltenblade": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "hereticsmoltenblade"
+  ]
+ },
+ "weapons/sword/ironsting": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "ironsting"
+  ]
+ },
+ "weapons/sword/kagotsurubeisshin": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "kagotsurubeisshin"
+  ]
+ },
+ "weapons/sword/keyofkhajnisut": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "keyofkhajnisut"
+  ]
+ },
+ "weapons/sword/lightbearingmoonshard": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "lightbearingmoonshard"
+  ]
+ },
+ "weapons/sword/lion": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "lionsroar"
+  ]
+ },
+ "weapons/sword/mistsplitter": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "mistsplitterreforged"
+  ]
+ },
+ "weapons/sword/moonweaversdawn": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "moonweaversdawn"
+  ]
+ },
+ "weapons/sword/newbough": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "newbough"
+  ]
+ },
+ "weapons/sword/peakpatrolsong": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "peakpatrolsong"
+  ]
+ },
+ "weapons/sword/primordial": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "primordialjadecutter"
+  ]
+ },
+ "weapons/sword/prototype": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "prototyperancour"
+  ]
+ },
+ "weapons/sword/royal": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "royallongsword"
+  ]
+ },
+ "weapons/sword/sacrificial": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "sacrificialsword"
+  ]
+ },
+ "weapons/sword/sapwoodblade": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "sapwoodblade"
+  ]
+ },
+ "weapons/sword/serenityscall": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "serenityscall"
+  ]
+ },
+ "weapons/sword/silverlight": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "silverlight"
+  ]
+ },
+ "weapons/sword/silversword": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "silversword"
+  ]
+ },
+ "weapons/sword/skyrider": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "skyridersword"
+  ]
+ },
+ "weapons/sword/skyward": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "skywardblade"
+  ]
+ },
+ "weapons/sword/splendoroftranquilwaters": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "splendoroftranquilwaters"
+  ]
+ },
+ "weapons/sword/sturdybone": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "sturdybone"
+  ]
+ },
+ "weapons/sword/summit": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "summitshaper"
+  ]
+ },
+ "weapons/sword/swordofdescension": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "swordofdescension"
+  ]
+ },
+ "weapons/sword/swordofnarzissenkreuz": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "swordofnarzissenkreuz"
+  ]
+ },
+ "weapons/sword/toukaboushigure": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "toukaboushigure"
+  ]
+ },
+ "weapons/sword/travelershandysword": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "travelershandysword"
+  ]
+ },
+ "weapons/sword/urakumisugiri": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "urakumisugiri"
+  ]
+ },
+ "weapons/sword/whitelakefrostfeather": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "whitelakefrostfeather"
+  ]
+ },
+ "weapons/sword/wolffang": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "wolffang"
+  ]
+ },
+ "weapons/sword/xiphos": {
+  "kind": "weapon",
+  "class": "sword",
+  "names": [
+   "xiphosmoonlight"
+  ]
+ }
+}

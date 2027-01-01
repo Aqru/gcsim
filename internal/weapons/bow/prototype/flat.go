@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.PrototypeCrescent, newFlat, "322da1c5946a79e0") }
+func init() { flat.RegisterWeapon(keys.PrototypeCrescent, newFlat, "c1545fdce6a67ca8") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	m := flat.StatMod{Key: s.Key("prototype-crescent"), Dur: 600, Hitlag: true, Stat: attributes.ATKP, Val: 0.27 + float64(c.Refine)*0.09}

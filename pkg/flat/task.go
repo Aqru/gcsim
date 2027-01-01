@@ -61,6 +61,27 @@ func (s *Sim) After(fn Fn, arg, delay int) {
 	r.tail[slot] = i
 }
 
+// Seq is the place of the next core task in the order of adding, for AfterAs.
+func (s *Sim) Seq() int32 { return s.ring.seq }
+
+// AfterAs is After for a task that gcsim has added long before: it takes the place that Seq gave then.
+// Only for frames to come.
+func (s *Sim) AfterAs(seq int32, fn Fn, arg, delay int) {
+	s.After(fn, arg, delay)
+	r := &s.ring
+	slot := (s.F + delay) & (ringSize - 1)
+	last := &r.pool[r.tail[slot]-1]
+	x := *last
+	x.seq = seq
+	for i := r.head[slot]; i != 0; i = r.pool[i-1].next {
+		if t := &r.pool[i-1]; t.at == x.at && (t.seq > x.seq || t == last) {
+			t.fn, x.fn = x.fn, t.fn
+			t.arg, x.arg = x.arg, t.arg
+			t.seq, x.seq = x.seq, t.seq
+		}
+	}
+}
+
 func (s *Sim) runTasks() {
 	r := &s.ring
 	if len(r.late) > 0 {
@@ -158,14 +179,18 @@ func (q *queue) addAs(seq int32, f int, fn Fn, arg, delay int) {
 
 func (q *queue) run(f int) {
 	for q.next <= int32(f) {
-		t := q.t[0]
-		copy(q.t, q.t[1:])
-		q.t = q.t[:len(q.t)-1]
-		q.sync()
-		q.cur = t.seq
-		t.fn(t.arg)
+		q.step()
 	}
 	q.cur = 0
+}
+
+func (q *queue) step() {
+	t := q.t[0]
+	copy(q.t, q.t[1:])
+	q.t = q.t[:len(q.t)-1]
+	q.sync()
+	q.cur = t.seq
+	t.fn(t.arg)
 }
 
 func (q *queue) sync() {

@@ -13,7 +13,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Diona, newFlat, "a56e0c714951e914") }
+func init() { flat.RegisterChar(keys.Diona, newFlat, "aa0621cbd3bf485c") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	rev := c.Switch("revelation")
@@ -29,7 +29,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		snap        attributes.Stats
 	}{})
 	var (
-		q        = s.Key("diona-q")
+		q        = s.PublicStatus("diona-q")
 		c6EM     = s.Key("diona-c6")
 		c6Heal   = s.Key("diona-c6-healbonus")
 		c6SSC    = s.Key("diona-revelation-c6-ssc")

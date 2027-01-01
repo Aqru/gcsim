@@ -7,7 +7,9 @@ import (
 	"github.com/genshinsim/gcsim/pkg/conditional"
 	"github.com/genshinsim/gcsim/pkg/core/action"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
+	"github.com/genshinsim/gcsim/pkg/core/construct"
 	"github.com/genshinsim/gcsim/pkg/core/keys"
+	"github.com/genshinsim/gcsim/pkg/core/player"
 	"github.com/genshinsim/gcsim/pkg/gcs/ast"
 	"github.com/genshinsim/gcsim/pkg/shortcut"
 )
@@ -400,7 +402,7 @@ func (c *compiler) sure(x ast.Expr, sc *scope) (number, bool) {
 		if v.Value[0] == "keys" || v.Value[0] == "action" {
 			return c.constant(v.Value)(nil), true
 		}
-		if c.nobody(v.Value) || len(v.Value) == 1 && v.Value[0] == "airborne" && !c.s.stellarSwirl { // only a vortex throws anybody up here
+		if c.nobody(v.Value) || len(v.Value) == 1 && v.Value[0] == "airborne" && !c.s.stellarSwirl && !c.s.lifts {
 			return number{}, true
 		}
 	case *ast.UnaryExpr:
@@ -635,6 +637,20 @@ func (c *compiler) call(v *ast.CallExpr, sc *scope) stmtFn {
 		if ele, anyEle, ok := c.shards(v); ok {
 			return func(s *Sim) flow { s.PickUp(ele, anyEle); return flowNext }
 		}
+	case "set_starting_verdant_dew":
+		if len(v.Args) != 1 {
+			Refuse("script: %v", name)
+		}
+		arg := c.num(v.Args[0], sc)
+		return func(s *Sim) flow {
+			n := int(arg(s).int())
+			if n < 0 || n > player.MaxVerdantDew || s.F > 1 {
+				s.Fail(errors.New("starting verdant dew"))
+				return flowNext
+			}
+			s.lunar.dew = n
+			return flowNext
+		}
 	case "set_particle_delay":
 		if len(v.Args) != 2 {
 			Refuse("script: %v", name)
@@ -686,15 +702,17 @@ func (c *compiler) execute(v *ast.CallExpr, sc *scope) stmtFn {
 	if a != action.ActionSwap && (int(a) >= len(stateOf) || c.s.Chars[char].act(a) == nil) {
 		Refuse("%v of %v", a, c.s.Chars[char].Base.Key)
 	}
-	c.s.jumps = c.s.jumps || a == action.ActionJump
-	c.s.plunges = c.s.plunges || a == action.ActionLowPlunge || a == action.ActionHighPlunge
 	if a == action.ActionWalk {
 		for k := range params {
 			if k != "f" {
 				Refuse("walk with %v", k)
 			}
 		}
-	} else if f := c.s.Chars[char].Check; f != nil {
+	} else if x := c.s.Chars[char]; c.s.lifts && !x.Flies && (a == action.ActionLowPlunge || a == action.ActionHighPlunge) {
+		Refuse("a plunge of %v beside Xianyun", x.Base.Key)
+	} else if x.falls && len(params) == 1 && params["collision"] != 0 && (a == action.ActionLowPlunge || a == action.ActionHighPlunge) {
+		// every plunge from the air knows it
+	} else if f := x.Check; f != nil {
 		f(a, params)
 	} else if len(params) > 0 {
 		Refuse("parameters of %v of %v", a, c.s.Chars[char].Base.Key)
@@ -936,10 +954,22 @@ func (c *compiler) numField(path []string) numFn {
 	}
 	if len(path) == 1 && path[0] == "airborne" {
 		return func(s *Sim) number {
-			if s.airborne {
+			if s.airborne != player.Grounded {
 				return number{ival: 1}
 			}
 			return number{}
+		}
+	}
+	if len(path) == 1 && path[0] == "previous-action" {
+		return func(s *Sim) number { return number{ival: int64(s.last.action)} }
+	}
+	if len(path) == 1 && path[0] == "previous-char" {
+		return func(s *Sim) number { return number{ival: int64(s.Chars[s.last.char].Base.Key)} }
+	}
+	if len(path) == 3 && path[1] == "infusion" {
+		if k, ok := shortcut.CharNameToKey[path[0]]; ok {
+			ch, key := c.s.Chars[c.s.index(k)], c.s.Key(path[2])
+			return func(*Sim) number { return truth(ch.InfusionIsActive(key)) }
 		}
 	}
 	if path[0] == "keys" || path[0] == "action" || len(path) >= 2 && fixed[path[1]] {
@@ -951,6 +981,16 @@ func (c *compiler) numField(path []string) numFn {
 			Refuse("script: field %v", path)
 		}
 		return func(s *Sim) number { return number{ival: int64(s.shardsReady(ele))} }
+	}
+	if f := c.lunar(path); f != nil {
+		return f
+	}
+	if len(path) == 3 && path[0] == "construct" && (path[1] == "count" || path[1] == "duration") {
+		if t, ok := construct.ConstructNameToKey[path[2]]; ok && path[1] == "count" {
+			return func(s *Sim) number { return number{ival: int64(s.CountConstructs(t))} }
+		} else if ok {
+			return func(s *Sim) number { return number{ival: int64(s.constructTime(t))} }
+		}
 	}
 	if len(path) == 2 && path[0] == "status" && c.s.foreign(path[1]) { // of the field, not of a character
 		return func(*Sim) number { return number{} }
@@ -980,11 +1020,49 @@ func (c *compiler) numField(path []string) numFn {
 		if f := c.s.Chars[c.s.index(k)].Fields[strings.Join(path[1:], ".")]; f != nil {
 			return func(*Sim) number { return number{ival: int64(f())} }
 		}
+		if f := c.s.Chars[c.s.index(k)].Mixed[strings.Join(path[1:], ".")]; f != nil {
+			return func(*Sim) number {
+				v, whole := f()
+				if whole {
+					return number{ival: int64(v)}
+				}
+				return number{fval: v, isFloat: true}
+			}
+		}
 		if f := c.s.Chars[c.s.index(k)].fact(path[1:]); f != nil {
 			return f
 		}
 	}
 	Refuse("script: field %v", path)
+	return nil
+}
+
+// lunar is what a script asks about the statuses of the field, the dew and the moondrifts.
+func (c *compiler) lunar(path []string) numFn {
+	whole := func(f func() int) numFn { return func(*Sim) number { return number{ival: int64(f())} } }
+	s := c.s
+	switch {
+	case len(path) == 2 && path[0] == "status":
+		if k, ok := s.public[path[1]]; ok {
+			return whole(func() int { return s.StatusDuration(k) })
+		}
+	case len(path) == 3 && path[0] == "construct" && path[2] == "lunar_crystallize":
+		switch path[1] {
+		case "count":
+			return whole(s.Moondrifts)
+		case "duration":
+			return whole(func() int { return max(s.lunar.driftEnd-s.F, 0) })
+		}
+	case len(path) == 1:
+		switch path[0] {
+		case "dew":
+			return whole(s.Dew)
+		case "verdant-dew":
+			return whole(s.VerdantDew)
+		case "moonridge-dew":
+			return whole(s.MoonridgeDew)
+		}
+	}
 	return nil
 }
 
@@ -1051,6 +1129,16 @@ func (c *Char) fact(path []string) numFn {
 			return func(s *Sim) number { return truth(s.active == c.Index) }
 		}
 		return nil
+	}
+	if len(path) == 2 && path[0] == "nightsoul" && c.ns != nil {
+		switch path[1] {
+		case "state":
+			return func(*Sim) number { return truth(c.ns.HasBlessing()) }
+		case "points":
+			return func(*Sim) number { return toFloat(c.ns.points) }
+		case "duration":
+			return func(*Sim) number { return whole(c.ns.Duration()) }
+		}
 	}
 	a := action.StringToAction(path[0])
 	if len(path) == 2 && path[1] == "ready" {

@@ -14,7 +14,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Sandrone, newFlat, "00654ef3f1d8d309") }
+func init() { flat.RegisterChar(keys.Sandrone, newFlat, "040d0395cbfd754e") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 60
@@ -447,7 +447,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 				h.BaseDmgBonus += min(c.TotalAtk()/100.0*0.007, 0.14)
 			}
 		})
-		s.OnContribution(func(h *flat.Hit) { h.BaseDmgBonus += min(c.TotalAtk()/100.0*0.007, 0.14) })
+		s.OnStellarContribution(func(h *flat.Hit) { h.BaseDmgBonus += min(c.TotalAtk()/100.0*0.007, 0.14) })
 		if cons >= 1 {
 			for _, x := range s.Chars {
 				x.AddReactBonusMod(s.Key(c1Key), -1, false, func(ai *flat.Info) float64 {
@@ -502,7 +502,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 					raise(h)
 				}
 			})
-			s.OnContribution(raise)
+			s.OnStellarContribution(raise)
 		}
 	}
 }

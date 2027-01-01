@@ -16,13 +16,15 @@ type stateFn func(*Lexer) stateFn
 // Lexer holds the state of the scanner.
 type Lexer struct {
 	file         *File
-	input        string     // the string being scanned
-	pos          Pos        // current position in the input
-	start        Pos        // start position of this item
-	width        Pos        // width of last rune read from input
-	items        chan Token // channel of scanned items
-	line         int        // 1+number of newlines seen
-	startLine    int        // start line of this item
+	input        string // the string being scanned
+	pos          Pos    // current position in the input
+	start        Pos    // start position of this item
+	width        Pos    // width of last rune read from input
+	items        []Token
+	head         int
+	state        stateFn
+	line         int // 1+number of newlines seen
+	startLine    int // start line of this item
 	parenDepth   int
 	sqParenDepth int
 	braceDepth   int
@@ -62,12 +64,12 @@ func (l *Lexer) backup() {
 
 // emit passes an item back to the client.
 func (l *Lexer) emit(t TokenType) {
-	l.items <- Token{
+	l.items = append(l.items, Token{
 		Typ:  t,
 		Pos:  l.start,
 		Val:  l.input[l.start:l.pos],
 		Line: l.startLine,
-	}
+	})
 	l.start = l.pos
 	l.startLine = l.line
 }
@@ -98,19 +100,27 @@ func (l *Lexer) acceptRun(valid string) {
 // errorf returns an error token and terminates the scan by passing
 // back a nil pointer that will be the next state, terminating l.nextItem.
 func (l *Lexer) errorf(format string, args ...any) stateFn {
-	l.items <- Token{
+	l.items = append(l.items, Token{
 		Typ:  ItemError,
 		Pos:  l.start,
 		Val:  fmt.Sprintf(format, args...),
 		Line: l.startLine,
-	}
+	})
 	return nil
 }
 
 // nextItem returns the next item from the input.
 // Called by the parser, not in the lexing goroutine.
 func (l *Lexer) NextItem() Token {
-	return <-l.items
+	for l.head == len(l.items) {
+		if l.state == nil {
+			return Token{}
+		}
+		l.items, l.head = l.items[:0], 0
+		l.state = l.state(l)
+	}
+	l.head++
+	return l.items[l.head-1]
 }
 
 // lex creates a new scanner for the input string.
@@ -119,20 +129,11 @@ func NewLexer(file *File, input string) *Lexer {
 	l := &Lexer{
 		file:      file,
 		input:     input,
-		items:     make(chan Token),
+		state:     lexText,
 		line:      1,
 		startLine: 1,
 	}
-	go l.run()
 	return l
-}
-
-// run runs the state machine for the lexer.
-func (l *Lexer) run() {
-	for state := lexText; state != nil; {
-		state = state(l)
-	}
-	close(l.items)
 }
 
 // lexText scans until an opening action delimiter, "{{".

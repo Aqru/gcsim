@@ -35,7 +35,7 @@ Same answers bit for bit, checked on 11,255 team configs for the first four and 
 - Lookup tables are built once, team buffers share one allocation: about −2.5% ([#131](https://github.com/Aqru/gcsim/pull/131))
 - Numbers in scripts no longer take an allocation each: about −2.5% ([#132](https://github.com/Aqru/gcsim/pull/132))
 - Fewer allocations for stat buffs and delay logs: about −1% ([#133](https://github.com/Aqru/gcsim/pull/133))
-- **A second engine, [`pkg/flat`](pkg/flat/README.md).** It plays the same fight hit by hit and bit by bit, several times faster when one team plays many fights. It knows only part of the characters, weapons and sets, and hands every other team back before the first fight. Off by default: only the comparison tool `cmd/flatcheck` uses it, `cmd/gcsim` plays as before ([#141](https://github.com/Aqru/gcsim/pull/141), [#144](https://github.com/Aqru/gcsim/pull/144), [#145](https://github.com/Aqru/gcsim/pull/145))
+- **A second engine, [`pkg/flat`](pkg/flat/README.md).** It plays the same fight hit by hit and bit by bit, several times faster when one team plays many fights. It knows every character, weapon and set against one enemy, and hands what it does not know back before the first fight: several enemies, `set_player_pos`, script actions with computed arguments, a few rare pairs of characters. Off by default: only the comparison tool `cmd/flatcheck` uses it, `cmd/gcsim` plays as before ([#141](https://github.com/Aqru/gcsim/pull/141), [#144](https://github.com/Aqru/gcsim/pull/144), [#145](https://github.com/Aqru/gcsim/pull/145), [#146](https://github.com/Aqru/gcsim/pull/146))
 
 ### Engine fixes
 

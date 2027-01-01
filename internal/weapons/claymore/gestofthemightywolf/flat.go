@@ -8,7 +8,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.GestOfTheMightyWolf, newFlat, "7627ba0649163571") }
+func init() { flat.RegisterWeapon(keys.GestOfTheMightyWolf, newFlat, "38dc737e3074c193") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	if c.Base.Key == keys.Mavuika {
@@ -38,7 +38,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		}
 	})
 	s.OnStateChange(func(_, next action.AnimationState) {
-		if s.Active() == c.Index && next == action.ChargeAttackState {
+		if s.Active() == c.Index && next == action.ChargeAttackState && !s.Segmented() {
 			add(2)
 		}
 	})

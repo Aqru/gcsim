@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.LostPrayerToTheSacredWinds, newFlat, "769a810a2edcf6b3") }
+func init() { flat.RegisterWeapon(keys.LostPrayerToTheSacredWinds, newFlat, "476ab7f9eb6cdf8f") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	per := 0.06 + float64(c.Refine)*0.02

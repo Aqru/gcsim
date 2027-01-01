@@ -8,7 +8,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterSet(keys.CrimsonWitchOfFlames, newFlat, "14100ebd676f61cf") }
+func init() { flat.RegisterSet(keys.CrimsonWitchOfFlames, newFlat, "2f9e60d18d7742db") }
 
 func newFlat(s *flat.Sim, c *flat.Char, count int) func() {
 	if count >= 2 {

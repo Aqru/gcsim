@@ -14,17 +14,12 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Neuvillette, newFlat, "1b3f2e9791e96361") }
+func init() { flat.RegisterChar(keys.Neuvillette, newFlat, "883750758b38f848") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 70
 	c.NormalHits = normalHitNum
 	cons, asc := c.Cons, c.Base.Ascension
-	const maxDrops, dropLife = 12, 878
-	type drop struct {
-		pos  info.Point
-		over int
-	}
 	st := flat.Keep(s, &struct {
 		lastSwap         int
 		start, dur       int // of the judgement
@@ -33,8 +28,6 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		left             [4]int
 		early            bool
 		a4               float64
-		drops            [maxDrops]drop
-		n                int
 		beam             flat.Info
 		burst            [2]float64
 	}{})
@@ -62,36 +55,13 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	// sourcewater droplets
 	player, target := s.Player(), s.Target()
 	add := func(off info.Point, from, to float64) {
-		pos := info.CalcRandomPointFromCenter(info.CalcOffsetPoint(player.Pos(), off, player.Direction()), from, to, s.Rand)
-		n := 0
-		for _, d := range st.drops[:st.n] {
-			if d.over > s.F {
-				st.drops[n] = d
-				n++
-			}
-		}
-		if n == maxDrops {
-			copy(st.drops[:], st.drops[1:])
-			n--
-		}
-		st.drops[n] = drop{pos, s.F + dropLife}
-		st.n = n + 1
+		s.AddDroplet(info.GadgetTypSourcewaterDropletNeuv, off, from, to)
 	}
-	segment := combat.NewCircleHitOnTargetFanAngle(player, nil, 14, 80).Shape
-	rect := combat.NewBoxHitOnTarget(player, info.Point{Y: -7}, 8, 18).Shape
-	around := combat.NewCircleHitOnTarget(player, nil, 15).Shape
-	near := func(d *drop) bool {
-		return d.over > s.F && (rect.PointInShape(d.pos) || segment.PointInShape(d.pos))
-	}
-	nearC6 := func(d *drop) bool { return d.over > s.F && around.PointInShape(d.pos) }
-	count := func(ok func(*drop) bool) int {
-		n := 0
-		for i := range st.n {
-			if ok(&st.drops[i]) {
-				n++
-			}
-		}
-		return n
+	near := s.DropletsInReach()
+	nearC6 := combat.NewCircleHitOnTarget(player, nil, 15).Shape.PointInShape
+	count := func(in func(info.Point) bool) int {
+		var at [3 * flat.MaxDroplets]int
+		return len(s.Droplets(at[:0], in))
 	}
 	c.Fields = map[string]func() int{
 		"droplets":    func() int { return count(near) },
@@ -99,20 +69,14 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	}
 	dropHeal := flat.Fn(func(int) { s.Heal(c.Index, c.Index, c.MaxHP()*0.16, c.Stat(attributes.Heal)) })
 	consume := func(i int) {
-		st.drops[i].over = 0
+		s.TakeDroplet(i)
 		c.QueueTask(dropHeal, 0, 5)
 	}
 	find := func() int {
-		var at [maxDrops]int
-		n := 0
-		for i := range st.n {
-			if near(&st.drops[i]) {
-				at[n] = i
-				n++
-			}
-		}
+		var buf [3 * flat.MaxDroplets]int
+		at := s.Droplets(buf[:0], near)
 		orbs := 0
-		for _, i := range s.Rand.Perm(n) {
+		for _, i := range s.Rand.Perm(len(at)) {
 			consume(at[i])
 			orbs++
 			if orbs >= 3 {
@@ -131,8 +95,11 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			name string
 		}{
 			{flat.Bloom, "neuvillette-a1-bloom"},
+			{flat.LunarBloom, "neuvillette-a1-lunarbloom"},
 			{flat.CrystallizeHydro, "neuvillette-a1-crystallize-hydro"},
 			{flat.ElectroCharged, "neuvillette-a1-electro-charged"},
+			{flat.LunarCharged, "neuvillette-a1-lunar-charged"},
+			{flat.LunarCrystallize, "neuvillette-a1-lunar-crystallize"},
 			{flat.Freeze, "neuvillette-a1-frozen"},
 			{flat.SwirlHydro, "neuvillette-a1-swirl-hydro"},
 			{flat.Vaporize, "neuvillette-a1-vaporize"},
@@ -285,12 +252,10 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			return
 		}
 		if st.start+st.dur-s.F <= 60 {
-			for i := range st.n {
-				if nearC6(&st.drops[i]) {
-					consume(i)
-					st.dur += 60
-					break
-				}
+			var buf [3 * flat.MaxDroplets]int
+			if at := s.Droplets(buf[:0], nearC6); len(at) > 0 {
+				consume(at[0])
+				st.dur += 60
 			}
 		}
 		c.QueueTask(c6Check, src, 18)

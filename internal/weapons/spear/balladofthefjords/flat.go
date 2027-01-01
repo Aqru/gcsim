@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.BalladOfTheFjords, newFlat, "8743e70b017d33e3") }
+func init() { flat.RegisterWeapon(keys.BalladOfTheFjords, newFlat, "5b4e48cdd349c476") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	seen := map[attributes.Element]bool{}

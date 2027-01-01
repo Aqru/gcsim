@@ -7,7 +7,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.Azurelight, newFlat, "4003126c90f895db") }
+func init() { flat.RegisterWeapon(keys.Azurelight, newFlat, "deba341f8a143719") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	r := float64(c.Refine)

@@ -64,6 +64,9 @@ func (s *Sim) StellarBonus(mult float64, init, field int) {
 	s.rules.mult, s.rules.initStacks, s.rules.fieldStack = mult, init, field
 }
 
+// StellarSwirls tells whether cryo swirl is stellar; only when everybody is ready, see OnReady.
+func (s *Sim) StellarSwirls() bool { return s.stellarSwirl }
+
 // CarriesField says that a character brings the polestar field, see SetField: reactions make none.
 func (s *Sim) CarriesField() { s.rules.carried = true }
 
@@ -76,8 +79,17 @@ func (s *Sim) PolestarField() Key { return s.stK.field }
 // RadianceSwirl is the status of everybody after a stellar swirl.
 func (s *Sim) RadianceSwirl() Key { return s.stK.radiance }
 
-// OnContribution runs once for every character of a stellar swirl.
+// OnContribution runs once for every character of a stellar swirl, Lunar-Charged or Lunar-Crystallize: look at the tag.
 func (s *Sim) OnContribution(f func(h *Hit)) { s.on.contrib = append(s.on.contrib, f) }
+
+// OnStellarContribution is OnContribution for the stellar swirl alone.
+func (s *Sim) OnStellarContribution(f func(h *Hit)) {
+	s.OnContribution(func(h *Hit) {
+		if h.AttackTag.IsStellarReact() {
+			f(h)
+		}
+	})
+}
 
 // OnVortex runs when a stellar vortex appears.
 func (s *Sim) OnVortex(f func()) { s.on.vortex = append(s.on.vortex, f) }
@@ -248,11 +260,13 @@ func (s *Sim) detonate() {
 	s.StatusAdd(s.stK.thrown, 5*60)
 	if s.animState == action.JumpState { // the template of every character looks, the first to throw stops the rest
 		for i := range s.Chars {
-			if s.airborne {
+			if s.airborne != player.Grounded {
 				break
 			}
 			s.jumpMod |= 1 << i
-			s.airborne = s.F-s.StateStart() <= 10
+			if s.F-s.StateStart() <= 10 {
+				s.airborne = player.AirborneStellarSwirl
+			}
 		}
 	}
 	for _, f := range s.on.detonate {
@@ -261,7 +275,23 @@ func (s *Sim) detonate() {
 }
 
 // contribute is QueueSpecialReactionAttack without delays.
-func (s *Sim) contribute(who int, ai Info) {
+func (s *Sim) contribute(who int, ai Info, cb ...CB) {
+	var stats [maxChars]attributes.Stats
+	s.snapshots(who, &ai, &stats)
+	s.contributeWithSnap(who, ai, &stats, cb...)
+}
+
+func (s *Sim) snapshots(who int, ai *Info, stats *[maxChars]attributes.Stats) {
+	for i, c := range s.Chars {
+		if who>>i&1 != 0 {
+			a := *ai
+			a.ActorIndex = i
+			c.Snapshot(&a, &stats[i])
+		}
+	}
+}
+
+func (s *Sim) contributeWithSnap(who int, ai Info, stats *[maxChars]attributes.Stats, cb ...CB) {
 	type part struct {
 		dmg  float64
 		crit bool
@@ -269,14 +299,6 @@ func (s *Sim) contribute(who int, ai Info) {
 	var parts [maxChars]part
 	n := 0
 	h := s.newHit(&ai, nil)
-	var stats [maxChars]attributes.Stats
-	for i, c := range s.Chars {
-		if who>>i&1 != 0 {
-			a := ai
-			a.ActorIndex = i
-			c.Snapshot(&a, &stats[i])
-		}
-	}
 	for i, c := range s.Chars {
 		if who>>i&1 == 0 {
 			continue
@@ -314,7 +336,7 @@ func (s *Sim) contribute(who int, ai Info) {
 			ai.FlatDmg += parts[i].dmg * m
 		}
 	}
-	h = s.newHit(&ai, nil)
+	h = s.newHit(&ai, cb)
 	h.Stats, h.Lvl = attributes.Stats{}, 0
 	if parts[0].crit {
 		h.Stats[attributes.CR] = 1
@@ -322,7 +344,7 @@ func (s *Sim) contribute(who int, ai Info) {
 	s.apply(h)
 }
 
-// calcDirect is the damage of a talent that counts as a stellar reaction.
+// calcDirect is the damage of a talent that counts as a stellar or a lunar reaction.
 func (s *Sim) calcDirect(h *Hit, group float64) (float64, bool) {
 	st := &h.Stats
 	dmg := h.Mult * h.base() * (1 + h.BaseDmgBonus)
@@ -331,8 +353,10 @@ func (s *Sim) calcDirect(h *Hit, group float64) (float64, bool) {
 		dmg *= reactable.StellarconductMult[s.stellar.stacks]
 	case attacks.AttackTagDirectStellarSwirl:
 		dmg *= 1 + s.rules.mult
-	default:
-		panic("flat: lunar damage")
+	case attacks.AttackTagDirectLunarCharged:
+		dmg *= 3
+	case attacks.AttackTagDirectLunarCrystallize:
+		dmg *= 1.6
 	}
 	em := st[attributes.EM]
 	dmg *= 1 + (6*em)/(2000+em) + s.Chars[h.ActorIndex].ReactBonus(&h.Info)

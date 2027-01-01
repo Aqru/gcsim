@@ -7,7 +7,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.FluteOfEzpitzal, newFlat, "a62fae6cdbf2fb40") }
+func init() { flat.RegisterWeapon(keys.FluteOfEzpitzal, newFlat, "5dac5694d8fe5702") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	m := flat.StatMod{Key: s.Key("flute-of-ezpitzal-def-boost"), Dur: 15 * 60, Hitlag: true, Stat: attributes.DEFP, Val: 0.12 + float64(c.Refine)*0.04}

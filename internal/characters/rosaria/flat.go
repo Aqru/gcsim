@@ -12,7 +12,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Rosaria, newFlat, "ba72c5e048228d10") }
+func init() { flat.RegisterChar(keys.Rosaria, newFlat, "da7522270866b10a") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 60
@@ -65,6 +65,16 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	if cons >= 6 {
 		onC6 = func(*flat.Hit) { s.AddResistMod(c6, 600, attributes.Physical, -0.2) }
 	}
+
+	// the plunge under the burst of Xianyun
+	level := c.TalentAttack()
+	c.LowPlunge, c.HighPlunge = c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionAttack], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[level]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionAttack], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[level]},
+		Touch:   collision[level],
+		TouchAt: collisionHitmark,
+		TouchY:  1,
+	})
 
 	// attack
 	var normals [normalHitNum][]flat.Info
@@ -171,7 +181,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	}
 
 	// burst
-	lance := s.Key("rosariaburst")
+	lance := s.PublicStatus("rosariaburst")
 	aiBurst := flat.Info{
 		ActorIndex:       c.Index,
 		Abil:             "Rites of Termination (Initial 1)",

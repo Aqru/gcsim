@@ -13,7 +13,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Navia, newFlat, "f76d3096405e61fc") }
+func init() { flat.RegisterChar(keys.Navia, newFlat, "9384dd038862abf6") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 60
@@ -52,6 +52,16 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		}
 	}
 	gain := func() { st.shrapnel = min(st.shrapnel+1, 6) }
+
+	// the plunge under the burst of Xianyun
+	level := c.TalentAttack()
+	c.LowPlunge, c.HighPlunge = c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionDash], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[level]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionDash], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[level]},
+		Touch:   collision[level],
+		TouchAt: collisionHitmark,
+		TouchY:  1,
+	})
 
 	// attack
 	var normals [normalHitNum][]flat.Info
@@ -279,6 +289,13 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			}
 			c.AddStatMod(flat.StatMod{Key: s.Key("navia-a4"), Dur: -1, Stat: attributes.ATKP, Val: 0.2 * float64(min(n, 2))})
 		}
+		icd := s.Key(lcrShrapnelICDKey)
+		s.OnReact(func(*flat.Hit) {
+			if !c.StatusIsActive(icd) {
+				c.AddStatus(icd, 60, true)
+				gain()
+			}
+		}, flat.LunarCrystallize)
 		s.OnShielded(func(x *flat.Shield) {
 			if x.Type == shield.Crystallize {
 				gain()

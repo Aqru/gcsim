@@ -6,6 +6,13 @@ import "github.com/genshinsim/gcsim/pkg/core/action"
 // character while a status of its owner lasts. delay is the attacker's AnimationStartDelay. onActive makes
 // the ticks wait with the hitlag of the active character, not of the owner.
 func (s *Sim) Minazuki(c *Char, status, icd Key, freq int, trigger func(), delay func(*Char) int, onActive bool) {
+	wait := func() int {
+		a := s.ActiveChar()
+		if a.N0 != nil {
+			a.N0()
+		}
+		return delay(a)
+	}
 	owner := func() *Char {
 		if onActive {
 			return s.ActiveChar()
@@ -18,7 +25,7 @@ func (s *Sim) Minazuki(c *Char, status, icd Key, freq int, trigger func(), delay
 		if !c.StatusIsActive(status) || *src != at || s.State() != action.NormalAttackState {
 			return
 		}
-		if a := s.ActiveChar(); a.NormalCounter == 1 && s.F-s.started < delay(a) {
+		if s.ActiveChar().NormalCounter == 1 && s.F-s.started < wait() {
 			return
 		}
 		trigger()
@@ -36,7 +43,7 @@ func (s *Sim) Minazuki(c *Char, status, icd Key, freq int, trigger func(), delay
 		if next != action.NormalAttackState {
 			return
 		}
-		if d := delay(s.ActiveChar()); d > 0 {
+		if d := wait(); d > 0 {
 			s.After(start, 0, d)
 			return
 		}

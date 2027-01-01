@@ -6,7 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterWeapon(keys.JadeVista, newFlat, "d0dfcc9881b9f2f6") }
+func init() { flat.RegisterWeapon(keys.JadeVista, newFlat, "ca79ab2ea1a73a22") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	return func() {

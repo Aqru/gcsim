@@ -12,7 +12,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Nahida, newFlat, "e6fcacbcd3a4731e") }
+func init() { flat.RegisterChar(keys.Nahida, newFlat, "b154d9bf4966a927") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 50
@@ -35,7 +35,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		icd     = s.Key(skillICDKey)
 		partICD = s.Key(triKarmaParticleICD)
 		within  = s.Key(withinBurstKey)
-		inBurst = s.Key(burstKey)
+		inBurst = s.PublicStatus(burstKey)
 		a1Key   = s.Key(a1BuffKey)
 		c6On    = s.Key(c6ActiveKey)
 		c6ICD   = s.Key(c6ICDKey)
@@ -334,5 +334,13 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 				s.AddDefMod(shred, 480, -0.3)
 			}
 		}, flat.Quicken, flat.Aggravate, flat.Spread)
+		for _, x := range s.Chars {
+			x.AddAttackMod(s.Key("nahida-c2-lunarbloom"), -1, false, func(h *flat.Hit) {
+				if h.AttackTag == attacks.AttackTagDirectLunarBloom && s.EnemyStatusIsActive(mark) {
+					h.Stats[attributes.CR] += 0.1
+					h.Stats[attributes.CD] += 0.2
+				}
+			})
+		}
 	}
 }

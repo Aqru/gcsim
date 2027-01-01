@@ -11,8 +11,11 @@ import (
 
 	"github.com/genshinsim/gcsim/pkg/core"
 	"github.com/genshinsim/gcsim/pkg/core/action"
+	"github.com/genshinsim/gcsim/pkg/core/attacks"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/info"
+	"github.com/genshinsim/gcsim/pkg/core/keys"
+	"github.com/genshinsim/gcsim/pkg/core/player"
 	"github.com/genshinsim/gcsim/pkg/core/player/character"
 )
 
@@ -55,13 +58,18 @@ type Sim struct {
 	superKey     Key
 	nightsoul    Key
 	stK          stellarKeys
+	moon         lunarRules
+	drifts       []driftHit
+	driftN       int
+	public       map[string]Key // see PublicStatus
 	fieldFn      [maxChars]func() float64
-	jumps        bool // the script has a jump
-	plunges      bool // or a plunge
+	lifts        bool // somebody makes jumps higher, see Lifts
+	lifted       Key
 	rules        stellarRules
 	conduct      bool            // superconduct is stellar
 	homes        map[string]bool // directories of the ports on the team
 	starts       []func()
+	draws        []func()       // see OnStart
 	starting     bool           // see StartsNormal
 	shared       map[string]any // see Shared
 	stellarSwirl bool           // so is cryo swirl
@@ -77,14 +85,15 @@ type Sim struct {
 	vars   []number
 	ret    number // of the last function of the script
 	reset  []func()
-	// Constructs counts the geo constructs that stand now; who builds them sets it
-	Constructs func() int
+	built  []Construct // the oldest first
+	// Bountiful, if set, tells whether the dendro cores of a character are bountiful ones
+	Bountiful func(char int) bool
 
-	OnHit  func(h *Hit) // for checks
-	tape   *tape
-	OnAct  func(char int, a action.Action) // for checks
+	OnHit func(h *Hit) // for checks
+	tape  *tape
+	OnAct func(char int, a action.Action) // for checks
 
-	fnApply, fnSnap, fnLand, fnParticle, fnSetCD, fnReady, fnDrain, fnWane, fnECTick, fnCore, fnBloom, fnHyper, fnBurgeon, fnBurn, fnQuickBloom, fnShard, fnPull, fnGeo, fnField, fnVortex, fnStellar, fnDim Fn
+	fnApply, fnSnap, fnLand, fnParticle, fnSetCD, fnReady, fnDrain, fnDrainPart, fnWane, fnECTick, fnCore, fnBloom, fnHyper, fnBurgeon, fnBurn, fnQuickBloom, fnShard, fnPull, fnGeo, fnField, fnVortex, fnStellar, fnDim, fnGleam, fnCloud, fnCloudAgain, fnDew, fnDrift, fnDriftHit Fn
 }
 
 type state struct {
@@ -98,6 +107,7 @@ type state struct {
 	scratch  attributes.Stats
 	lures    []*Lure
 	decoys   []*Decoy
+	coreFrom *info.Circle // the decoy that blooms
 	self     [attributes.Physical + 1]selfAura
 	dashCD   int
 	dashLock bool
@@ -131,11 +141,16 @@ type state struct {
 	geoSrc     int // geo resonance
 	geoOn      bool
 	stellar    stellar
+	lunar      lunar
 	ticked     int // the last frame gadgets ticked in
 	gadgets    int32
+	bound      int // how many of built count for the limit, the first ones
+	droplets   [3 * MaxDroplets]droplet
+	dropletN   int
 	otherSwirl attributes.Element
-	airborne   bool // thrown up by a stellar vortex
-	jumpMod    int  // bits of characters whose jumps a vortex has changed
+	hurtBy     attacks.AttackTag
+	airborne   player.AirborneSource
+	jumpMod    int // bits of characters whose jumps a vortex has changed
 }
 
 type particle struct {
@@ -150,7 +165,7 @@ type handlers struct {
 	react     [nReact][]func(h *Hit)
 	swap      []func(prev, next int)
 	change    []func(prev, next action.AnimationState)
-	particle  []func()
+	particle  []func(num float64)
 	energy    []func(c *Char, pre, amt float64, isParticle bool)
 	drained   []func(c *Char, pre, amt float64)
 	hpDrain   []func(Drained)
@@ -161,11 +176,20 @@ type handlers struct {
 	debt      []func(char int, change float64)
 	burst     []func(*Hit)
 	consume   []func(char int, points float64)
+	generate  []func(char int, points float64)
 	broken    []func(*Shield)
+	worn      []func()
+	killed    []func(h *Hit)
 	contrib   []func(h *Hit)
+	harmony   []func(h *Hit)
+	core      []func()
 	vortex    []func()
+	release   []func(char int)
 	detonate  []func()
 	exec      []func(char int, a action.Action)
+	built     []func()
+	tick      []func()
+	awake     []func() bool
 	use       [action.EndActionType][]func()
 }
 
@@ -197,7 +221,15 @@ const (
 	CrystallizePyro
 	StellarConduct
 	StellarSwirl
+	LunarCharged
+	LunarBloom
+	LunarCrystallize
 	OtherSwirl // of what the player wears or a lure carries: the enemy has no part in it
+	// the same of a decoy with an aura
+	OtherQuicken
+	OtherBloom
+	OtherLunarBloom
+	OtherBurning
 	nReact
 )
 
@@ -212,7 +244,7 @@ var AnyReaction = func() (r []React) {
 // EnemyReaction is AnyReaction without those that happen to something else.
 var EnemyReaction = func() (r []React) {
 	for _, x := range AnyReaction {
-		if x != Hyperbloom && x != Burgeon && x != OtherSwirl {
+		if x != Hyperbloom && x != Burgeon && x < OtherSwirl {
 			r = append(r, x)
 		}
 	}
@@ -231,6 +263,16 @@ func (s *Sim) OtherSwirled() attributes.Element { return s.otherSwirl }
 // OnReady runs after the init of everybody, before the first fight: OnInitialize of gcsim.
 func (s *Sim) OnReady(f func()) { s.starts = append(s.starts, f) }
 
+// OnAimRelease runs when somebody shoots while the animation of the aim goes on.
+func (s *Sim) OnAimRelease(f func(char int)) { s.on.release = append(s.on.release, f) }
+
+// AimRelease tells about it.
+func (s *Sim) AimRelease(char int) {
+	for _, f := range s.on.release {
+		f(char)
+	}
+}
+
 // ToDeath tells that the enemy has HP to lose, damage mode of gcsim.
 func (s *Sim) ToDeath() bool { return s.enemy.mortal }
 
@@ -242,8 +284,14 @@ func (s *Sim) EnemyHPRatio() float64 {
 	return s.enemy.hp / s.enemy.maxHP
 }
 
-func (s *Sim) OnEnemyHit(f func(h *Hit))     { s.on.hit = append(s.on.hit, f) }
-func (s *Sim) OnEnemyDamage(f func(h *Hit))  { s.on.damage = append(s.on.damage, f) }
+func (s *Sim) OnEnemyHit(f func(h *Hit))    { s.on.hit = append(s.on.hit, f) }
+func (s *Sim) OnEnemyDamage(f func(h *Hit)) { s.on.damage = append(s.on.damage, f) }
+
+// OnTick runs f at the end of every frame that is played; none is skipped while awake.
+func (s *Sim) OnTick(awake func() bool, f func()) {
+	s.on.awake = append(s.on.awake, awake)
+	s.on.tick = append(s.on.tick, f)
+}
 func (s *Sim) OnSwap(f func(prev, next int)) { s.on.swap = append(s.on.swap, f) }
 
 // StateChange tells everybody about a change that no action makes.
@@ -255,7 +303,28 @@ func (s *Sim) OnStateChange(f func(prev, next action.AnimationState)) {
 func (s *Sim) OnHPDrain(f func(Drained))       { s.on.hpDrain = append(s.on.hpDrain, f) }
 func (s *Sim) OnHeal(f func(Healed))           { s.on.heal = append(s.on.heal, f) }
 func (s *Sim) OnUse(a action.Action, f func()) { s.on.use[a] = append(s.on.use[a], f) }
-func (s *Sim) OnParticle(f func())             { s.on.particle = append(s.on.particle, f) }
+
+// OnExec runs after an action has started, whoever does it.
+func (s *Sim) OnExec(f func(char int, a action.Action)) { s.on.exec = append(s.on.exec, f) }
+
+// OnStart runs in every fight before its first frame, for what gcsim draws from Rand in Init.
+func (s *Sim) OnStart(f func()) { s.draws = append(s.draws, f) }
+
+// Segmented tells OnStateChange that the action only goes on with the one before.
+func (s *Sim) Segmented() bool { return s.anim.Segmented }
+
+func (s *Sim) OnParticle(f func()) { s.OnParticles(func(float64) { f() }) }
+
+// OnParticles is OnParticle that tells how many there are, not always a whole number.
+func (s *Sim) OnParticles(f func(num float64)) { s.on.particle = append(s.on.particle, f) }
+
+// OnKill runs after the hit that kills the enemy; the fight ends with the frame.
+func (s *Sim) OnKill(f func(h *Hit)) { s.on.killed = append(s.on.killed, f) }
+
+// OnEnergy runs after every change of energy except the cost of a burst.
+func (s *Sim) OnEnergy(f func(c *Char, pre, amt float64, isParticle bool)) {
+	s.on.energy = append(s.on.energy, f)
+}
 
 // OnEnergyBurst runs when a burst takes the energy of c.
 func (s *Sim) OnEnergyBurst(f func(c *Char, pre, amt float64)) {
@@ -290,6 +359,15 @@ func (s *Sim) Key(name string) Key {
 		s.keys[name] = k
 	}
 	return k
+}
+
+// PublicStatus is Key for a status of the field that scripts can read as .status.name.
+func (s *Sim) PublicStatus(name string) Key {
+	if s.public == nil {
+		s.public = map[string]Key{}
+	}
+	s.public[name] = s.Key(name)
+	return s.public[name]
 }
 
 // Keep makes *p a part of the fight: every fight starts with the value it has when the team is ready.
@@ -340,31 +418,48 @@ type Char struct {
 	LowPlunge, HighPlunge                               func(p Params) Anim // from the air only, see Fail
 	// Infuse, if set, may change the element of a snapshotted hit
 	Infuse func(ai *Info)
+	// InSnapshot, if set, may change a snapshotted hit and its stats, after Infuse
+	InSnapshot func(ai *Info, st *attributes.Stats)
+	// Flies says that every plunge is ported, that after a jump beside Xianyun too, see Plunges
+	Flies bool
 	// Check refuses the parameters of an action that are not known
 	Check func(a action.Action, p Params)
 	// Stam overrides the cost of an action
 	Stam func(a action.Action) float64
+	// NoStam, if set, tells that a charged attack with these parameters costs nothing
+	NoStam func(p Params) bool
 	// Ready, if set, makes an action ready whatever its cooldown is
 	Ready func(a action.Action) bool
 	// ReadyWith, if set, knows better than ActionReady whether an action with parameters is ready
 	ReadyWith func(a action.Action, p Params) (ready, known bool)
 	// Blocked, if set, makes an action not ready whatever its cooldown is
 	Blocked func(a action.Action) bool
-	// NoHeal, if set, tells when a heal gives the character nothing
-	NoHeal  func() bool
-	Fields  map[string]func() int     // what Condition of gcsim knows about this character
-	Numbers map[string]func() float64 // the same, not whole
+	// NoHeal, if set, tells when a heal of so much gives the character nothing
+	NoHeal  func(amt float64) bool
+	Fields  map[string]func() int                     // what Condition of gcsim knows about this character
+	Numbers map[string]func() float64                 // the same, not whole
+	Mixed   map[string]func() (v float64, whole bool) // now a whole number, now not
+	// TwinSkill: what shortens the cooldown of the skill does the same to that of SpecialSkill
+	TwinSkill bool
+	// AliasToo: what shortens the cooldown that Alias gives does the same to that of the action itself
+	AliasToo bool
 	// Alias, if set, says whose cooldown is meant when somebody asks for that of an action
 	Alias func(a action.Action) action.Action
 	// Invalid, if set, tells an action that gcsim gives an error for at this moment
 	Invalid func(next action.Action) error
+	// KeepsNormals, if set, tells that other actions do not start the normal attacks anew now
+	KeepsNormals func() bool
 	// FreeCharge allows a charged attack without a normal one before it
 	FreeCharge bool
 	// N0Xingqiu and N0Yelan are the character's AnimationStartDelay
 	N0Xingqiu, N0Yelan int
-	ParticleDelay      int
-	fnDash             Fn
-	dashLen, dashJump  int
+	// N0, if set, brings them up to date before somebody asks
+	N0                func()
+	ParticleDelay     int
+	fnDash            Fn
+	dashLen, dashJump int
+	falls             bool // see Plunges
+	ns                *Nightsoul
 
 	talents [3]int
 	params  Params // of the character, until somebody asks for them
@@ -382,10 +477,10 @@ type Char struct {
 type charState struct {
 	Energy        float64
 	NormalCounter int
-	hp            float64 // ratio
-	debt          float64 // bond of life
-	frozen        int
-	cd            [action.ActionBurst + 1]cooldown
+	hp            float64                           // ratio
+	debt          float64                           // bond of life
+	frozen, lag   int                               // hitlag: the frames left and those behind
+	cd            [action.ActionAttack + 1]cooldown // who has one for attacks blocks them, see Blocked
 	infusion      infusion
 	dashCD        int
 	dashLock      bool
@@ -425,12 +520,27 @@ type Anim struct {
 	State      action.AnimationState
 	Normalized func(next action.Action) bool
 	OnRemoved  func(next action.AnimationState)
+	Queued     func() // QueueAction of gcsim: runs QueuedAt frames of the animation later, unless it is replaced before
+	QueuedAt   int
+	Segmented  bool
 	free       bool // not paused by hitlag
 }
 
 func (c *Char) TalentAttack() int { return c.talents[0] }
 func (c *Char) TalentSkill() int  { return c.talents[1] }
 func (c *Char) TalentBurst() int  { return c.talents[2] }
+
+// InitTalentSkill is TalentSkill for what gcsim reads in Init: only the Init of Skirk gives her passive to the team.
+func (c *Char) InitTalentSkill() int {
+	if c.Ref.Tags[keys.SkirkPassive] > 0 {
+		for _, x := range c.S.Ref.Player.Chars()[c.Index:] {
+			if x.Base.Key == keys.Skirk && x.Index() != c.Index {
+				return c.talents[1] - 1
+			}
+		}
+	}
+	return c.talents[1]
+}
 
 func (c *Char) QueueTask(fn Fn, arg, delay int) {
 	if delay == 0 {
@@ -439,6 +549,9 @@ func (c *Char) QueueTask(fn Fn, arg, delay int) {
 	}
 	c.queue.add(c.S.F, fn, arg, delay)
 }
+
+// TimePassed is the time of the character: that of the fight without the frames of hitlag.
+func (c *Char) TimePassed() int { return c.S.F - c.lag }
 
 func (s *Sim) Active() int       { return s.active }
 func (s *Sim) ActiveChar() *Char { return s.Chars[s.active] }
@@ -461,6 +574,14 @@ func (c *Char) WeaponParam(name string) int {
 	return v
 }
 
+// WeaponParamOr is WeaponParam that is def when the config does not have it.
+func (c *Char) WeaponParamOr(name string, def int) int {
+	if _, ok := c.wparams[name]; !ok {
+		return def
+	}
+	return c.WeaponParam(name)
+}
+
 // Fail ends the fight: gcsim gives an error here.
 func (s *Sim) Fail(err error) { s.err = err }
 
@@ -469,6 +590,9 @@ func (s *Sim) OnPreHPDrain(f func(Drained) float64) { s.on.preDrain = append(s.o
 
 // OnPlayerHit is for hits on the active character, through a shield too.
 func (s *Sim) OnPlayerHit(f func()) { s.on.playerHit = append(s.on.playerHit, f) }
+
+// HurtBy is the tag of the hit that OnPlayerHit tells about.
+func (s *Sim) HurtBy() attacks.AttackTag { return s.hurtBy }
 
 func (s *Sim) StatusAdd(k Key, dur int) { s.status[k] = int32(s.F + dur) }
 func (s *Sim) StatusDuration(k Key) int { return max(int(s.status[k])-s.F, 0) }
@@ -499,16 +623,29 @@ func (s *Sim) UtilityDash(c *Char) {
 func (s *Sim) Stam() float64       { return s.stam }
 func (s *Sim) UseStam(amt float64) { s.useStam(amt) }
 
+// PauseStam stops the regeneration of stamina until ResumeStam or the next use of it.
+func (s *Sim) PauseStam() (was int) {
+	was = s.lastStam
+	s.lastStam = never
+	return was
+}
+
+func (s *Sim) ResumeStam(was int) { s.lastStam = was }
+
+// LastStamUse is the frame after which stamina comes back in a while.
+func (s *Sim) LastStamUse() int     { return s.lastStam }
+func (s *Sim) SetLastStamUse(f int) { s.lastStam = f }
+
 // RestoreStam gives stamina back.
 func (s *Sim) RestoreStam(v float64) { s.stam = min(s.stam+v, 240) }
 
 // StamPercent is what a stamina cost is multiplied by.
 func (s *Sim) StamPercent(a action.Action) float64 {
-	r := 1.0
+	r := 0.0 // gcsim adds them up before the 1
 	for _, f := range s.stamMods {
 		r += f(a)
 	}
-	return max(r, 0)
+	return max(1+r, 0)
 }
 
 // SetSwapCD changes the frames before a swap is possible.
@@ -538,6 +675,7 @@ type Pattern struct {
 	self   bool // reaches the player
 	circle *info.Circle
 	rect   *info.Rectangle
+	core   int32 // the attack is on this dendro core alone, see OnCoreAlone
 }
 
 func (s *Sim) Pattern(p info.AttackPattern) *Pattern {
@@ -615,7 +753,7 @@ func (s *Sim) distribute(p particle) {
 		}
 	}
 	for _, f := range s.on.particle {
-		f()
+		f(p.num)
 	}
 }
 
@@ -633,6 +771,20 @@ func (c *Char) AddEnergy(e float64) {
 	}
 }
 
+// ConsumeEnergyPartial is ConsumeEnergy of a burst that costs less; the delay is not 0.
+func (c *Char) ConsumeEnergyPartial(delay int, amt float64) {
+	c.S.After(c.S.fnDrainPart, c.Index|int(amt)<<4, delay)
+}
+
+// SpendEnergy takes a part of the energy for a burst.
+func (c *Char) SpendEnergy(amt float64) {
+	pre := c.Energy
+	c.Energy = max(c.Energy-amt, 0)
+	for _, f := range c.S.on.drained {
+		f(c, pre, amt)
+	}
+}
+
 func (c *Char) ConsumeEnergy(delay int) {
 	if delay == 0 {
 		c.S.drain(c.Index)
@@ -641,14 +793,7 @@ func (c *Char) ConsumeEnergy(delay int) {
 	c.S.After(c.S.fnDrain, c.Index, delay)
 }
 
-func (s *Sim) drain(i int) {
-	c := s.Chars[i]
-	pre := c.Energy
-	c.Energy = max(c.Energy-c.EnergyMax, 0)
-	for _, f := range s.on.drained {
-		f(c, pre, c.EnergyMax)
-	}
-}
+func (s *Sim) drain(i int) { s.Chars[i].SpendEnergy(s.Chars[i].EnergyMax) }
 
 // health
 
@@ -688,7 +833,7 @@ func (c *Char) heal(caller, to int, hp, bonus float64) {
 	amt := hp * (1 + c.healBonus() + bonus)
 	prev := c.HP()
 	heal := 0.0
-	if c.NoHeal == nil || !c.NoHeal() {
+	if c.NoHeal == nil || !c.NoHeal(amt) {
 		heal = max(amt-c.debt, 0)
 		c.AddDebt(-amt)
 		c.setHP(c.HP() + heal)
@@ -761,6 +906,30 @@ func (c *Char) SetCDWithDelay(a action.Action, dur, delay int) {
 
 func (c *Char) SetCD(a action.Action, dur int) {
 	d := &c.cd[a]
+	d.queue[d.n] = c.cdLength(a, dur)
+	d.n++
+	if d.n == 1 {
+		c.startCD(a)
+	}
+	d.charges--
+	if d.charges < 0 {
+		panic(broken("unexpected charges less than 0"))
+	}
+}
+
+// DiscardCD puts a cooldown of dur in the place of the one that goes on, if there is one: behind those that wait.
+func (c *Char) DiscardCD(a action.Action, dur int) {
+	d := &c.cd[a]
+	if d.charges == 1+d.extra || d.n == 0 {
+		return
+	}
+	d.pop()
+	d.queue[d.n] = c.cdLength(a, dur)
+	d.n++
+	c.startCD(a)
+}
+
+func (c *Char) cdLength(a action.Action, dur int) int {
 	x := 1.0
 	old := false
 	if a == SpecialSkill {
@@ -776,18 +945,7 @@ func (c *Char) SetCD(a action.Action, dur int) {
 	if old {
 		c.cdmod.drop(c.S.F)
 	}
-	if a == action.ActionSpecialSkill {
-		a = SpecialSkill
-	}
-	d.queue[d.n] = int(float64(dur) * x)
-	d.n++
-	if d.n == 1 {
-		c.startCD(a)
-	}
-	d.charges--
-	if d.charges < 0 {
-		panic("flat: unexpected charges less than 0")
-	}
+	return int(float64(dur) * x)
 }
 
 func (c *Char) startCD(a action.Action) {
@@ -817,7 +975,17 @@ func (d *cooldown) pop() {
 }
 
 func (c *Char) ResetCD(a action.Action) {
-	a = c.of(a)
+	b := c.of(a)
+	c.resetCD(b)
+	if b != a && c.AliasToo {
+		c.resetCD(a)
+	}
+	if a == action.ActionSkill && c.TwinSkill {
+		c.resetCD(SpecialSkill)
+	}
+}
+
+func (c *Char) resetCD(a action.Action) {
 	d := &c.cd[a]
 	if d.charges == 1+d.extra {
 		return
@@ -830,14 +998,24 @@ func (c *Char) ResetCD(a action.Action) {
 }
 
 func (c *Char) ReduceCD(a action.Action, n int) {
-	a = c.of(a)
+	b := c.of(a)
+	c.reduceCD(b, n)
+	if b != a && c.AliasToo {
+		c.reduceCD(a, n)
+	}
+	if a == action.ActionSkill && c.TwinSkill {
+		c.reduceCD(SpecialSkill, n)
+	}
+}
+
+func (c *Char) reduceCD(a action.Action, n int) {
 	d := &c.cd[a]
 	if d.charges == 1+d.extra {
 		return
 	}
 	left := d.started + d.queue[0] - c.S.F
 	if n >= left {
-		c.ResetCD(a)
+		c.resetCD(a)
 		return
 	}
 	d.queue[0] = left - n

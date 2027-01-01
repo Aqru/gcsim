@@ -12,7 +12,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Sucrose, newFlat, "fc2d499b946918f2") }
+func init() { flat.RegisterChar(keys.Sucrose, newFlat, "c947904a010f4e15") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.Switch("hexerei") // in c.Ref.IsHexerei
@@ -37,7 +37,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		c6       = s.Key("sucrose-c6")
 		hexSkill = s.Key("sucrose-hexerei-skill")
 		hexBurst = s.Key("sucrose-hexerei-burst")
-		tornado  = s.Key("sucroseburst")
+		tornado  = s.PublicStatus("sucroseburst")
 	)
 	a4EM := func() float64 { return st.a4 }
 	var onA4, onC4 flat.CB
@@ -70,6 +70,15 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		}
 	}
 	onHexSkill, onHexBurst := hexBuff(0.0571428), hexBuff(0.0714285)
+
+	// the plunge under the burst of Xianyun
+	level := c.TalentAttack()
+	c.LowPlunge, c.HighPlunge = c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionDash], Radius: lowPlungeRadius, Mult: lowPlunge[level]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionDash], Radius: highPlungeRadius, Mult: highPlunge[level]},
+		Touch:   collision[level],
+		TouchAt: collisionHitmark,
+	})
 
 	// attack
 	var normals [normalHitNum]flat.Info

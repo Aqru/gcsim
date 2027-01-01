@@ -7,7 +7,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterSet(keys.SongOfDaysPast, newFlat, "ac8b53c7e6538798") }
+func init() { flat.RegisterSet(keys.SongOfDaysPast, newFlat, "7eb228c317fb7022") }
 
 func newFlat(s *flat.Sim, c *flat.Char, count int) func() {
 	if count >= 2 {
@@ -21,7 +21,7 @@ func newFlat(s *flat.Sim, c *flat.Char, count int) func() {
 		left       int
 		heard      bool
 	}
-	yearning, on := s.Key(yearningKey), s.Key(wavesOfDaysPastKey)
+	yearning, on := s.PublicStatus(yearningKey), s.Key(wavesOfDaysPastKey)
 	st := flat.Shared(s, healStacksKey, func() *waves { return &waves{} })
 	start := flat.Fn(func(int) {
 		st.snap, st.heal = st.heal, 0

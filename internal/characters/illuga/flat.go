@@ -12,7 +12,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Illuga, newFlat, "0e59c1e36da46628") }
+func init() { flat.RegisterChar(keys.Illuga, newFlat, "f4da273521a5ebe8") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 60
@@ -184,10 +184,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		c.AddStatus(burstK, 20*60, true)
 		st.quills = 0
 		// one that appears later gives no songs: gcsim passes a pointer to it, which illuga does not recognize
-		st.songs = 21
-		if s.Constructs != nil {
-			st.songs += 5 * min(s.Constructs(), 3)
-		}
+		st.songs = 21 + 5*min(s.AllConstructs(), 3)
 		burstHit()
 		if cons >= 4 {
 			st.c4Src = s.F
@@ -218,21 +215,33 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 				n++
 			}
 		}
-		bonus := burstBuffGeo[c.TalentBurst()]
+		bonus, crystal := burstBuffGeo[c.TalentBurst()], burstBuffLcr[c.TalentBurst()]
 		if asc >= 4 {
 			bonus += a4GeoBuff[min(n, 3)]
+			crystal += a4LcrBuff[min(n, 3)]
+		}
+		if asc >= 1 {
+			s.OnContribution(func(h *flat.Hit) {
+				if h.AttackTag == attacks.AttackTagReactionLunarCrystallize && h.ActorIndex != c.Index && s.Chars[h.ActorIndex].AttackModIsActive(critK) {
+					h.Stats[attributes.CR] += cr
+					h.Stats[attributes.CD] += cd
+				}
+			})
 		}
 		s.OnEnemyHit(func(h *flat.Hit) {
 			if h.Element != attributes.Geo || h.ActorIndex != s.Active() || !c.StatusIsActive(burstK) || st.songs <= 0 {
 				return
 			}
+			by := bonus
 			switch h.AttackTag {
+			case attacks.AttackTagDirectLunarCrystallize:
+				by = crystal
 			case attacks.AttackTagElementalBurst, attacks.AttackTagElementalArt, attacks.AttackTagElementalArtHold,
 				attacks.AttackTagNormal, attacks.AttackTagExtra, attacks.AttackTagPlunge:
 			default:
 				return
 			}
-			amt := bonus * c.Stat(attributes.EM)
+			amt := by * c.Stat(attributes.EM)
 			st.songs--
 			h.FlatDmg += amt
 			if cons >= 2 {
@@ -255,7 +264,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 				}
 				c.AddStatus(c1ICD, 15*60, true)
 				c.AddEnergy(12)
-			}, flat.CrystallizeCryo, flat.CrystallizeElectro, flat.CrystallizeHydro, flat.CrystallizePyro)
+			}, flat.CrystallizeCryo, flat.CrystallizeElectro, flat.CrystallizeHydro, flat.CrystallizePyro, flat.LunarCrystallize)
 		}
 	}
 }

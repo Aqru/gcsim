@@ -12,7 +12,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Escoffier, newFlat, "3d019b42d9f46d46") }
+func init() { flat.RegisterChar(keys.Escoffier, newFlat, "49f60e57c9096c15") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 60
@@ -71,6 +71,15 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 			}
 		}
 	}
+
+	// the plunge under the burst of Xianyun
+	level := c.TalentAttack()
+	c.LowPlunge, c.HighPlunge = c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionDash], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[level]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionDash], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[level]},
+		Touch:   collision[level],
+		TouchAt: collisionHitmark,
+	})
 
 	// attack
 	var normals [normalHitNum][2]flat.Info
@@ -246,7 +255,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 
 	return func() {
 		if c1On {
-			s.OnContribution(func(h *flat.Hit) {
+			s.OnStellarContribution(func(h *flat.Hit) {
 				if s.Chars[h.ActorIndex].AttackModIsActive(c1K) {
 					h.Stats[attributes.CD] += 0.60
 				}

@@ -12,7 +12,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Alyosha, newFlat, "dc3e7381e9fd1064") }
+func init() { flat.RegisterChar(keys.Alyosha, newFlat, "3abd8093b3ed01e3") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 70
@@ -253,7 +253,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 				}
 				c.AddStatus(c1ICD, 18*60, true)
 				c.AddEnergy(15)
-			}, flat.Overload, flat.ElectroCharged, flat.Superconduct, flat.StellarConduct, flat.SwirlElectro, flat.CrystallizeElectro, flat.Quicken, flat.Aggravate)
+			}, flat.Overload, flat.ElectroCharged, flat.LunarCharged, flat.Superconduct, flat.StellarConduct, flat.SwirlElectro, flat.CrystallizeElectro, flat.Quicken, flat.Aggravate)
 		}
 		if cons >= 6 {
 			for _, x := range s.Chars {

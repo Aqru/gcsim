@@ -2,9 +2,8 @@ package cryo
 
 import (
 	"fmt"
-	"maps"
-	"slices"
 
+	"github.com/genshinsim/gcsim/internal/characters/traveler/common"
 	"github.com/genshinsim/gcsim/pkg/core/action"
 	"github.com/genshinsim/gcsim/pkg/core/attacks"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
@@ -61,12 +60,7 @@ func NewFlat(s *flat.Sim, c *flat.Char, gender int) func() {
 			}
 		}
 	}
-	story := map[attributes.Stat]float64{
-		attributes.BaseATK: 10, attributes.EM: 75, attributes.BaseHP: 50, attributes.CR: 0.1, attributes.DEFP: 0.2,
-		attributes.ER: 0.2, attributes.HPP: 0.2, attributes.ATKP: 0.2, attributes.CD: 0.2,
-	}
-	stats := slices.Sorted(maps.Keys(story))
-	s.StatMods("traveler-story-quest-buffs", -1, false, stats, func(i int) float64 { return story[stats[i]] })(c)
+	trueMoon := common.FlatStory(s, c)
 
 	// skill
 	onStar := func(*flat.Hit) { st.frost = min(st.frost+1, frostglowMax) }
@@ -191,6 +185,24 @@ func NewFlat(s *flat.Sim, c *flat.Char, gender int) func() {
 		a := c.NormalAnim(attackFrames[gender], m)
 		c.AdvanceNormal()
 		return a
+	}
+
+	// the plunge under the burst of Xianyun; Aether has none
+	c.Flies = true
+	if gender == 1 {
+		level := c.TalentAttack()
+		low, high := lowPlungeFrames[gender], highPlungeFrames[gender]
+		c.LowPlunge, c.HighPlunge = c.Plunges(flat.AirPlunge{
+			Low:     flat.Fall{Frames: low, Hitmark: lowPlungeHitmark, CanQueue: low[action.ActionDash], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[level]},
+			High:    flat.Fall{Frames: high, Hitmark: highPlungeHitmark, CanQueue: high[action.ActionDash], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[level]},
+			Touch:   collision[level],
+			TouchAt: collisionHitmark,
+			TouchY:  1,
+			Change: func(ai *flat.Info) flat.CB {
+				a1(ai)
+				return onHit
+			},
+		})
 	}
 
 	// charge
@@ -320,12 +332,14 @@ func NewFlat(s *flat.Sim, c *flat.Char, gender int) func() {
 				h.BaseDmgBonus += min(c.TotalAtk()/100.0*0.0035, 0.07)
 			}
 		})
-		s.OnEnemyDamage(func(h *flat.Hit) {
-			if h.AttackTag.IsStellar() && !c.StatusIsActive(moonICD) {
-				c.AddStatus(moonICD, 120, true)
-				st.moon = min(st.moon+1, 3)
-			}
-		})
+		if trueMoon {
+			s.OnEnemyDamage(func(h *flat.Hit) {
+				if h.AttackTag.IsStellar() && !c.StatusIsActive(moonICD) {
+					c.AddStatus(moonICD, 120, true)
+					st.moon = min(st.moon+1, 3)
+				}
+			})
+		}
 		if asc >= 4 {
 			c.AddStatMod(flat.StatMod{Key: s.Key(a4Key), Dur: -1, Stat: attributes.EM, Extra: true, Fn: func() float64 { return min(c.NonExtraAtk()*0.08, 160) }})
 		}

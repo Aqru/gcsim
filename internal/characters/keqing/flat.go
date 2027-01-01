@@ -12,7 +12,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Keqing, newFlat, "7e679ac342d1587e") }
+func init() { flat.RegisterChar(keys.Keqing, newFlat, "4d2a26d64059a920") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 40
@@ -20,7 +20,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.N0Xingqiu = 8
 	cons, asc := c.Cons, c.Base.Ascension
 	var (
-		stiletto = s.Key(stilettoKey)
+		stiletto = s.PublicStatus(stilettoKey)
 		partICD  = s.Key(particleICDKey)
 		c2ICD    = s.Key(c2ICDKey)
 		infused  = s.Key("keqinginfuse")
@@ -68,6 +68,16 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		}
 		s.QueueParticle(count, attributes.Electro, c.ParticleDelay)
 	}
+
+	// the plunge under the burst of Xianyun
+	level := c.TalentAttack()
+	c.LowPlunge, c.HighPlunge = c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionDash], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[level]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionDash], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[level]},
+		Touch:   collision[level],
+		TouchAt: collisionHitmark,
+		TouchY:  1,
+	})
 
 	// attack
 	var normals [normalHitNum][]flat.Info
@@ -240,7 +250,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 				if h.ActorIndex == c.Index {
 					c.AddStatMod(flat.StatMod{Key: c4, Dur: 600, Hitlag: true, Stat: attributes.ATKP, Val: 0.25})
 				}
-			}, flat.Overload, flat.ElectroCharged, flat.Superconduct, flat.StellarConduct, flat.SwirlElectro, flat.CrystallizeElectro, flat.Quicken, flat.Aggravate, flat.Hyperbloom)
+			}, flat.Overload, flat.ElectroCharged, flat.LunarCharged, flat.Superconduct, flat.StellarConduct, flat.SwirlElectro, flat.CrystallizeElectro, flat.Quicken, flat.Aggravate, flat.Hyperbloom)
 		}
 	}
 }

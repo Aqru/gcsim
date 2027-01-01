@@ -13,7 +13,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Furina, newFlat, "06d7406a7d474264") }
+func init() { flat.RegisterChar(keys.Furina, newFlat, "3e6c142bd9b785b8") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 60
@@ -110,6 +110,28 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		}
 	}
 	inC6 := func() bool { return cons >= 6 && c.StatusIsActive(c6On) }
+
+	// the plunge under the burst of Xianyun
+	level := c.TalentAttack()
+	c.LowPlunge, c.HighPlunge = c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionDash], Radius: lowPlungeRadius, Poise: lowPlungePoiseDMG, Mult: lowPlunge[level]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionDash], Radius: highPlungeRadius, Poise: highPlungePoiseDMG, Mult: highPlunge[level]},
+		Touch:   collision[level],
+		TouchAt: collisionHitmark,
+		TouchY:  1,
+		Change: func(ai *flat.Info) flat.CB {
+			if cons < 6 || !c.StatusIsActive(c6On) {
+				return nil
+			}
+			ai.Element, ai.IgnoreInfusion = attributes.Hydro, true
+			if ai.Durability == 0 {
+				ai.FlatDmg = 0.18 * c.MaxHP()
+				return nil
+			}
+			ai.FlatDmg = c6Bonus()
+			return c6CB
+		},
+	})
 
 	// attack
 	player := s.Player()

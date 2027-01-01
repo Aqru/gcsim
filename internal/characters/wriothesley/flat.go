@@ -14,7 +14,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.Wriothesley, newFlat, "96a0203ad1ac72d4") }
+func init() { flat.RegisterChar(keys.Wriothesley, newFlat, "4f7a71c7ca3a1608") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 60
@@ -136,6 +136,15 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		return func() { c.AddReactBonusMod(k, 5*60, true, f) }
 	}
 	nextCA, nextN5 := once(c1CA, attacks.AttackTagWrioSSCCA), once(c1N5, attacks.AttackTagWrioSSCN5)
+
+	// the plunge under the burst of Xianyun
+	level := c.TalentAttack()
+	c.LowPlunge, c.HighPlunge = c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionDash], Radius: lowPlungeRadius, Mult: lowPlunge[level]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionDash], Radius: highPlungeRadius, Mult: highPlunge[level]},
+		Touch:   collision[level],
+		TouchAt: collisionHitmark,
+	})
 
 	// attack
 	var areas [2][normalHitNum]*flat.Pattern

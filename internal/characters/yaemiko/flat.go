@@ -12,7 +12,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/flat"
 )
 
-func init() { flat.RegisterChar(keys.YaeMiko, newFlat, "6c350fe401051969") }
+func init() { flat.RegisterChar(keys.YaeMiko, newFlat, "b794e0d250079b5d") }
 
 func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.EnergyMax = 90
@@ -31,7 +31,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		n, made int
 	}{})
 	var (
-		totems  = s.Key(yaeTotemStatus)
+		totems  = s.PublicStatus(yaeTotemStatus)
 		reveal  = s.Key(revelationKey)
 		revICD  = s.Key(revelationICDKey)
 		partICD = s.Key(particleICDKey)
@@ -44,6 +44,15 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		}
 		return st.n
 	}
+
+	// the plunge under the burst of Xianyun
+	talent := c.TalentAttack()
+	c.LowPlunge, c.HighPlunge = c.Plunges(flat.AirPlunge{
+		Low:     flat.Fall{Frames: lowPlungeFrames, Hitmark: lowPlungeHitmark, CanQueue: lowPlungeFrames[action.ActionDash], Radius: lowPlungeRadius, Mult: lowPlunge[talent]},
+		High:    flat.Fall{Frames: highPlungeFrames, Hitmark: highPlungeHitmark, CanQueue: highPlungeFrames[action.ActionDash], Radius: highPlungeRadius, Mult: highPlunge[talent]},
+		Touch:   collision[talent],
+		TouchAt: collisionHitmark,
+	})
 
 	// attack
 	var normals [normalHitNum]flat.Info
