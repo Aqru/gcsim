@@ -104,7 +104,9 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		heals = 1
 	}
 	c.NoHeal = func(amt float64) bool {
-		if !c.StatusIsActive(watch) || st.lunge {
+		own := st.lunge
+		st.lunge = false // only this heal is her own: one that an effect answers it with comes before it is over
+		if own || !c.StatusIsActive(watch) {
 			return false
 		}
 		c.AddDebt(amt * heals)

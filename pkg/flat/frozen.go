@@ -147,7 +147,7 @@ func (s *Sim) tryMelt(h *Hit) {
 		e.burningCheck()
 		h.Reacted = true
 	}
-	h.Amped = true
+	h.Amped, h.AmpType = true, info.ReactionTypeMelt
 	s.emit(Melt, h)
 }
 

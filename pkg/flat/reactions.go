@@ -447,7 +447,7 @@ func (s *Sim) tryVaporize(h *Hit) {
 		h.AmpMult = 2
 		e.burningCheck()
 	}
-	h.Amped = true
+	h.Amped, h.AmpType = true, info.ReactionTypeVaporize
 	s.emit(Vaporize, h)
 }
 

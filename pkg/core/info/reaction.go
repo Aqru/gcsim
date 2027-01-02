@@ -77,6 +77,7 @@ type Reactable interface {
 }
 
 type ReactableBloom interface {
+	AddBloomCore(a *AttackEvent)
 	TryBloom(a *AttackEvent) bool
 }
 
