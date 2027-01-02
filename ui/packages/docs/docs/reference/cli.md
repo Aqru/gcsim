@@ -16,6 +16,7 @@ The gcsim CLI accepts the following options:
 | `-c` | Which config file to run gcsim on. This option is required. | Path to the config file. | config.txt | 
 | `-out` | Which file to output the results of the gcsim command to. | Output file path. | disabled |
 | `-sample` | Which file to output a sample result to. | Output file path. | disabled |
+| `-seed` | Seed of the fight that `-sample` writes: the same config and seed always give the same sample. | Whole number from 0 to 2^64-1. | sample seed of the run; random with `-nr` |
 | `-sampleMinDps` | Similar to `-sample`, except that we're writing out the min-DPS run as the sample. | Output file path. | disabled |
 | `-sampleMaxDps` | Similar to `-sample`, except that we're writing out the max-DPS run as the sample. | Output file path. | disabled |
 | `-nr` | Whether to disable running the simulation. Useful in combination with `-sample` if a sample result is all that is needed. | - | disabled |

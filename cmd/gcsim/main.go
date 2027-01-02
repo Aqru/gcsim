@@ -27,6 +27,7 @@ type opts struct {
 	config           string
 	out              string // file result name
 	sample           string // file sample name
+	seed             string // seed of the sample, empty for the one of the run or a random one
 	sampleMinDps     string // file sample name for the min-DPS run
 	sampleMaxDps     string // file sample name for the max-DPS run
 	gz               bool
@@ -63,6 +64,7 @@ func mainImpl() error {
 	flag.StringVar(&opt.config, "c", "config.txt", "which profile to use")
 	flag.StringVar(&opt.out, "out", "", "output result to file? supply file path (otherwise empty string for disabled). default disabled")
 	flag.StringVar(&opt.sample, "sample", "", "create sample result. supply file path (otherwise empty string for disabled). default disabled")
+	flag.StringVar(&opt.seed, "seed", "", "seed of the fight written by the sample flag, a whole number from 0 to 2^64-1. default is the sample seed of the run, or a random one with -nr")
 	flag.StringVar(&opt.sampleMinDps, "sampleMinDps", "", "create sample result for the min-DPS run. supply file path (otherwise empty string for disabled). default disabled")
 	flag.StringVar(&opt.sampleMaxDps, "sampleMaxDps", "", "create sample result for the max-DPS run. supply file path (otherwise empty string for disabled). default disabled")
 	flag.BoolVar(&opt.gz, "gz", false, "gzip json results; require out flag")
@@ -152,6 +154,15 @@ can be viewed in the browser via "go tool pprof -http=localhost:3000 mem.prof" (
 		opt.gz = true
 	}
 
+	if opt.seed != "" {
+		if opt.sample == "" {
+			return errors.New("-seed needs -sample")
+		}
+		if _, err := strconv.ParseUint(opt.seed, 10, 64); err != nil {
+			return fmt.Errorf("-seed: %w", err)
+		}
+	}
+
 	simopt := simulator.Options{
 		ConfigPath:       opt.config,
 		ResultSaveToPath: opt.out,
@@ -202,25 +213,21 @@ can be viewed in the browser via "go tool pprof -http=localhost:3000 mem.prof" (
 	}
 
 	if opt.sample != "" {
-		var err error
-		if opt.norun {
-			err = writeSample(
-				uint64(simulator.CryptoRandSeed()),
-				opt.sample,
-				opt.config,
-				opt.gz,
-				simopt,
-			)
-		} else {
-			err = parseStrSeedAndWriteSample(
-				res.SampleSeed,
-				opt.sample,
-				opt.config,
-				opt.gz,
-				simopt,
-			)
+		seed := opt.seed
+		switch {
+		case seed != "":
+		case opt.norun:
+			seed = strconv.FormatUint(uint64(simulator.CryptoRandSeed()), 10)
+		default:
+			seed = res.SampleSeed
 		}
-
+		err := parseStrSeedAndWriteSample(
+			seed,
+			opt.sample,
+			opt.config,
+			opt.gz,
+			simopt,
+		)
 		if err != nil {
 			return err
 		}
