@@ -159,7 +159,15 @@ func run(ctx context.Context, file *ast.File, cfg string, simcfg *info.ActionLis
 		}
 	}()
 
-	defer close(pool.StopCh)
+	failed := false
+	defer func() {
+		close(pool.StopCh)
+		// The other workers are still in their iterations. Nothing of them may reach the next run in this process.
+		// A canceled run does not wait: its script may never end.
+		if failed {
+			pool.Wait()
+		}
+	}()
 
 	// start reading respCh, queueing a new job until wip == number of iterations
 	count := 0
@@ -173,6 +181,7 @@ func run(ctx context.Context, file *ast.File, cfg string, simcfg *info.ActionLis
 			count += 1
 		case err := <-errCh:
 			// error encountered
+			failed = true
 			return &model.SimulationResult{}, err
 		case <-ctx.Done():
 			return &model.SimulationResult{}, ctx.Err()

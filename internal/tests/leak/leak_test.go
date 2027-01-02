@@ -4,12 +4,17 @@ package leak
 import (
 	"context"
 	"runtime"
+	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
+	"github.com/genshinsim/gcsim/pkg/core"
+	"github.com/genshinsim/gcsim/pkg/core/event"
 	"github.com/genshinsim/gcsim/pkg/gcs/ast"
 	"github.com/genshinsim/gcsim/pkg/optimization/optstats"
 	"github.com/genshinsim/gcsim/pkg/simulator"
+	"github.com/genshinsim/gcsim/pkg/stats"
 )
 
 // the script fails after the sim has started: the run returns while the workers are still busy
@@ -56,5 +61,44 @@ func TestFailedRunLeavesNoGoroutines(t *testing.T) {
 		if left := runtime.NumGoroutine() - before; left > 0 {
 			t.Errorf("%v: %v goroutines left after 20 failed runs", name, left)
 		}
+	}
+}
+
+// frames counts the frames of all sims in this process, as a collector with a shared total does.
+var frames atomic.Int64
+
+type frameCounter struct{}
+
+func (frameCounter) Flush(*core.Core, *stats.Result) {}
+
+func init() {
+	stats.Register(stats.Config{Name: "leak-test-frames", New: func(c *core.Core) (stats.Collector, error) {
+		c.Events.Subscribe(event.OnTick, func(...any) { frames.Add(1) }, "leak-test-frames")
+		return frameCounter{}, nil
+	}})
+}
+
+func TestFailedRunIsOverWhenItReturns(t *testing.T) {
+	// some iterations fail at once, the others play on
+	script := strings.Replace(failing, "no_such_function();", "if rand() < 0.3 { no_such_function(); } while 1 { xiangling attack; }", 1)
+	script = strings.Replace(script, "duration=20", "duration=600", 1)
+	file := ast.NewFile()
+	cfg, gcsl, err := simulator.Parse(file, script)
+	if err != nil {
+		t.Fatal(err)
+	}
+	late := 0
+	for range 20 {
+		if _, err := simulator.RunWithConfig(context.Background(), file, script, cfg, gcsl, simulator.Options{}, time.Now()); err == nil {
+			continue
+		}
+		before := frames.Load()
+		time.Sleep(5 * time.Millisecond)
+		if frames.Load() != before {
+			late++
+		}
+	}
+	if late > 0 {
+		t.Errorf("%v of 20 failed runs still played after they had returned", late)
 	}
 }
