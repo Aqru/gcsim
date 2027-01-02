@@ -44,7 +44,11 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	if cons >= 2 && asc >= 1 {
 		firstLevel = 2
 	}
-	c.NoHeal = func(float64) bool { return !st.healing }
+	c.NoHeal = func(float64) bool {
+		own := st.healing
+		st.healing = false // only this heal is her own: one that an effect answers it with comes before it is over
+		return !own
+	}
 	c.Invalid = func(a action.Action) error {
 		if s.Active() != c.Index && a != action.ActionSwap {
 			return errOffField

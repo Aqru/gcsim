@@ -1299,6 +1299,7 @@ adaycarvedfromrisingwinds pkg
 add pkg
 added pkg
 addition characters/citlali characters/durin characters/escoffier characters/faruzan characters/illuga characters/linnea characters/mizuki characters/mona characters/nicole characters/qiqi characters/sara characters/sethos characters/shenhe characters/sigewinne characters/valeriy characters/xiangling characters/xianyun characters/xilonen
+adds pkg
 adeptal-assistance characters/xianyun
 advanceddefensiveanemotower pkg
 advanceddefensivecryotower pkg
@@ -1431,6 +1432,7 @@ angelos-heptades-shielded-* weapons/catalyst/angelosheptades
 angelosheptades pkg
 annihilationspecialistmek pkg
 any pkg
+apart pkg
 apex-drive characters/varesa
 application pkg
 applied_ele pkg
@@ -1681,6 +1683,12 @@ bloodstained-4pc-stamina-* artifacts/bloodstained
 bloodstainedchivalry pkg
 bloodtaintedgreatsword pkg
 bloom pkg
+blow pkg
+blow_ pkg
+blow_* pkg
+blow_each pkg
+blow_em pkg
+blow_stack pkg
 blubberbeast pkg
 bol pkg
 bol-stack weapons/bow/heartstrings
@@ -1736,6 +1744,7 @@ burst_buff_stop_expiry artifacts/finaleofthedeepgalleries
 burst_cd pkg
 burst_def_pct characters/yunjin
 burst_delay pkg
+by_ pkg
 c2-count characters/escoffier
 c2-stacks characters/alhaitham
 c2ProcCount characters/kaeya
@@ -1782,6 +1791,8 @@ cata pkg
 catalyst pkg
 catalyzed pkg
 cd_reduction characters/sucrose
+cdmg pkg
+cdof pkg
 celestialgift pkg
 celestialgift-2pc artifacts/celestialgift
 celestialgift-4pc artifacts/celestialgift
@@ -1802,6 +1813,7 @@ characters pkg
 charge pkg
 charge_cancel characters/mavuika
 charge_delay pkg
+charged pkg
 charlotte pkg
 charlotte-a1 characters/charlotte
 charlotte-a4 characters/charlotte
@@ -1974,6 +1986,7 @@ control pkg
 cooldown pkg
 coolsteel pkg
 core characters/mitya
+cores pkg
 cos pkg
 cost pkg
 count pkg
@@ -2017,10 +2030,15 @@ cryosamachurl pkg
 cryoslime pkg
 cryospecter pkg
 cryowhopperflower pkg
+crystallize pkg
 crystallize-cryo pkg
 crystallize-electro pkg
 crystallize-hydro pkg
 crystallize-pyro pkg
+crystallize_cryo pkg
+crystallize_electro pkg
+crystallize_hydro pkg
+crystallize_pyro pkg
 crystallizeshard pkg
 cumulative_damage pkg
 cur_count characters/zhongli
@@ -2302,6 +2320,7 @@ durin-particle-icd characters/durin
 durin-skill characters/durin
 durin-skill-energy-icd characters/durin
 eCharge characters/xiao
+each_ pkg
 eagleplume characters/mika
 eagleplume-icd characters/mika
 earliest_pickup pkg
@@ -2399,6 +2418,7 @@ ends_on characters/rosaria
 enemies pkg
 enemy pkg
 energy pkg
+energy_active pkg
 energy_events pkg
 energy_frame pkg
 energy_spent pkg
@@ -2582,6 +2602,7 @@ flame-forged-insight-buff weapons/claymore/flameforgedinsight
 flame-forged-insight-icd weapons/claymore/flameforgedinsight
 flameforgedinsight pkg
 flameforgedinsight-* weapons/claymore/flameforgedinsight
+flat pkg
 flat_atk pkg
 flat_def pkg
 flat_dmg pkg
@@ -2641,6 +2662,9 @@ footprint-* weapons/spear/footprint
 footprint-def weapons/spear/footprint
 footprintoftherainbow pkg
 for pkg
+for_ pkg
+for_active pkg
+for_shielded pkg
 forcerecongroundeffectlandcruiser pkg
 forcereconscoutlandcruiser pkg
 forcereconstormlandcruiser pkg
@@ -2724,6 +2748,7 @@ fruitfulhook pkg
 fruitoffulfillment pkg
 fruitoffulfillment-* weapons/catalyst/fruitoffulfillment
 fruitoffulfillment-icd weapons/catalyst/fruitoffulfillment
+full pkg
 function pkg
 furina pkg
 furina-a1 characters/furina
@@ -2769,6 +2794,7 @@ ganyu-c4 characters/ganyu
 ganyu-c6 characters/ganyu
 ganyu-field characters/ganyu
 ganyuburst characters/ganyu
+gap pkg
 gd-2pc artifacts/gildeddreams
 gd-4pc artifacts/gildeddreams
 gd-4pc-* artifacts/gildeddreams
@@ -2842,6 +2868,7 @@ gracious-rebuke-unveiling characters/wriothesley
 gravity characters/columbina
 groundedgeoshroom pkg
 groundedhydroshroom pkg
+group pkg
 grp pkg
 guardianbladeofdriftingsnow pkg
 guardianofapepsoasis pkg
@@ -3254,6 +3281,7 @@ kuki-e characters/kuki
 kuki-particle-icd characters/kuki
 kukishinobu pkg
 label pkg
+lag pkg
 lanyan pkg
 lanyan-c2 characters/lanyan
 lanyan-c2-icd characters/lanyan
@@ -3692,6 +3720,7 @@ nd-charged artifacts/nymphsdream
 nd-normal artifacts/nymphsdream
 nd-plunge artifacts/nymphsdream
 nd-skill artifacts/nymphsdream
+need pkg
 nefer pkg
 nefer-a1-seeds characters/nefer
 nefer-a4 characters/nefer
@@ -3848,7 +3877,9 @@ odette-particle-icd characters/odette
 odette-skill-recast characters/odette
 odette-snow-swans-dream characters/odette
 odette-stellar-bonus characters/odette
+of_ pkg
 off_field pkg
+offfield pkg
 ohc-2pc artifacts/oceanhuedclam
 ohc-4pc-heal-accumulation-* artifacts/oceanhuedclam
 ohc_icd_expiry artifacts/oceanhuedclam
@@ -3856,7 +3887,15 @@ old characters/chasca characters/ganyu characters/xianyun
 old_stacks pkg
 oldmercspal pkg
 omen-debuff characters/mona
+on_ pkg
+on_* pkg
+on_core pkg
+on_debt pkg
 on_field pkg
+on_harmony pkg
+on_heal pkg
+on_hit pkg
+on_swap pkg
 once pkg
 onfield pkg
 opal-fire characters/citlali
@@ -3922,7 +3961,7 @@ peakpatrolsong-buff weapons/sword/peakpatrolsong
 peakpatrolsong-buff-icd weapons/sword/peakpatrolsong
 peakpatrolsong-hit-* weapons/sword/peakpatrolsong
 peakpatrolsong-team-buff weapons/sword/peakpatrolsong
-per weapons/bow/blackcliff weapons/bow/elegy weapons/bow/favonius weapons/bow/huntersbow weapons/bow/mouunsmoon weapons/bow/royal weapons/bow/sacrificial weapons/bow/seasonedhuntersbow weapons/catalyst/apprentice weapons/catalyst/blackcliff weapons/catalyst/favonius weapons/catalyst/memory weapons/catalyst/pocket weapons/catalyst/royal weapons/catalyst/sacrificial weapons/claymore/akuoumaru weapons/claymore/blackcliff weapons/claymore/favonius weapons/claymore/lithic weapons/claymore/oldmercspal weapons/claymore/pines weapons/claymore/royal weapons/claymore/sacrificial weapons/claymore/unforged weapons/claymore/waster weapons/spear/beginners weapons/spear/blackcliff weapons/spear/blacktassel weapons/spear/favonius weapons/spear/ironpoint weapons/spear/lithic weapons/spear/royal weapons/spear/vortex weapons/spear/wavebreaker weapons/sword/blackcliff weapons/sword/dullblade weapons/sword/favonius weapons/sword/freedom weapons/sword/royal weapons/sword/sacrificial weapons/sword/silversword weapons/sword/summit
+per pkg
 perception-* weapons/catalyst/perception
 perception-icd weapons/catalyst/perception
 perfect characters/candace characters/yunjin
@@ -3933,6 +3972,7 @@ pf-4pc-icd artifacts/paleflame
 pf4-* artifacts/paleflame
 phantasm characters/nefer
 physical pkg
+pick pkg
 pick_up_crystallize pkg
 pickup_delay weapons/claymore/forestregalia weapons/spear/moonpiercer weapons/sword/sapwoodblade
 pickup_droplets characters/sigewinne characters/traveler/hydro/aether characters/traveler/hydro/lumine
@@ -3954,7 +3994,11 @@ polar-star-normal weapons/bow/polarstar
 polar-star-skill weapons/bow/polarstar
 polarstar pkg
 polearm pkg
+polestar pkg
 polestar-field pkg
+pool pkg
+pool_part pkg
+pool_stack pkg
 portable-power-saw-em weapons/claymore/powersaw
 portable-power-saw-energy weapons/claymore/powersaw
 portable-power-saw-heal-* weapons/claymore/powersaw
@@ -4102,6 +4146,7 @@ qucusauruschick pkg
 qucusauruswarriorblazingsky pkg
 qucusauruswarriorheartstarhammer pkg
 quicken pkg
+quickened pkg
 quill_left characters/shenhe characters/sigewinne
 radiance characters/zibai
 radiance-stellar-swirl pkg
@@ -4160,6 +4205,7 @@ razor-q characters/razor
 razor-sigil characters/razor
 razor-surge-of-lightning characters/razor
 react_ pkg
+react_* pkg
 react_base_dmg_bonus pkg
 react_bonus pkg
 react_mult pkg
@@ -4192,6 +4238,8 @@ remaining characters/lauma
 remaining_stacks weapons/bow/hunterspath weapons/sword/foliar weapons/sword/sturdybone
 remove_reason characters/lyney
 res pkg
+res_ pkg
+res_* pkg
 res_mod pkg
 reset pkg
 resist pkg
@@ -4335,7 +4383,9 @@ scrolloftheheroofcindercity pkg
 seal-count characters/yanfei
 sealord-* weapons/claymore/sealord
 sealord-icd weapons/claymore/sealord
+season-effects pkg
 seasonedhuntersbow pkg
+sec pkg
 secretsourceautomatonconfigurationdevice pkg
 secretsourceautomatonhunterseeker pkg
 secretsourceautomatonoverseerdevice pkg
@@ -4398,7 +4448,7 @@ shenhe-quill-hook characters/shenhe
 shenheburst characters/shenhe
 shield pkg
 shield_results pkg
-shielded characters/zhongli
+shielded pkg
 shields pkg
 shikanoinheizou pkg
 shim-2pc artifacts/reminiscence
@@ -4546,6 +4596,7 @@ sourcewaterdroplet pkg
 spearstorm-cd characters/flins
 special-skills characters/lohen
 special_skill pkg
+spend pkg
 spine weapons/claymore/spine
 spine-* weapons/claymore/spine
 spine-dmgtaken-icd weapons/claymore/spine
@@ -4575,7 +4626,7 @@ ssc characters/skirk
 ssw characters/mizuki
 ssw-airborne-buff pkg
 stack weapons/sword/haran
-stacks characters/aloy characters/ayato characters/clorinde characters/eula characters/freminet characters/ganyu characters/heizou characters/ifa characters/itto characters/mika characters/raiden characters/shenhe characters/vesna characters/wriothesley weapons/bow/alley weapons/bow/blackcliff weapons/bow/daybreakchronicles weapons/bow/elegy weapons/bow/favonius weapons/bow/flowerwreathedfeathers weapons/bow/heartstrings weapons/bow/huntersbow weapons/bow/mouunsmoon weapons/bow/rangegauge weapons/bow/royal weapons/bow/sacrificial weapons/bow/seasonedhuntersbow weapons/catalyst/apprentice weapons/catalyst/blackcliff weapons/catalyst/favonius weapons/catalyst/fruitoffulfillment weapons/catalyst/mappa weapons/catalyst/memory weapons/catalyst/pocket weapons/catalyst/prayer weapons/catalyst/royal weapons/catalyst/sacrificial weapons/catalyst/sacrificialjade weapons/catalyst/tulaytullahsremembrance weapons/claymore/akuoumaru weapons/claymore/blackcliff weapons/claymore/favonius weapons/claymore/gestofthemightywolf weapons/claymore/lithic weapons/claymore/oldmercspal weapons/claymore/pines weapons/claymore/powersaw weapons/claymore/royal weapons/claymore/sacrificial weapons/claymore/spine weapons/claymore/unforged weapons/claymore/verdict weapons/claymore/waster weapons/spear/beginners weapons/spear/blackcliff weapons/spear/blacktassel weapons/spear/calamity weapons/spear/favonius weapons/spear/ironpoint weapons/spear/lithic weapons/spear/prospectorsdrill weapons/spear/royal weapons/spear/scarletsands weapons/spear/vortex weapons/spear/wavebreaker weapons/sword/blackcliff weapons/sword/dockhand weapons/sword/dullblade weapons/sword/favonius weapons/sword/freedom weapons/sword/royal weapons/sword/sacrificial weapons/sword/silversword weapons/sword/summit artifacts/flowerofparadiselost artifacts/huskofopulentdreams artifacts/paleflame artifacts/vermillion
+stacks pkg
 stacks_left characters/durin characters/linnea characters/nicole characters/valeriy characters/xianyun
 stacks_remaining_for_char characters/yunjin
 staffofhoma pkg
@@ -4607,6 +4658,8 @@ start_serpents_subtlety characters/skirk
 starting_hp pkg
 starting_hp_ratio pkg
 stat pkg
+stat_ pkg
+stat_* pkg
 state pkg
 stats pkg
 stats-action-exec-log pkg
@@ -4703,12 +4756,17 @@ swap_delay pkg
 swiftsteparmedcourier pkg
 swiftstepseeker pkg
 swiftstepstormscout pkg
+swirl pkg
 swirl- characters/sucrose
 swirl-* characters/sucrose
 swirl-cryo pkg
 swirl-electro pkg
 swirl-hydro pkg
 swirl-pyro pkg
+swirl_cryo pkg
+swirl_electro pkg
+swirl_hydro pkg
+swirl_pyro pkg
 switch pkg
 sword pkg
 sword-essence characters/vesna
@@ -4729,6 +4787,7 @@ tag pkg
 tags pkg
 taintedwatersplittingphantasm pkg
 taintedwaterspoutingphantasm pkg
+takes pkg
 talent pkg
 talisman-heal-hook characters/qiqi
 talisman_expiry characters/qiqi
@@ -4760,6 +4819,7 @@ tatankasaurwhelp pkg
 tenacityofthemillelith pkg
 tenebrousmimiflora pkg
 tenebrouspapillatypei pkg
+tenths pkg
 tepetlisaurus pkg
 tepetlisaurustribechief pkg
 tepetlisauruswarriorrockbreakerblade pkg
@@ -4851,6 +4911,8 @@ tighnari-c4-lunarbloom characters/tighnari
 tighnari-c4-quicken characters/tighnari
 tighnari-c4-spread characters/tighnari
 tighnari-particle-icd characters/tighnari
+times pkg
+to_ pkg
 tom-2pc artifacts/tenacity
 tom-4pc artifacts/tenacity
 tom-4pc-icd artifacts/tenacity
