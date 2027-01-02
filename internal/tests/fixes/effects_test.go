@@ -100,3 +100,22 @@ func TestEffectParams(t *testing.T) {
 		}
 	}
 }
+
+// A Skill brings a stack and a hit takes it; two Pyro characters in the team add 2 × 16% to the blow, said in tenths.
+func TestEffectTakes(t *testing.T) {
+	team := []member{{name: "bennett", weapon: "dullblade"}, {name: "xiangling", weapon: "beginnersprotector"}}
+	hits := damages(t, team, "fx1_on_skill=1,fx1_stacks=3,fx2_on_hit=1,fx2_while=1,fx2_takes=1,fx2_wait=30,fx2_blow=1000,fx2_blow_each=160,fx2_tenths=1,"+
+		"fx2_each_pyro=1", "bennett skill, attack:10; xiangling swap, skill, attack:10;")
+	n := 0
+	for _, h := range hits {
+		if h.Info.Abil == effects.BlowName(1) {
+			n++
+			if h.dmg < 1320-1e-6 || h.dmg > 1320+1e-6 {
+				t.Errorf("%v, want 1320 without RES", h.dmg)
+			}
+		}
+	}
+	if n != 2 {
+		t.Errorf("%v blows for two Skills", n)
+	}
+}

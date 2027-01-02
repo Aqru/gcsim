@@ -1,6 +1,7 @@
 package effects
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -40,6 +41,7 @@ type (
 		State   []State
 		host    Host
 		enemies int
+		each    []float64 // how much more the blow of an effect is with this team
 	}
 
 	// State is that of an effect; stacks of opponents have one each.
@@ -61,9 +63,18 @@ const (
 
 const nobody = 15
 
-func NewTeam(all []Effect, host Host, enemies int) *Team {
+func NewTeam(all []Effect, host Host, chars, enemies int) *Team {
 	enemies = max(enemies, 1)
-	return &Team{Effects: all, State: make([]State, len(all)*enemies), host: host, enemies: enemies}
+	x := &Team{Effects: all, State: make([]State, len(all)*enemies), host: host, enemies: enemies, each: make([]float64, len(all))}
+	for n := range all {
+		x.each[n] = 1
+		for c := range chars {
+			if all[n].Each.Has(host.ElementOf(c)) {
+				x.each[n] += all[n].BlowEach
+			}
+		}
+	}
+	return x
 }
 
 func pack(what, n, who, t int) int { return what | n<<4 | (who&nobody)<<12 | (t+1)<<16 }
@@ -156,15 +167,24 @@ func (x *Team) tell(n, who, t int) {
 	}
 }
 
+// clock has the waits of an effect, for each opponent their own if the stacks are.
+func (x *Team) clock(n, t int) *State {
+	if x.Effects[n].Enemy {
+		return &x.State[max(t, 0)*len(x.Effects)+n]
+	}
+	return &x.State[n]
+}
+
 func (x *Team) count(n, who, t int) {
-	e, s, f := &x.Effects[n], &x.State[n], x.host.Frame()
+	e, f := &x.Effects[n], x.host.Frame()
+	s := x.clock(n, t)
 	if f >= s.nextCount { // it counts while it waits, but not more than it needs
 		s.count = min(s.count+1, e.Need)
 		s.nextCount = f + e.Gap
 	}
 	wait := s
 	if e.CDOf >= 0 {
-		wait = &x.State[e.CDOf]
+		wait = x.clock(e.CDOf, t)
 	}
 	if s.count < e.Need || f < wait.next {
 		return
@@ -213,10 +233,16 @@ func (x *Team) act(n, who, t int) {
 		if e.BlowEM != 0 {
 			dmg += e.BlowEM * x.host.MaxEM()
 		}
+		dmg *= x.each[n]
 		if dmg > 0 {
 			for i := range e.Times {
 				x.host.Blow(n, who, t, dmg, e.Delay+i*e.Apart)
 			}
+		}
+	}
+	if e.Takes >= 0 {
+		if s := x.own(e.Takes, t); s.stacks > 0 {
+			s.stacks--
 		}
 	}
 	if e.Spend >= 0 {
@@ -329,6 +355,15 @@ func (x *Team) Swapped(next int) {
 	for n := range x.Effects {
 		if x.Effects[n].Swap {
 			x.tell(n, next, -1)
+		}
+	}
+}
+
+// Acted tells that the active character has started Acts[a].
+func (x *Team) Acted(a, who int) {
+	for n := range x.Effects {
+		if slices.Contains(x.Effects[n].Acts, a) {
+			x.tell(n, who, -1)
 		}
 	}
 }

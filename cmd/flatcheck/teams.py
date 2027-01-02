@@ -54,7 +54,7 @@ def effects():
     for n in range(1,R.randint(2,9)):
         e={}; some=lambda f: [i+1 for i,x in enumerate(seen) if f(x)]; ask=lambda p: R.random()<p
         hold=some(lambda x:x[0]); team=some(lambda x:x[0] and not x[1]); blown=some(lambda x:x[2])
-        on=R.choice(["react"]*5+["hit"]*3+["heal","swap","core","harmony","debt","after","after","every","every",""])
+        on=R.choice(["react"]*5+["hit"]*3+["heal","swap","core","harmony","debt","skill","burst","dash","jump","after","after","every","every",""])
         if on=="after" and not blown or on=="every" and not team: on="react"
         if on=="react":
             for r in R.sample(REACTIONS,R.choice([1,3,8])): e["on_"+r]=1
@@ -83,6 +83,7 @@ def effects():
             if foe: e["enemy"]=1
             elif ask(.3): e["group"]=1
         if ask(.15): e["flat"]=1
+        if ask(.15): e["tenths"]=1
         if holds and foe:
             for x in R.sample(ELE,2): e["res_"+x]=R.choice([5,10,25])
             if team and ask(.2): e["per"]=R.choice(team)
@@ -102,10 +103,11 @@ def effects():
             if ask(.8): e["blow_"+R.choice(ELE)]=1
             if hold and ask(.3): e["per"]=e.get("per") or R.choice(hold); e["blow_stack"]=5000
             if ask(.1): e["blow_em"]=25
+            if ask(.1): e.update({"blow_each":16,"each_"+R.choice(ELE[:7]):1})
             if ask(.3): e.update(times=R.choice([2,3]),apart=R.choice([0,12]))
             if ask(.3): e["delay"]=R.choice([1,30])
             if on=="heal" and ask(.7): e={k:v for k,v in e.items() if k!="lag"}; e.update(pool=40000,pool_part=15,delay=270,blow_hydro=1); [e.pop("blow_"+x,0) for x in ELE if x!="hydro"]
-        if on and hold and ask(.15): e[R.choice(["spend","adds"])]=R.choice(hold)
+        if on and hold and ask(.15): e[R.choice(["spend","adds","takes"])]=R.choice(hold)
         e=e or dict(stat_atk=20)
         seen.append((holds,foe and holds,blow)); out+=["fx%d_%s=%d"%(n,k,v) for k,v in e.items()]
     return ",".join(out)

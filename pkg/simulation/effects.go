@@ -4,6 +4,7 @@ package simulation
 
 import (
 	"github.com/genshinsim/gcsim/pkg/core"
+	"github.com/genshinsim/gcsim/pkg/core/action"
 	"github.com/genshinsim/gcsim/pkg/core/attacks"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/combat"
@@ -35,7 +36,7 @@ func setupEffects(c *core.Core, profiles []info.CharacterProfile) error {
 			h.enemies = append(h.enemies, e)
 		}
 	}
-	h.team = effects.NewTeam(all, h, len(h.enemies))
+	h.team = effects.NewTeam(all, h, len(profiles), len(h.enemies))
 	h.subscribe()
 	for n := range all {
 		for i, char := range c.Player.Chars() {
@@ -73,6 +74,13 @@ func (h *effectHost) subscribe() {
 	}, effectsKey)
 	on(event.OnHeal, func(args ...any) { h.team.Healed(args[1].(int), args[2].(float64)) }, effectsKey)
 	on(event.OnCharacterSwap, func(args ...any) { h.team.Swapped(args[1].(int)) }, effectsKey)
+	on(event.OnActionExec, func(args ...any) {
+		for i, a := range effects.Acts {
+			if a.Action == args[1].(action.Action) {
+				h.team.Acted(i, args[0].(int))
+			}
+		}
+	}, effectsKey)
 	on(event.OnDendroCore, func(...any) { h.team.CoreAppeared() }, effectsKey)
 	on(event.OnMoondriftHarmony, func(args ...any) {
 		h.team.InHarmony(args[1].(*info.AttackEvent).Info.ActorIndex, max(h.index(args[0]), 0))

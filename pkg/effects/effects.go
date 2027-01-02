@@ -5,28 +5,31 @@
 //	fischl char lvl=90/90 cons=0 talent=9,9,9 +params=[fx1_on_overload=1,fx1_enemy=1,fx1_sec=12,fx1_stacks=4,fx1_res_pyro=5,
 //	  fx1_res_electro=5,fx2_on_hit=1,fx2_of_electro=1,fx2_while=1,fx2_wait=240,fx2_blow=10886,fx2_blow_pyro=1];
 //
-// Effects belong to the team and have numbers from 1 without gaps, all on one character. Percents are whole, times are frames except _sec.
+// Effects belong to the team and have numbers from 1 without gaps, all on one character. Percents are whole, with tenths=1 they are tenths of
+// one. Times are frames except _sec.
 // An effect may point only at those before it, and those before it hear of an event first.
 //
 // What it listens to, any of: on_<reaction> (see Reactions), on_hit (DMG to an opponent), on_heal, on_swap, on_core (a Dendro Core has
-// appeared), on_harmony (Moondrift Harmony), on_debt (the Bond of Life changes), after=k (a blow of effect k has landed), every=frames
-// while effect k of while=k is on. With none of them the effect is always on, or while the one of while=k is.
+// appeared), on_harmony (Moondrift Harmony), on_debt (the Bond of Life changes), on_skill, on_burst, on_dash, on_jump (the active character
+// starts it), after=k (a blow of effect k has landed), every=frames while effect k of while=k is on. With none of them the effect is always
+// on, or while the one of while=k is.
 //
 // When: by_<element> the character is of it (who reacts, hits, comes to the field or is healed), active or offfield the character is,
-// of_<element> and of_<kind> the hit is (see Kinds), crit, shielded the active character is, quickened or burning the opponent is,
-// while=k effect k is on, full=1 has all its stacks. wait frames between two times, cdof=k the wait is that of effect k, need=n every n-th
-// time, gap frames between the times that count, pick=frames a Crystallize waits for the next multiple of it, when its shards are collected.
+// of_<element> and of_<kind> the hit is (see Kinds), crit, shielded the active character is, quickened or burning the opponent is, while=k
+// effect k is on, full=1 has all its stacks. wait frames between two times, cdof=k the wait is that of effect k, need=n every n-th time,
+// gap frames between the times that count, pick=frames a Crystallize waits for the next multiple of it, when its shards are collected.
 //
 // Stacks: sec seconds and stacks at most, enemy=1 each opponent has its own, group=g effects of a group have stacks at most together,
-// lag=frames before a stack comes.
+// lag=frames before a stack comes. wait of an effect with enemy=1 is for each opponent its own.
 //
-// What it gives for each stack, or once with flat=1: res_<element> RES taken off the opponent, dmg and cdmg (DMG bonus and CRIT DMG) for hits
-// to_<element> and to_<kind>, react_<kind> reaction bonus, stat_<stat> to the characters for_<element>, for_active, for_shielded.
+// What it gives for each stack, or once with flat=1: res_<element> RES taken off the opponent, dmg and cdmg (DMG bonus and CRIT DMG) for
+// hits to_<element> and to_<kind>, react_<kind> reaction bonus, stat_<stat> to the characters for_<element>, for_active, for_shielded.
 //
-// What it does at once: energy to everybody, energy_active, heal percent of max HP to the active one, cores=1 one more Dendro Core,
-// adds=k brings a stack of effect k, spend=k takes all of them, blow damage before RES, with no DEF and CRIT: blow + blow_stack for each stack of effect per=k +
-// blow_em for each point of the highest Elemental Mastery; blow_<element>, without one it is True DMG; times, apart frames, delay frames.
-// pool=n keeps up to n HP of healing from this moment to the blow, which gets pool_part percent of it and pool_stack for each stack of per.
+// What it does at once: energy to everybody, energy_active, heal percent of max HP to the active one, cores=1 one more Dendro Core, adds=k
+// brings a stack of effect k, takes=k takes one, spend=k takes all of them, blow damage before RES, with no DEF and CRIT: blow + blow_stack
+// for each stack of effect per=k + blow_em for each point of the highest Elemental Mastery, and blow_each percent of it more for each
+// character of each_<element> in the team; blow_<element>, without one it is True DMG; times, apart frames, delay frames. pool=n keeps up
+// to n HP of healing from this moment to the blow, which gets pool_part percent of it and pool_stack for each stack of per.
 package effects
 
 import (
@@ -34,6 +37,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/genshinsim/gcsim/pkg/core/action"
 	"github.com/genshinsim/gcsim/pkg/core/attacks"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/event"
@@ -64,6 +68,12 @@ var Reactions = []struct {
 	{"burning", event.OnBurning}, {"lunarcharged", event.OnLunarCharged}, {"lunarbloom", event.OnLunarBloom},
 	{"lunarcrystallize", event.OnLunarCrystallize}, {"stellarconduct", event.OnStellarConduct}, {"stellarswirl", event.OnStellarSwirl},
 }
+
+// Acts are the names after on_ for what the active character does.
+var Acts = []struct {
+	Name   string
+	Action action.Action
+}{{"skill", action.ActionSkill}, {"burst", action.ActionBurst}, {"dash", action.ActionDash}, {"jump", action.ActionJump}}
 
 func tags(all ...attacks.AttackTag) func(attacks.AttackTag) bool {
 	return func(t attacks.AttackTag) bool {
@@ -141,6 +151,7 @@ type (
 	Effect struct {
 		Reactions                            []int // places in Reactions
 		Hit, Heal, Swap, Core, Harmony, Debt bool
+		Acts                                 []int // places in Acts
 		After, Every                         int
 		By                                   Elements
 		Active, OffField, Crit, Shielded     bool
@@ -161,8 +172,9 @@ type (
 		ForActive, ForShielded               bool
 		Energy, EnergyActive, HealPart       float64
 		Cores                                bool
-		Adds, Spend, Per                     int
-		Blow, BlowStack, BlowEM              float64
+		Adds, Takes, Spend, Per              int
+		Blow, BlowStack, BlowEM, BlowEach    float64
+		Each                                 Elements
 		Element                              attributes.Element
 		Times, Apart, Delay                  int
 		Pool, PoolPart, PoolStack            float64
@@ -268,7 +280,7 @@ func Parse(params map[string]int) ([]Effect, error) {
 }
 
 func parse(p map[string]int, before []Effect) (Effect, error) {
-	e := Effect{After: -1, While: -1, CDOf: -1, Adds: -1, Spend: -1, Per: -1, Element: attributes.NoElement}
+	e := Effect{After: -1, While: -1, CDOf: -1, Adds: -1, Takes: -1, Spend: -1, Per: -1, Element: attributes.NoElement}
 	known := map[string]bool{}
 	take := func(name string) int {
 		known[name] = true
@@ -283,7 +295,11 @@ func parse(p map[string]int, before []Effect) (Effect, error) {
 		}
 		return k - 1
 	}
-	percent := func(name string) float64 { return float64(take(name)) / 100 }
+	hundred := 100.0
+	if take("tenths") != 0 {
+		hundred = 1000
+	}
+	percent := func(name string) float64 { return float64(take(name)) / hundred }
 	set := func(name string) (s Elements) {
 		for x, ele := range elements {
 			if take(name+x) != 0 {
@@ -307,10 +323,15 @@ func parse(p map[string]int, before []Effect) (Effect, error) {
 			e.Reactions = append(e.Reactions, i)
 		}
 	}
+	for i, a := range Acts {
+		if take("on_"+a.Name) != 0 {
+			e.Acts = append(e.Acts, i)
+		}
+	}
 	e.Hit, e.Heal, e.Swap = take("on_hit") != 0, take("on_heal") != 0, take("on_swap") != 0
 	e.Core, e.Harmony, e.Debt = take("on_core") != 0, take("on_harmony") != 0, take("on_debt") != 0
 	e.After, e.Every = effect("after"), take("every")
-	e.listens = len(e.Reactions) > 0 || e.Hit || e.Heal || e.Swap || e.Core || e.Harmony || e.Debt || e.After >= 0 || e.Every > 0
+	e.listens = len(e.Reactions) > 0 || len(e.Acts) > 0 || e.Hit || e.Heal || e.Swap || e.Core || e.Harmony || e.Debt || e.After >= 0 || e.Every > 0
 
 	e.By, e.Of = set("by_"), hits("of_")
 	e.Active, e.OffField, e.Crit, e.Shielded = take("active") != 0, take("offfield") != 0, take("crit") != 0, take("shielded") != 0
@@ -345,7 +366,7 @@ func parse(p map[string]int, before []Effect) (Effect, error) {
 	}
 	for _, x := range statOrder {
 		if v := take("stat_" + x); v != 0 {
-			s := Stat{statNames[x], float64(v) / 100}
+			s := Stat{statNames[x], float64(v) / hundred}
 			if x == "em" {
 				s.Value = float64(v)
 			}
@@ -355,8 +376,9 @@ func parse(p map[string]int, before []Effect) (Effect, error) {
 	e.For, e.ForActive, e.ForShielded = set("for_"), take("for_active") != 0, take("for_shielded") != 0
 
 	e.Energy, e.EnergyActive, e.HealPart = float64(take("energy")), float64(take("energy_active")), percent("heal")
-	e.Cores, e.Adds, e.Spend = take("cores") != 0, effect("adds"), effect("spend")
+	e.Cores, e.Adds, e.Takes, e.Spend = take("cores") != 0, effect("adds"), effect("takes"), effect("spend")
 	e.Blow, e.BlowStack, e.BlowEM, e.Per = float64(take("blow")), float64(take("blow_stack")), float64(take("blow_em")), effect("per")
+	e.BlowEach, e.Each = percent("blow_each"), set("each_")
 	for x, ele := range elements {
 		if take("blow_"+x) != 0 {
 			if e.Element != attributes.NoElement {
@@ -382,7 +404,7 @@ func parse(p map[string]int, before []Effect) (Effect, error) {
 // check refuses what would be played as something else than it says.
 func (e *Effect) check(before []Effect) error {
 	gives := e.Dmg != 0 || e.CDmg != 0 || len(e.React) > 0 || len(e.Stats) > 0
-	atOnce := e.HasBlow() || e.Energy != 0 || e.EnergyActive != 0 || e.HealPart != 0 || e.Cores || e.Adds >= 0 || e.Spend >= 0
+	atOnce := e.HasBlow() || e.Energy != 0 || e.EnergyActive != 0 || e.HealPart != 0 || e.Cores || e.Adds >= 0 || e.Takes >= 0 || e.Spend >= 0
 	onEnemy := e.Enemy || !e.Holds() && e.While >= 0 && before[e.While].Enemy
 	switch {
 	case e.Stacks > 0 && !e.listens:
@@ -402,7 +424,7 @@ func (e *Effect) check(before []Effect) error {
 	case e.Full && e.While < 0:
 		return fmt.Errorf("full without while")
 	case e.While >= 0 && e.Full && !before[e.While].Holds(), e.Per >= 0 && !before[e.Per].Holds(), e.Spend >= 0 && !before[e.Spend].Holds(),
-		e.Adds >= 0 && !before[e.Adds].Holds():
+		e.Adds >= 0 && !before[e.Adds].Holds(), e.Takes >= 0 && !before[e.Takes].Holds():
 		return fmt.Errorf("points at an effect without stacks")
 	case e.After >= 0 && !before[e.After].HasBlow():
 		return fmt.Errorf("after an effect without a blow")

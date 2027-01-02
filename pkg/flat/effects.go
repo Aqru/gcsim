@@ -1,6 +1,7 @@
 package flat
 
 import (
+	"github.com/genshinsim/gcsim/pkg/core/action"
 	"github.com/genshinsim/gcsim/pkg/core/attacks"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/combat"
@@ -35,7 +36,7 @@ func (s *Sim) effects(profiles []info.CharacterProfile) {
 		return
 	}
 	h := &effectHost{Sim: s}
-	team := effects.NewTeam(all, h, 1)
+	team := effects.NewTeam(all, h, len(s.Chars), 1)
 	keepSlice(s, &team.State)
 	h.run = team.Run
 	at := s.Pattern(combat.NewCircleHitOnTarget(s.Target(), nil, effects.Radius))
@@ -73,6 +74,13 @@ func (s *Sim) effects(profiles []info.CharacterProfile) {
 	})
 	s.OnHeal(func(h Healed) { team.Healed(h.Target, h.Amount) })
 	s.OnSwap(func(_, next int) { team.Swapped(next) })
+	s.OnExec(func(char int, a action.Action) {
+		for i, x := range effects.Acts {
+			if x.Action == a {
+				team.Acted(i, char)
+			}
+		}
+	})
 	s.OnCore(team.CoreAppeared)
 	s.OnHarmony(func(h *Hit) { team.InHarmony(h.ActorIndex, 0) })
 	s.OnDebt(func(char int, change float64) {
