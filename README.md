@@ -198,6 +198,7 @@ Without them nothing changes. `+params=[...]` goes on a character.
 - `theater_vaporize`, `theater_crystal_*`: Imaginarium Theater blessings ([#115](https://github.com/Aqru/gcsim/pull/115))
 - `options late_decision=true;`: the script picks the next action when it can really start, not when the queue opens ([#105](https://github.com/Aqru/gcsim/pull/105))
 - `GCSIM_DECISION_TRACE=<file>`: one JSON line per decision of the script ([#107](https://github.com/Aqru/gcsim/pull/107))
+- `-seed 7` with `-sample`: writes the fight of that seed, so the same config gives the same sample every time ([#149](https://github.com/Aqru/gcsim/pull/149))
 - `Core.Tape`: a Go hook that sees every damage calculation ([#121](https://github.com/Aqru/gcsim/pull/121))
 
 ### Different on purpose
