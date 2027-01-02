@@ -19,7 +19,7 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 	c.NormalHits = normalHitNum
 	c.N0Xingqiu = 11
 	cons, asc := c.Cons, c.Base.Ascension
-	st := flat.Keep(s, &struct{ songs, quills, c4Src int }{})
+	st := flat.Keep(s, &struct{ songs, moreBuilt, quills, c4Src int }{})
 	var (
 		partICD = s.Key(particleICDKey)
 		burstK  = s.Key(burstKey)
@@ -183,8 +183,8 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 		// the hit goes last in gcsim, but nothing before it touches the snapshot
 		c.AddStatus(burstK, 20*60, true)
 		st.quills = 0
-		// one that appears later gives no songs: gcsim passes a pointer to it, which illuga does not recognize
-		st.songs = 21 + 5*min(s.AllConstructs(), 3)
+		standing := min(s.AllConstructs(), 3)
+		st.songs, st.moreBuilt = 21+5*standing, 3-standing
 		burstHit()
 		if cons >= 4 {
 			st.c4Src = s.F
@@ -228,6 +228,12 @@ func newFlat(s *flat.Sim, c *flat.Char, _ int) func() {
 				}
 			})
 		}
+		s.OnConstruct(func() {
+			if st.moreBuilt > 0 && c.StatusIsActive(burstK) {
+				st.moreBuilt--
+				st.songs += 5
+			}
+		})
 		s.OnEnemyHit(func(h *flat.Hit) {
 			if h.Element != attributes.Geo || h.ActorIndex != s.Active() || !c.StatusIsActive(burstK) || st.songs <= 0 {
 				return
