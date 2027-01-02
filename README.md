@@ -40,6 +40,7 @@ Same answers bit for bit, checked on 11,255 team configs for the first four and 
 ### Engine fixes
 
 - Running many sims in one process left goroutines behind: 300–400 after 200 runs with a script error, now 1 ([#47](https://github.com/Aqru/gcsim/pull/47), [#124](https://github.com/Aqru/gcsim/pull/124))
+- A run that failed returned while its other workers were still playing, so their fights could reach a collector of the next run in the same process. Now it waits for them ([#150](https://github.com/Aqru/gcsim/pull/150))
 - `energy every` and `hurt every` with equal bounds (`interval=300,300`) crashed the sim ([#13](https://github.com/Aqru/gcsim/pull/13))
 - When a buff expired while stats were being read, another buff could be skipped or counted twice ([#123](https://github.com/Aqru/gcsim/pull/123))
 - Attack speed bonuses limited to normal or charged attacks missed the first attack of a string. Itto, Cyno, Dahlia, Diluc, Rosaria, Xinyan, Yun Jin, Chongyun, Ifa and five weapons and sets use the new check ([#123](https://github.com/Aqru/gcsim/pull/123))
