@@ -110,6 +110,7 @@ func (s *Sim) give(team *effects.Team, n, i int, c *Char) {
 func (h *effectHost) Frame() int                            { return h.F }
 func (h *effectHost) ElementOf(char int) attributes.Element { return h.Chars[char].Base.Element }
 func (h *effectHost) Shielded(char int) bool                { return h.IsShielded(char) }
+func (h *effectHost) Polestar(char int) bool                { return h.Chars[char].StatusIsActive(h.PolestarField()) }
 func (h *effectHost) Quickened(int) bool                    { return h.AuraContains(attributes.Quicken) }
 func (h *effectHost) Burning(int) bool                      { return h.IsBurning() }
 func (h *effectHost) HasStacks(_, n int) bool               { return h.EnemyStatusIsActive(h.stacks[n]) }

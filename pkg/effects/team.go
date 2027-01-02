@@ -17,6 +17,7 @@ type (
 		Active() int
 		ElementOf(char int) attributes.Element
 		Shielded(char int) bool
+		Polestar(char int) bool
 		Quickened(enemy int) bool
 		Burning(enemy int) bool
 		// HasStacks and KeepStacks are a status of the opponent, which hitlag makes longer.
@@ -152,6 +153,7 @@ func (x *Team) allowed(e *Effect, who, t int) bool {
 		e.Active && who != active && who != nobody,
 		e.OffField && who == active,
 		e.Shielded && !x.host.Shielded(active),
+		e.Polestar && !x.host.Polestar(active),
 		e.While >= 0 && (x.Level(e.While, t) == 0 || e.Full && !x.full(e.While, t)),
 		e.Quickened && !x.host.Quickened(max(t, 0)),
 		e.Burning && !x.host.Burning(max(t, 0)):

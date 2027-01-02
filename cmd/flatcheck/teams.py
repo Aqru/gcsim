@@ -68,7 +68,7 @@ def effects():
             if ask(.2): e["crit"]=1
         if on and on!="every":
             e["wait"]=R.choice([0,6,60,120,240]) if on not in("hit","after","debt") else R.choice([30,120,240])
-            for k,p in dict(active=.15,offfield=.1,shielded=.08,quickened=.05,burning=.05).items():
+            for k,p in dict(active=.15,offfield=.1,shielded=.08,polestar=.05,quickened=.05,burning=.05).items():
                 if ask(p): e[k]=1
             if ask(.15): e["by_"+R.choice(ELE[:7])]=1; e["by_"+R.choice(ELE[:7])]=1
             if ask(.15): e["need"]=R.choice([2,4]); e["gap"]=R.choice([0,6])

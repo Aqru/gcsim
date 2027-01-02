@@ -15,9 +15,10 @@
 // on, or while the one of while=k is.
 //
 // When: by_<element> the character is of it (who reacts, hits, comes to the field or is healed), active or offfield the character is,
-// of_<element> and of_<kind> the hit is (see Kinds), crit, shielded the active character is, quickened or burning the opponent is, while=k
-// effect k is on, full=1 has all its stacks. wait frames between two times, cdof=k the wait is that of effect k, need=n every n-th time,
-// gap frames between the times that count, pick=frames a Crystallize waits for the next multiple of it, when its shards are collected.
+// of_<element> and of_<kind> the hit is (see Kinds), crit, shielded the active character is, polestar it is in a Polestar Field, quickened or
+// burning the opponent is, while=k effect k is on, full=1 has all its stacks. wait frames between two times, cdof=k the wait is that of
+// effect k, need=n every n-th time, gap frames between the times that count, pick=frames a Crystallize waits for the next multiple of it,
+// when its shards are collected.
 //
 // Stacks: sec seconds and stacks at most, enemy=1 each opponent has its own, group=g effects of a group have stacks at most together,
 // lag=frames before a stack comes. wait of an effect with enemy=1 is for each opponent its own.
@@ -155,7 +156,7 @@ type (
 		After, Every                         int
 		By                                   Elements
 		Active, OffField, Crit, Shielded     bool
-		Quickened, Burning                   bool
+		Quickened, Burning, Polestar         bool
 		Of                                   Hits
 		While, CDOf                          int
 		Full                                 bool
@@ -335,7 +336,7 @@ func parse(p map[string]int, before []Effect) (Effect, error) {
 
 	e.By, e.Of = set("by_"), hits("of_")
 	e.Active, e.OffField, e.Crit, e.Shielded = take("active") != 0, take("offfield") != 0, take("crit") != 0, take("shielded") != 0
-	e.Quickened, e.Burning = take("quickened") != 0, take("burning") != 0
+	e.Quickened, e.Burning, e.Polestar = take("quickened") != 0, take("burning") != 0, take("polestar") != 0
 	e.While, e.Full = effect("while"), take("full") != 0
 	e.Wait, e.CDOf, e.Need, e.Gap, e.Pick = take("wait"), effect("cdof"), max(take("need"), 1), take("gap"), take("pick")
 

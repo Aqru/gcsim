@@ -14,6 +14,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/effects"
 	"github.com/genshinsim/gcsim/pkg/enemy"
 	"github.com/genshinsim/gcsim/pkg/modifier"
+	"github.com/genshinsim/gcsim/pkg/reactable"
 )
 
 const effectsKey = "season-effects"
@@ -131,6 +132,9 @@ func (h *effectHost) ElementOf(char int) attributes.Element {
 
 func (h *effectHost) Shielded(char int) bool {
 	return h.c.Player.Shields.CharacterIsShielded(char, h.c.Player.Active())
+}
+func (h *effectHost) Polestar(char int) bool {
+	return h.c.Player.Chars()[char].StatusIsActive(reactable.PolestarFieldKey)
 }
 func (h *effectHost) Quickened(t int) bool { return h.enemies[t].AuraContains(attributes.Quicken) }
 func (h *effectHost) Burning(t int) bool   { return h.enemies[t].IsBurning() }
