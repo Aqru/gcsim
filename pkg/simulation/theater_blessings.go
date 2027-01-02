@@ -11,7 +11,8 @@ package simulation
 // theater_crystal_hydro works on Lunar-Crystallize too, and theater_crystal_hydro_lunar is its DMG bonus.
 // <name>_sec: how long the effect stays.
 //
-// Only the Origins: numbers of the later steps are in the game data, but not what their extra hits deal.
+// Superconduct, Stormgale and Frostsquall with their later steps are in theater_stacks.go. Of these two only the Origins: numbers of
+// the later steps are in the game data, but not what their extra hits deal.
 
 import (
 	"github.com/genshinsim/gcsim/pkg/core"
@@ -47,6 +48,20 @@ func setupTheaterBlessings(c *core.Core, profiles []info.CharacterProfile) {
 			}
 		}
 	}
+	if p := firstTheater(profiles, theaterSuperconduct); p != nil {
+		addTheaterSuperconduct(c, p)
+	}
+	addTheaterWind(c, firstTheater(profiles, theaterStormgale), firstTheater(profiles, theaterFrostsquall))
+}
+
+// firstTheater gives the params of the first character with this one: a blessing is one for the whole team.
+func firstTheater(profiles []info.CharacterProfile, name string) map[string]int {
+	for _, p := range profiles {
+		if p.Params[name] > 0 {
+			return p.Params
+		}
+	}
+	return nil
 }
 
 func addTheaterVaporize(c *core.Core, percent, seconds int) {

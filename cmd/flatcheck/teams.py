@@ -56,6 +56,10 @@ def params(c):
     if R.random()<.1: o.append("abyss_swirl=75,abyss_swirl_dur=%d"%R.choice([120,240]))
     if R.random()<.07: o.append("theater_vaporize=25,theater_vaporize_sec=%d"%R.choice([3,6]))
     if R.random()<.1: e=R.choice("pyro hydro electro cryo".split()); o.append("theater_crystal_%s=20,theater_crystal_%s_sec=%d,theater_crystal_%s_pick=%d"%(e,e,R.choice([5,10]),e,R.choice([0,3,8]))+(",theater_crystal_hydro_lunar=60" if e=="hydro" and R.random()<.5 else ""))
+    def steps(name,origin,*more): o.append(",".join("theater_%s%s=%s"%(name,k,v) for d in (origin,*[m for m in more if R.random()<.5]) for k,v in d.items()))
+    if R.random()<.1: steps("superconduct",{"":R.choice([5,6]),"_phys":R.choice([10,12]),"_sec":R.choice([2,12]),"_stacks":6},R.choice([dict(_hits=1,_wait=R.choice([0,30,120]),_dmg=12,_stellar=15),dict(_hits=2,_wait=180,_physdmg=15)]))
+    if R.random()<.1: steps("stormgale",{"":80,"_stellar":8,"_sec":R.choice([2,6]),"_stacks":3,"_energy":R.choice([0,2]),"_wait":R.choice([0,180])},dict(_burst=20),dict(_plunge=20))
+    if R.random()<.1: steps("frostsquall",{"":80,"_stellar":8,"_sec":R.choice([2,6]),"_stacks":3,"_cd":16},dict(_res=10,_res_sec=R.choice([1,5])))
     o=(o if SEASON else [])+up
     return " +params=[%s]"%",".join(o) if o else ""
 def char(c):

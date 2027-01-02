@@ -14,7 +14,7 @@ import (
 )
 
 // coreSource is the hash of the gcsim code that this package repeats, see cmd/flathash.
-const coreSource = "a039fde62c22f09e"
+const coreSource = "0a6537ff7e3c9a01"
 
 type port struct {
 	setup Setup

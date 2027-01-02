@@ -196,6 +196,7 @@ Without them nothing changes. `+params=[...]` goes on a character.
 - `react_lunarcharged=50` and others: reaction DMG bonus in percent ([#104](https://github.com/Aqru/gcsim/pull/104)), `react_superconduct` ([#143](https://github.com/Aqru/gcsim/pull/143))
 - `abyss_shock*`, `abyss_dmg_*`, `abyss_cdr`: Spiral Abyss shockwaves, DMG bonus by attack type, cooldown reduction ([#106](https://github.com/Aqru/gcsim/pull/106)); `abyss_shock_on_shielded`, `abyss_swirl`: effects of the 7.3 Abyss ([#143](https://github.com/Aqru/gcsim/pull/143))
 - `theater_vaporize`, `theater_crystal_*`: Imaginarium Theater blessings ([#115](https://github.com/Aqru/gcsim/pull/115))
+- `theater_superconduct*`, `theater_stormgale*`, `theater_frostsquall*`: more of them, with the steps after the Origin ([#151](https://github.com/Aqru/gcsim/pull/151)). Superconduct was checked against a recorded fight
 - `options late_decision=true;`: the script picks the next action when it can really start, not when the queue opens ([#105](https://github.com/Aqru/gcsim/pull/105))
 - `GCSIM_DECISION_TRACE=<file>`: one JSON line per decision of the script ([#107](https://github.com/Aqru/gcsim/pull/107))
 - `Core.Tape`: a Go hook that sees every damage calculation ([#121](https://github.com/Aqru/gcsim/pull/121))
