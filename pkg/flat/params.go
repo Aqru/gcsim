@@ -11,7 +11,7 @@ import (
 )
 
 // The params of a character that belong to the fight and not to the character: pkg/simulation/{reactbonus,abyss_shockwave,
-// abyss_cards,abyss_swirl,theater_blessings}.go, in the order simulation.New sets them up.
+// abyss_cards,abyss_swirl,theater_blessings,theater_stacks}.go, in the order simulation.New sets them up.
 
 // Param is a param of the character line that the port knows. Whatever nobody has asked for refuses the team.
 func (c *Char) Param(name string) (int, bool) {
@@ -80,6 +80,9 @@ func fightParam(k string) bool {
 				return g == "" || g == "_sec" || g == "_pick" || g == "_lunar"
 			}
 		}
+	}
+	if stackParam(k) {
+		return true
 	}
 	switch k {
 	case "start_energy", "abyss_shock", "abyss_shock_stacks", "abyss_shock_cd", "abyss_shock_gap", "abyss_dmg_normal", "abyss_dmg_skill", "abyss_dmg_burst",
@@ -289,6 +292,7 @@ func (s *Sim) blessings(profiles []info.CharacterProfile) {
 			}
 		}
 	}
+	s.stackBlessings(profiles)
 }
 
 // crystalMercy is what a party gets for the shards of one element.

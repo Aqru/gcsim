@@ -20,7 +20,7 @@
 *-cryo pkg
 *-cw-4pc artifacts/crimson
 *-direct characters/columbina characters/linnea characters/vesna characters/zibai
-*-dmg characters/skirk
+*-dmg pkg
 *-dmg- artifacts/silkenmoonsserenade
 *-dmg-* artifacts/silkenmoonsserenade
 *-electro pkg
@@ -73,12 +73,18 @@
 *-skill-hold characters/skirk
 *-ssc characters/yaemiko
 *-stacks pkg
+*-stellar pkg
 *-stellar-atk characters/sandrone
 *-stellarswirl characters/mizuki
 *-swap weapons/spear/disasterandremorse
+*_burst pkg
 *_lunar pkg
 *_pick pkg
+*_plunge pkg
+*_res pkg
+*_res_sec pkg
 *_sec pkg
+*_stacks pkg
 *cryo-crystallize characters/skirk
 *cryo-swirl characters/skirk
 *frozen characters/skirk
@@ -105,7 +111,7 @@
 -contrapuntal weapons/claymore/forgedbythegoldenmelody
 -cryo pkg
 -direct characters/columbina characters/linnea characters/vesna characters/zibai
--dmg characters/skirk
+-dmg pkg
 -dmg- artifacts/silkenmoonsserenade
 -electro pkg
 -em characters/alyosha weapons/claymore/forgedbythegoldenmelody
@@ -154,7 +160,7 @@
 -skill-hold characters/skirk
 -ssc characters/yaemiko
 -stacks pkg
--stellar weapons/claymore/forgedbythegoldenmelody
+-stellar pkg
 -stellar-atk characters/sandrone
 -stellarswirl characters/mizuki
 -swap weapons/spear/disasterandremorse
@@ -1220,9 +1226,22 @@ Wind pkg
 X-CSRF-Token pkg
 X-GCSIM-SHARE-AUTH pkg
 ZhongliSkill pkg
+_burst pkg
+_cd pkg
+_dmg pkg
+_energy pkg
+_hits pkg
 _lunar pkg
+_phys pkg
+_physdmg pkg
 _pick pkg
+_plunge pkg
+_res pkg
+_res_sec pkg
 _sec pkg
+_stacks pkg
+_stellar pkg
+_wait pkg
 a-day-carved-from-rising-winds-2pc artifacts/adaycarvedfromrisingwinds
 a-day-carved-from-rising-winds-4pc-* artifacts/adaycarvedfromrisingwinds
 a-teaspoon-of-transcendence-atk weapons/claymore/ateaspoonoftranscendence
@@ -4754,13 +4773,21 @@ tf-4pc-* artifacts/thunderingfury
 tf-4pc-icd artifacts/thunderingfury
 the-catch weapons/spear/catch
 thealleyflash pkg
+theater-coldrime- pkg
 theater-vaporize pkg
 theater-vaporize- pkg
 theater-vaporize-* pkg
+theater-windblessing-cd pkg
+theater-windblessing-dmg pkg
+theater-windblessing-swirl pkg
+theater-yielding- pkg
 theater_crystal_cryo pkg
 theater_crystal_electro pkg
 theater_crystal_hydro pkg
 theater_crystal_pyro pkg
+theater_frostsquall pkg
+theater_stormgale pkg
+theater_superconduct pkg
 theater_vaporize pkg
 theater_vaporize_sec pkg
 thebell pkg
