@@ -72,7 +72,7 @@ Same answers bit for bit, checked on 11,255 team configs for the first four and 
 - **Hu Tao** C4 needed C5 ([#3](https://github.com/Aqru/gcsim/pull/3))
 - **Iansan** C2 buffed off-field characters ([#8](https://github.com/Aqru/gcsim/pull/8)); Swift Stormflight used the Skill level. By MaycelP, from the original gcsim *(also in the original)* ([#139](https://github.com/Aqru/gcsim/pull/139))
 - **Ifa** C2 gave 3 points per Nightsoul point → 4; A1 Stellar Swirl bonus 0.2% → 0.24% per point ([#24](https://github.com/Aqru/gcsim/pull/24))
-- **Illuga** A1 CRIT bonus for Lunar-Crystallize was always on; C1 did not trigger on Pyro Crystallize ([#10](https://github.com/Aqru/gcsim/pull/10))
+- **Illuga** A1 CRIT bonus for Lunar-Crystallize was always on; C1 did not trigger on Pyro Crystallize ([#10](https://github.com/Aqru/gcsim/pull/10)). Geo Constructs and Moondrifts that appear during the Burst now give their 5 stacks each, up to 15 with those that stood before it ([#148](https://github.com/Aqru/gcsim/pull/148))
 - **Ineffa** C4 had no cooldown ([#7](https://github.com/Aqru/gcsim/pull/7))
 - **Jahoda** Burst robots dealt 0 damage without a Pyro teammate; a C1 bounce could lose its element ([#9](https://github.com/Aqru/gcsim/pull/9))
 - **Kazuha** C4 energy was missing ([#48](https://github.com/Aqru/gcsim/pull/48))
