@@ -8,6 +8,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/combat"
 	"github.com/genshinsim/gcsim/pkg/core/info"
+	"github.com/genshinsim/gcsim/pkg/effects"
 )
 
 // The params of a character that belong to the fight and not to the character: pkg/simulation/{reactbonus,abyss_shockwave,
@@ -58,6 +59,7 @@ func (s *Sim) fightParams(profiles []info.CharacterProfile) {
 		}
 	}
 	s.blessings(profiles)
+	s.effects(profiles)
 	for _, c := range s.Chars {
 		for k := range c.params {
 			if !fightParam(k) {
@@ -81,7 +83,7 @@ func fightParam(k string) bool {
 			}
 		}
 	}
-	if stackParam(k) {
+	if stackParam(k) || effects.IsParam(k) {
 		return true
 	}
 	switch k {

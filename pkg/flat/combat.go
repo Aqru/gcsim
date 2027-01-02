@@ -6,6 +6,7 @@ import (
 	"github.com/genshinsim/gcsim/pkg/core/attacks"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/combat"
+	"github.com/genshinsim/gcsim/pkg/core/info"
 )
 
 const maxCB = 6
@@ -42,6 +43,7 @@ type (
 		NoImpulse            bool // of the attack, or the enemy was frozen before the hit
 		SourceIsSim          bool
 		Amped, Catalyzed     bool
+		AmpType              info.ReactionType
 		// SwirlsLures lets an anemo hit swirl what the lures carry
 		SwirlsLures bool
 		At          *Pattern

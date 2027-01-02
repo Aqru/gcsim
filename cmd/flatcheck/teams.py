@@ -1,6 +1,7 @@
 """teams.py <seed> <n> <out.json.gz>: random teams of the ported characters, their gear, constellations and scripts.
 
 Environment: NEW="mavuika yelan" puts one or more of these into every team, GEAR="set1 set2" limits the sets, WEAPONS="w1 w2" the weapons of their classes,
+EFFECTS=1 gives every team random effects of pkg/effects,
 SCRIPTS=file is a JSON list of rotations (config text from `active` on): half of the teams play one of them, on random gear."""
 import random,sys,json,gzip,os,re
 R=random.Random(int(sys.argv[1]))
@@ -43,6 +44,71 @@ for twin in ("aether","lumine"):
 UPGRADES=dict(hexerei="albedo klee razor fischl mona sucrose nicole durin".split(),revelation="cyno diona yumemizukimizuki qiqi wriothesley yaemiko".split())
 UPGRADES["hexerei"]+=["prune"]
 UPGRADES["hexerei"]+=["varka","lohen"]
+ELE="pyro hydro electro cryo anemo geo dendro physical".split()
+REACTIONS="overload superconduct melt vaporize frozen electrocharged shatter swirl_hydro swirl_cryo swirl_electro swirl_pyro crystallize_hydro crystallize_cryo crystallize_electro crystallize_pyro aggravate spread quicken bloom burning lunarcharged lunarbloom lunarcrystallize stellarconduct stellarswirl".split()
+KINDS="normal charged plunge skill burst overload superconduct electrocharged swirl burning bloom burgeon hyperbloom lunarcharged lunarbloom lunarcrystallize stellarconduct stellarswirl".split()
+STATS="atk hp def em er heal cr cd dmg pyro hydro electro cryo anemo geo dendro physical".split()
+def effects():
+    """Random effects of pkg/effects: each points only at those before it."""
+    out=[]; seen=[] # (stacks, enemy, blow) of those before
+    for n in range(1,R.randint(2,9)):
+        e={}; some=lambda f: [i+1 for i,x in enumerate(seen) if f(x)]; ask=lambda p: R.random()<p
+        hold=some(lambda x:x[0]); team=some(lambda x:x[0] and not x[1]); blown=some(lambda x:x[2])
+        on=R.choice(["react"]*5+["hit"]*3+["heal","swap","core","harmony","debt","after","after","every","every",""])
+        if on=="after" and not blown or on=="every" and not team: on="react"
+        if on=="react":
+            for r in R.sample(REACTIONS,R.choice([1,3,8])): e["on_"+r]=1
+            if ask(.3): e["pick"]=R.choice([60,240])
+        elif on=="after": e["after"]=R.choice(blown)
+        elif on=="every": e["every"]=R.choice([30,120,240]); e["while"]=R.choice(team)
+        elif on: e["on_"+on]=1
+        if on=="hit":
+            if ask(.5): e["of_"+R.choice(ELE)]=1
+            if ask(.4): e["of_"+R.choice(KINDS[:5]+KINDS)]=1
+            if ask(.2): e["crit"]=1
+        if on and on!="every":
+            e["wait"]=R.choice([0,6,60,120,240]) if on not in("hit","after","debt") else R.choice([30,120,240])
+            for k,p in dict(active=.15,offfield=.1,shielded=.08,quickened=.05,burning=.05).items():
+                if ask(p): e[k]=1
+            if ask(.15): e["by_"+R.choice(ELE[:7])]=1; e["by_"+R.choice(ELE[:7])]=1
+            if ask(.15): e["need"]=R.choice([2,4]); e["gap"]=R.choice([0,6])
+            if ask(.15) and n>1: e["cdof"]=R.randint(1,n-1)
+            if ask(.2): e["lag"]=R.choice([1,20])
+        if "while" not in e and hold and ask(.5):
+            e["while"]=R.choice(hold)
+        if "while" in e and ask(.25): e["full"]=1
+        foe=ask(.3) and on!=""; holds=on!="" and ask(.75)
+        if holds:
+            e["sec"]=R.choice([1,3,6,12]) if foe or ask(.9) else 0; e["stacks"]=R.choice([1,2,3,6])
+            if foe: e["enemy"]=1
+            elif ask(.3): e["group"]=1
+        if ask(.15): e["flat"]=1
+        if holds and foe:
+            for x in R.sample(ELE,2): e["res_"+x]=R.choice([5,10,25])
+            if team and ask(.2): e["per"]=R.choice(team)
+        follows=not holds and "while" in e and seen[e["while"]-1][1]
+        if holds or not on:
+            if ask(.5): e[R.choice(["dmg","cdmg"])]=R.choice([15,50]); e.update({"to_"+x:1 for x in R.sample(ELE,R.randint(0,2))+R.sample(KINDS,R.choice([0,0,1]))})
+            if not (holds and foe) and not follows:
+                if ask(.4): e.update({"react_"+x:R.choice([30,150]) for x in R.sample(KINDS[5:]+["melt","vaporize"],3)})
+                if ask(.4): e.update({"stat_"+x:R.choice([8,40]) for x in R.sample(STATS,2)})
+            if ask(.2): e[R.choice(["for_active","for_shielded","for_pyro","for_hydro","for_cryo"])]=1
+        blow=on!="" and ask(.45)
+        if on and ask(.1): e[R.choice(["energy","energy_active"])]=2
+        if on and on!="heal" and ask(.08): e["heal"]=5
+        if on=="react" and "lag" not in e and "pick" not in e and ask(.1): e={k:v for k,v in e.items() if k[:3]!="on_"}; e.update(on_bloom=1,on_lunarbloom=1,cores=1)
+        if blow:
+            e["blow"]=R.choice([10000,40195])
+            if ask(.8): e["blow_"+R.choice(ELE)]=1
+            if hold and ask(.3): e["per"]=e.get("per") or R.choice(hold); e["blow_stack"]=5000
+            if ask(.1): e["blow_em"]=25
+            if ask(.3): e.update(times=R.choice([2,3]),apart=R.choice([0,12]))
+            if ask(.3): e["delay"]=R.choice([1,30])
+            if on=="heal" and ask(.7): e={k:v for k,v in e.items() if k!="lag"}; e.update(pool=40000,pool_part=15,delay=270,blow_hydro=1); [e.pop("blow_"+x,0) for x in ELE if x!="hydro"]
+        if on and hold and ask(.15): e[R.choice(["spend","adds"])]=R.choice(hold)
+        e=e or dict(stat_atk=20)
+        seen.append((holds,foe and holds,blow)); out+=["fx%d_%s=%d"%(n,k,v) for k,v in e.items()]
+    return ",".join(out)
 def params(c):
     o=[]
     up=[u+"=%d"%R.choice([0,0,0,1]) for u,cs in UPGRADES.items() if c in cs and R.random()<.5]
@@ -60,6 +126,7 @@ def params(c):
     if R.random()<.1: steps("superconduct",{"":R.choice([5,6]),"_phys":R.choice([10,12]),"_sec":R.choice([2,12]),"_stacks":6},R.choice([dict(_hits=1,_wait=R.choice([0,30,120]),_dmg=12,_stellar=15),dict(_hits=2,_wait=180,_physdmg=15)]))
     if R.random()<.1: steps("stormgale",{"":80,"_stellar":8,"_sec":R.choice([2,6]),"_stacks":3,"_energy":R.choice([0,2]),"_wait":R.choice([0,180])},dict(_burst=20),dict(_plunge=20))
     if R.random()<.1: steps("frostsquall",{"":80,"_stellar":8,"_sec":R.choice([2,6]),"_stacks":3,"_cd":16},dict(_res=10,_res_sec=R.choice([1,5])))
+    if FX and FX[0]==c: o.append(FX[1])
     o=(o if SEASON else [])+up
     return " +params=[%s]"%",".join(o) if o else ""
 def char(c):
@@ -301,6 +368,7 @@ fn execute_action(char_id number, action_id number, p map) {
   return _execute_action(char_id, action_id, p);
 }"""
 TEAM=[]
+FX=[]
 def script(t):
     TEAM[:]=t
     o=[f"active {R.choice(t)};"]
@@ -328,7 +396,7 @@ if os.environ.get("SCRIPTS"):
         if len(t)==4 and re.search(r"active (\w+)",x)[1] in t and (not NEW or set(NEW)&set(t)): LIB.append((t,x))
 def job():
     global SEASON
-    SEASON=R.random()<.4 # effects of a season of the game, on anybody
+    SEASON=R.random()<(1 if os.environ.get("EFFECTS") else .4) # effects of a season of the game, on anybody
     kill=R.random()<.3 # until the enemy is dead or the script ends
     known=LIB and R.random()<.5
     t=R.sample(list(C),4)
@@ -349,6 +417,7 @@ def job():
     o=[f"options iteration=1 {'damage_mode_duration=%d '%R.choice([30,60,90,120]) if kill and R.random()<.97 else '' if R.random()<.02 else 'duration=%d '%R.choice([30,60,90,90,120])}swap_delay={R.choice([1,4,12,12])};",
        f"target lvl={R.choice([80,95,100,103])} {res} radius={R.choice([.5]+[1,2,2,3]*4)} pos=0,{R.choice([3.5,6.0] if R.random()<.08 else [1.0,1.0,1.0,2.0,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.6])} particle_threshold={R.choice([50000,250000,1000000])} particle_drop_count={R.choice([1,1,1,2,.5])}{' hp=%d'%R.choice([200000,500000,1000000,2000000,4000000,999999999]) if kill else ''}{R.choice([""]*9+[" freeze_resist=1"," freeze_resist=.5"])};"]
     if R.random()<.7: o.append(R.choice(["energy every interval=480,720 amount=1;","energy every interval=300,300 amount=3;","energy every interval=100,200 amount=4;"]))
+    FX[:]=[R.choice(t),effects()] if SEASON and R.random()<float(os.environ.get("EFFECTS",".5")) else []
     for c in t: o+=char(c)
     x=known.split("\n") if known else script(t)
     if not known and R.random()<.7 and {"odette","sandrone"}&set(t): x=[l.replace("jump","dash") for l in x]

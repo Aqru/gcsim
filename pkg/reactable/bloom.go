@@ -88,6 +88,9 @@ func (r *Reactable) tryQuickenBloom(a *info.AttackEvent) {
 	r.core.Events.Emit(bloomEvent, r.self, a)
 }
 
+// AddBloomCore is for an effect that makes one more Dendro Core of the same Bloom.
+func (r *Reactable) AddBloomCore(a *info.AttackEvent) { r.addBloomGadget(a) }
+
 func (r *Reactable) addBloomGadget(a *info.AttackEvent) {
 	r.core.Tasks.Add(func() {
 		t := dendrocore.New(r.core, r.self.Shape(), a)

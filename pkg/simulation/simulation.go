@@ -80,6 +80,9 @@ func New(cfg *info.ActionList, eval action.Evaluator, c *core.Core) (*Simulation
 	setupAbyssSwirl(c, cfg.Characters)
 	setupAbyssCards(c, cfg.Characters)
 	setupTheaterBlessings(c, cfg.Characters)
+	if err := setupEffects(c, cfg.Characters); err != nil {
+		return nil, err
+	}
 
 	for _, collector := range stats.Collectors() {
 		enabled := cfg.Settings.CollectStats
